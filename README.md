@@ -51,7 +51,7 @@ git tag v2.4.0 && git push --tags      # las rutas CDN apuntan a este tag
 
 ### 2. Web pública
 
-- **GitHub Pages**: el flujo `.github/workflows/pages.yml` publica el sitio en cada push a `main`. Actívalo una vez en *Settings → Pages → Source: GitHub Actions*. Queda en `https://elementsystemsec.github.io/element-ui/`. No publica `tests/`, los `.md`, `.htaccess` ni `abrir-sitio.bat`. `404.html` es la página de error.
+- **GitHub Pages**: actívalo una vez en *Settings → Pages → Source: Deploy from a branch → `main` / (root)*; se publica en cada push a `main` (`.nojekyll` ya está incluido). Queda en `https://elementsystemsec.github.io/element-ui/`. Desde la rama se publica todo el repo, incluidos `tests/` y los `.md`. `404.html` es la página de error.
 - **Tu propio servidor (Apache)**: sube la carpeta tal cual (por ejemplo a `/ui`). `.htaccess` ya pone el índice, la compresión, la caché y bloquea los archivos de trabajo (`.md`, `.json`, `.zip`…).
 - Todas las rutas son relativas: el sitio funciona en la raíz de un dominio o dentro de una subcarpeta.
 - Necesita HTTPS para el micrófono, compartir audio y la cámara.
@@ -93,7 +93,6 @@ avatars/
   extras/, music-*.js         ayudas opcionales
   registry.js                 catálogo de avatares (se edita a mano)
 tests/bismuto/                prueba de fidelidad píxel a píxel de Bismuto (no se publica en la web)
-.github/workflows/pages.yml   publicación en GitHub Pages
 404.html                      página de error
 ```
 
