@@ -5,6 +5,9 @@
 ### Bismuto: por defecto, solo líneas
 - El teseracto de Bismuto se dibuja ahora con solo líneas por defecto (`tesseractStyle: 'lines'`). Los paneles de color siguen disponibles con `data-bismuto-tesseract-style="panels"`.
 
+### Imágenes
+- Las tres fotografías de Magnific (`orbita`, `canon`, `noche`) se sustituyen por originales creados por código (`assets/photos/generar-originales.py`). Ya no hay material de Magnific en el repositorio ni hace falta su atribución.
+
 ### Demos «concepto»: los avatares en agentes conocidos
 - Cinco demos no oficiales, una por avatar, con marquesina de aviso: ASCII en Claude Code (`claude-code.html`), Mercurio en Grok Bot (`grok-bot.html`), Bismuto en el modo de voz de ChatGPT (`chatgpt-voz.html`), Xenón en Gemini Deep Research (`deep-research.html`) y Grafito en Claude en Chrome (`claude-chrome.html`).
 - Cada portada tiene una tarjeta ancha nueva en su galería. Aviso de marcas en `THIRD-PARTY.md`.

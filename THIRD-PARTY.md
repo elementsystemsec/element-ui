@@ -7,11 +7,7 @@ La licencia MIT de `LICENSE` cubre solo el código de este repositorio. Esto es 
 Detalle de cada imagen en `assets/photos/CREDITS.md`.
 
 - **Generadas con ChatGPT** (`arquitectura`, `dalia`, `oleaje`, `linterna`, `petalos`, `helecho`, `cumbre`, `muelle`): según los términos de OpenAI, el resultado pertenece a quien lo generó. Se pueden redistribuir.
-- **Magnific / Freepik, licencia gratuita con atribución** (`orbita`, `canon`, `noche`): **revisar antes de publicar el repositorio.** La licencia gratuita permite usarlas en un proyecto con atribución, pero normalmente **prohíbe redistribuir el archivo tal cual** para que otros lo descarguen, y un repositorio público hace justamente eso. Opciones:
-  1. sustituirlas por imágenes propias o generadas (ver `assets/photos/PROMPTS.md`);
-  2. sacarlas del repositorio (`.gitignore`) y servirlas solo en la web;
-  3. conseguir una licencia que permita la redistribución.
-  Mientras sigan, la atribución visible con enlace a https://www.magnific.com tiene que estar en el pie del catálogo y del índice de ejemplos (ya está).
+- **Originales de ELEMENT SYSTEMS** (`orbita`, `canon`, `noche`): imágenes creadas por código con `assets/photos/generar-originales.py`, bajo la misma licencia MIT que el resto. Sustituyen a las fotografías de Magnific que había antes; ya no hay material de Magnific en el repositorio.
 - `CREDITS.md` menciona `scripts/photos.py` y `assets/photos/src/`: no vienen en este paquete. Si no se publican, conviene quitar esa línea.
 
 ## Bibliotecas cargadas desde CDN (solo en el sitio, no en los componentes)
