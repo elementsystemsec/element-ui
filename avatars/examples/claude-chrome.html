@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Concepto: Grafito como avatar de Claude en Chrome · Element Avatars</title>
+<link rel="icon" href="../../assets/favicon.svg">
+<script>
+  (function () {
+    var d = document.documentElement, t;
+    try { t = localStorage.getItem('eui-theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    d.dataset.theme = t;
+    addEventListener('message', function (e) { if (e.data && (e.data.euiTheme === 'light' || e.data.euiTheme === 'dark')) d.dataset.theme = e.data.euiTheme; });
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../components/grafito/element-grafito.css">
+<style>
+/* Concepto: Grafito como la cara de un agente que usa el navegador por ti (Claude en Chrome). Vive en el panel
+   lateral y, cuando actúa, sale a la página: se pone junto a lo que va a tocar, se vuelve flecha hacia ello, rodea y
+   subraya lo que lee y pide permiso antes de pagar. La tienda «nube.ejemplo» es inventada: no se paga nada. */
+:root{--font:"Hanken Grotesk",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;
+  --bg:#dfe1e5;--chrome:#eef0f3;--tab:#fff;--panel:#fbfaf8;--page:#fff;--ink:#1d1f23;--dim:#62676f;--faint:#a5aab1;--line:rgba(29,31,35,.1);--soft:#f3f2ef;
+  --acc:#c46a3a;--acc-soft:rgba(196,106,58,.1);--pen:#c46a3a;--brand:#2d5bd7;--ok:#2a9d63;color-scheme:light}
+:root[data-theme="dark"]{--bg:#060708;--chrome:#1d1f23;--tab:#2a2d32;--panel:#18191c;--page:#111215;--ink:#eceef1;--dim:#9096a0;--faint:#5c626b;--line:rgba(236,238,241,.09);--soft:#212328;
+  --acc:#e69f70;--acc-soft:rgba(230,159,112,.13);--pen:#e69f70;--brand:#7c9dff;--ok:#6fd19c;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;height:100%}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:400 14px/1.45 var(--font);-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+.win{position:fixed;top:calc(var(--concept-h,30px) + 14px);left:14px;right:14px;bottom:14px;border-radius:12px;overflow:hidden;box-shadow:0 30px 90px -30px rgba(0,0,0,.5),0 0 0 1px var(--line);display:grid;grid-template-rows:38px 40px minmax(0,1fr);background:var(--chrome)}
+.tabs{display:flex;align-items:flex-end;gap:6px;padding:0 10px}
+.dots{display:flex;gap:7px;align-self:center;margin-right:10px}.dots i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
+.tab{background:var(--tab);border-radius:9px 9px 0 0;padding:8px 14px;font-size:12.5px;display:flex;align-items:center;gap:8px;min-width:200px}
+.tab i{width:14px;height:14px;border-radius:4px;background:var(--brand)}
+.tab.grp{box-shadow:inset 0 2px 0 var(--acc)}
+.omni{display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--tab)}
+.omni span.u{flex:1;background:var(--chrome);border-radius:999px;padding:6px 14px;font:500 12.5px var(--mono);color:var(--dim)}
+.omni button{border:0;background:none;color:var(--dim);font-size:13px;padding:5px 9px;border-radius:7px}
+.omni .ext{display:inline-flex;align-items:center;gap:6px;color:var(--acc);font-weight:600}
+.body{display:grid;grid-template-columns:minmax(0,1fr) 370px;min-height:0;background:var(--page)}
+.page{overflow:auto;position:relative;scrollbar-width:thin}
+.agentbar{position:sticky;top:0;z-index:4;display:none;align-items:center;gap:8px;justify-content:center;padding:6px;background:var(--acc);color:#fff;font-size:12.5px;font-weight:600}
+.page.driving .agentbar{display:flex}
+.page.driving{box-shadow:inset 0 0 0 3px var(--acc)}
+.agentbar button{border:1px solid rgba(255,255,255,.5);background:none;color:#fff;border-radius:999px;padding:2px 10px;font-size:12px}
+.site{max-width:880px;margin:0 auto;padding:28px 36px 80px}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:34px}
+.sh b{font-size:20px;letter-spacing:-.02em}.sh b em{font-style:normal;color:var(--brand)}
+.sh nav{display:flex;gap:18px;color:var(--dim);font-size:13.5px}
+.site h1{font-size:34px;letter-spacing:-.03em;margin:0 0 6px;text-align:center}
+.site .sub{text-align:center;color:var(--dim);margin:0 0 28px}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.plan{border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:6px}
+.plan.pop{border-color:var(--brand)}
+.plan h3{margin:0;font-size:16px}.plan .gb{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.plan .pr{color:var(--dim)}.plan .pr b{color:var(--ink);font-size:18px}
+.plan ul{margin:8px 0 12px;padding-left:18px;color:var(--dim);font-size:13px}
+.plan button{margin-top:auto;border:0;border-radius:10px;background:var(--soft);padding:10px;font-weight:600}
+.plan.pop button{background:var(--brand);color:#fff}
+.faq{margin-top:34px;display:grid;gap:14px;max-width:640px}
+.faq h4{margin:0 0 2px;font-size:14.5px}.faq p{margin:0;color:var(--dim);font-size:13.5px}
+.form{max-width:420px;margin:0 auto;display:grid;gap:10px}
+.form label{font-size:12.5px;color:var(--dim)}
+.form .in{border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:42px}
+.form .sum{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;justify-content:space-between}
+.pay{border:0;border-radius:10px;background:var(--brand);color:#fff;font-weight:700;padding:12px;margin-top:6px}
+.done{text-align:center;padding-top:60px}.done .c{width:68px;height:68px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:32px;margin:0 auto 14px}
+/* panel lateral */
+.side{border-left:1px solid var(--line);background:var(--panel);display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0}
+.ph{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line)}
+.ph .gav{width:92px;height:92px;flex:none}.ph .gav>div{width:100%;height:100%}
+.ph b{display:block;font-size:15px}.ph small{color:var(--dim);font-size:12.5px}
+.ph .theme{margin-left:auto;border:0;background:none;color:var(--dim)}
+.log{overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin}
+.m{max-width:92%;padding:8px 12px;border-radius:14px;animation:in .3s ease both;white-space:pre-wrap}
+@keyframes in{from{opacity:0;transform:translateY(5px)}}
+.m.me{align-self:flex-end;background:var(--soft)}
+.m.ai{align-self:flex-start;padding-left:0}
+.act{align-self:flex-start;font:500 12px var(--mono);color:var(--dim);display:flex;gap:8px;align-items:center;animation:in .3s ease both}
+.act::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.act.ok::before{background:var(--ok)}
+.perm{border:1px solid var(--acc);border-radius:14px;padding:12px;background:var(--acc-soft);animation:in .3s ease both}
+.perm b{display:block;font-size:13.5px;margin-bottom:2px}.perm p{margin:0 0 10px;font-size:12.5px;color:var(--dim)}
+.perm .r{display:flex;gap:8px}.perm button{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px;font-weight:600;font-size:12.5px}
+.perm button.y{background:var(--acc);color:#fff;border-color:transparent}
+.perm.closed .r{display:none}
+.bot{border-top:1px solid var(--line);padding:10px 12px 12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chips button{border:1px solid var(--line);background:none;border-radius:999px;padding:5px 11px;font-size:12.5px;color:var(--dim);text-align:left}
+.chips button:hover{color:var(--ink);border-color:var(--faint)}.chips button:disabled{opacity:.4;cursor:default}
+.box{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 12px;background:var(--page)}
+.box input{flex:1;border:0;background:none;outline:0;min-width:0}
+.box button{width:32px;height:32px;border-radius:10px;border:0;background:var(--acc);color:#fff}
+/* Grafito sobre la página y sus trazos */
+.guide{position:fixed;left:0;top:0;width:112px;height:112px;z-index:60;pointer-events:none;transition:transform .9s cubic-bezier(.35,.05,.2,1),opacity .3s;opacity:0}
+.guide.on{opacity:1}
+.guide>div{width:100%;height:100%}
+.ink{position:fixed;inset:0;z-index:55;pointer-events:none;width:100%;height:100%}
+.ink path{fill:none;stroke:var(--pen);stroke-linecap:round;stroke-linejoin:round}
+.ripple{position:fixed;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid var(--acc);z-index:61;pointer-events:none;animation:rp .5s ease-out forwards}
+@keyframes rp{from{transform:scale(.3);opacity:1}to{transform:scale(1.7);opacity:0}}
+@media (max-width:980px){.body{grid-template-columns:1fr}.plans{grid-template-columns:1fr}}
+@media (max-width:980px){.body{grid-template-rows:minmax(0,1fr) minmax(0,46%)}.side{display:grid;border-left:0;border-top:1px solid var(--line)}.ph .gav{width:64px;height:64px}.log{padding:10px 12px}.site{padding:20px 16px 60px}.site h1{font-size:26px}.sh nav{display:none}.tab{min-width:0}.omni .ext{display:none}}
+</style>
+</head>
+<body data-concept-product="Claude en Chrome" data-concept-owner="Anthropic" data-concept-back="../grafito.html#ejemplos">
+<div class="win">
+  <div class="tabs"><span class="dots"><i></i><i></i><i></i></span><span class="tab grp" id="tabT"><i></i>Planes · nube.ejemplo</span></div>
+  <div class="omni"><button type="button" aria-label="Atrás">←</button><button type="button" aria-label="Recargar">↻</button><span class="u" id="url">nube.ejemplo/planes</span><span class="ext">✻ Claude</span></div>
+  <div class="body">
+    <div class="page" id="page"><div class="agentbar">Claude está usando esta pestaña <button type="button" id="stop">Detener</button></div><div id="site"></div></div>
+    <aside class="side" aria-label="Panel del agente">
+      <div class="ph"><div class="gav"><div id="g1" data-element-grafito data-grafito-role="operador" data-grafito-thickness="8" aria-label="Avatar del agente"></div></div><div><b>Claude</b><small id="g1s">listo para ayudarte en esta pestaña</small></div><button type="button" class="theme" id="theme">◐</button></div>
+      <div class="log" id="log" aria-live="polite"><div class="m ai">Hola. Puedo leer esta página y hacer clics por ti. Antes de pagar o enviar algo, te pido permiso.</div></div>
+      <div class="bot">
+        <div class="chips" id="chips">
+          <button type="button" data-t="0">Suscríbeme al plan con más espacio por menos de $10</button>
+          <button type="button" data-t="1">Resume esta página</button>
+        </div>
+        <label class="box"><input id="in" placeholder="Pide algo sobre esta pestaña" autocomplete="off"><button type="button" id="send" aria-label="Enviar">↑</button></label>
+      </div>
+    </aside>
+  </div>
+</div>
+<svg class="ink" id="ink" aria-hidden="true"></svg>
+<div class="guide" id="guide"><div id="g2" data-element-grafito data-grafito-role="operador" data-grafito-thickness="9" aria-label="El agente en la página"></div></div>
+<script defer src="../components/grafito/element-grafito.js"></script>
+<script defer src="../extras/grafito-flechas.js"></script>
+<script>
+addEventListener('DOMContentLoaded', () => {
+  'use strict';
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const G = ElementUI.Grafito, g1 = G.get($('#g1')), g2 = G.get($('#g2'));
+  $('#theme').onclick = () => { const d = document.documentElement; d.dataset.theme = d.dataset.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('eui-theme', d.dataset.theme); } catch (e) {} };
+  const SAY = { idle: 'listo para ayudarte en esta pestaña', thinking: 'pensando', working: 'usando la página', reviewing: 'leyendo la página', waiting: 'espera tu permiso', success: 'tarea terminada', speaking: 'respondiendo' };
+  const both = s => { g1.setState(s); g2.setState(s); $('#g1s').textContent = SAY[s] || s; };
+
+  /* ---------- la tienda de ejemplo ---------- */
+  const PLANS = [['Básico', '100 GB', '3,99', ['1 usuario', 'Copias de 30 días']], ['Plus', '1 TB', '9,49', ['Hasta 3 usuarios', 'Copias de 90 días', 'Enlaces con contraseña']], ['Pro', '2 TB', '12,99', ['Hasta 6 usuarios', 'Copias de 1 año', 'Soporte prioritario']]];
+  const head = `<div class="sh"><b>nube<em>.</em></b><nav><span>Producto</span><span>Planes</span><span>Empresas</span><span>Entrar</span></nav></div>`;
+  function planes() {
+    $('#url').textContent = 'nube.ejemplo/planes'; $('#tabT').lastChild.textContent = 'Planes · nube.ejemplo';
+    $('#site').innerHTML = `<div class="site">${head}<h1>Tus archivos, en todas partes</h1><p class="sub">Precios en dólares por mes. Cancela cuando quieras.</p><div class="plans">${PLANS.map(([n, gb, p, f], i) => `<div class="plan ${i === 1 ? 'pop' : ''}" data-p="${i}"><h3>${n}</h3><div class="gb">${gb}</div><div class="pr"><b>$${p}</b> al mes</div><ul>${f.map(x => `<li>${x}</li>`).join('')}</ul><button type="button" data-choose="${i}">Elegir ${n}</button></div>`).join('')}</div>
+      <div class="faq"><div data-faq="0"><h4>¿Puedo cambiar de plan?</h4><p>Sí, en cualquier momento; se cobra la diferencia del mes en curso.</p></div><div data-faq="1"><h4>¿Qué pasa si cancelo?</h4><p>Tus archivos quedan disponibles para descargar durante 30 días.</p></div><div data-faq="2"><h4>¿Hay descuento anual?</h4><p>Pagando el año completo, dos meses son gratis.</p></div></div></div>`;
+  }
+  planes();
+
+  /* ---------- Grafito en la página: se pone al lado, se vuelve flecha, rodea, subraya y hace clic ---------- */
+  const guide = $('#guide'), ink = $('#ink'), SIZE = 112, page = $('#page');
+  let gx = 0, gy = 0;
+  function place(x, y, instant) {
+    const b = page.getBoundingClientRect();
+    gx = Math.max(b.left + 4, Math.min(b.right - SIZE - 4, x)); gy = Math.max(b.top + 30, Math.min(b.bottom - SIZE - 4, y));
+    if (instant) guide.style.transition = 'none';
+    guide.style.transform = `translate(${gx}px,${gy}px)`;
+    if (instant) { guide.offsetWidth; guide.style.transition = ''; }
+  }
+  function enterPage() { const b = page.getBoundingClientRect(); place(b.right - SIZE - 10, b.bottom - SIZE - 10, true); guide.classList.add('on'); page.classList.add('driving'); }
+  function leavePage() { guide.classList.remove('on'); page.classList.remove('driving'); GrafitoFlechas.soltar(g2); clearInk(); }
+  async function pointAt(el, gap = 18) {
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' }); await wait(350); clearInk();
+    const r = el.getBoundingClientRect(), b = page.getBoundingClientRect(), cy = r.top + r.height / 2;
+    if (r.right + gap + SIZE < b.right) place(r.right + gap, cy - SIZE / 2 + 24);
+    else if (r.left - gap - SIZE > b.left) place(r.left - gap - SIZE, cy - SIZE / 2 + 24);
+    else place(r.left + r.width / 2 - SIZE / 2, r.bottom + gap);
+    await wait(950); GrafitoFlechas.apuntarA(g2, el); await wait(600);
+  }
+  async function tap(el) { await pointAt(el); const r = el.getBoundingClientRect(); const d = document.createElement('div'); d.className = 'ripple'; d.style.left = r.left + r.width / 2 + 'px'; d.style.top = r.top + r.height / 2 + 'px'; document.body.appendChild(d); setTimeout(() => d.remove(), 600); await wait(380); }
+  async function typeInto(el, text) { await tap(el); for (let i = 1; i <= text.length; i++) { el.textContent = text.slice(0, i); await wait(28); } }
+  function wobble(pts, amp = 1.6) { return pts.map(([x, y], i) => [x + Math.sin(i * 1.7) * amp + (Math.random() - .5) * amp, y + Math.cos(i * 1.3) * amp + (Math.random() - .5) * amp]); }
+  function pathOf(pts) { let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`; for (let i = 1; i < pts.length - 1; i++) { const xc = (pts[i][0] + pts[i + 1][0]) / 2, yc = (pts[i][1] + pts[i + 1][1]) / 2; d += ` Q${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)} ${xc.toFixed(1)} ${yc.toFixed(1)}`; } return d; }
+  function stroke(d, w = 3, dur = 650) { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); p.setAttribute('stroke-width', w); ink.appendChild(p); const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L; p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: dur, easing: 'cubic-bezier(.4,.1,.2,1)', fill: 'forwards' }); return p; }
+  function circle(el, pad = 10) { const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, rx = r.width / 2 + pad, ry = r.height / 2 + pad, pts = []; for (let i = 0; i <= 44; i++) { const a = -2.4 + i / 40 * Math.PI * 2.12; pts.push([cx + rx * Math.cos(a) * (1 + i * .002), cy + ry * Math.sin(a)]); } return stroke(pathOf(wobble(pts)), 3.2, 750); }
+  function underline(el) { const r = el.getBoundingClientRect(), y = r.bottom + 4, pts = []; for (let i = 0; i <= 12; i++) pts.push([r.left + r.width * i / 12, y + Math.sin(i) * 1.2]); return stroke(pathOf(wobble(pts, 1)), 3, 500); }
+  const clearInk = () => [...ink.children].forEach(p => p.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }).onfinish = () => p.remove());
+  page.addEventListener('scroll', clearInk);
+
+  /* ---------- panel ---------- */
+  const log = $('#log');
+  const add = (cls, html) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; log.appendChild(d); log.scrollTop = 1e6; return d; };
+  const act = t => add('act', esc(t));
+  async function ai(t) { both('speaking'); const d = add('m ai', ''); const w = t.split(' '); for (let i = 1; i <= w.length; i++) { d.textContent = w.slice(0, i).join(' '); log.scrollTop = 1e6; await wait(30); } return d; }
+  function permit(title, detail) {
+    both('waiting');
+    const c = add('perm', `<b>${esc(title)}</b><p>${esc(detail)}</p><div class="r"><button type="button" data-n>No</button><button type="button" class="y" data-y>Permitir una vez</button></div>`);
+    return new Promise(res => c.onclick = e => { const y = e.target.closest('[data-y]'), n = e.target.closest('[data-n]'); if (!y && !n) return; c.classList.add('closed'); c.insertAdjacentHTML('beforeend', `<p style="margin:8px 0 0;font-weight:600;color:${y ? 'var(--ok)' : 'var(--dim)'}">${y ? '✓ Permitido una vez' : 'No permitido'}</p>`); res(!!y); });
+  }
+  let stopped = false;
+  $('#stop').onclick = () => { stopped = true; };
+  const check = () => { if (stopped) throw new Error('stop'); };
+
+  /* ---------- tareas ---------- */
+  async function subscribe() {
+    both('thinking'); await wait(800); check();
+    enterPage(); both('reviewing'); act('Leyendo la página');
+    const plans = $$('.plan');
+    for (const p of plans) { check(); await pointAt(p.querySelector('.gb')); underline(p.querySelector('.gb')); await wait(250); underline(p.querySelector('.pr')); await wait(500); }
+    act('Comparando 3 planes');
+    await pointAt(plans[1]); circle(plans[1], 8); await wait(600); check();
+    await ai('El plan Plus da 1 TB por $9,49 al mes: es el que más espacio ofrece por menos de $10. Pro tiene 2 TB, pero cuesta $12,99.');
+    both('working'); act('Clic en «Elegir Plus»');
+    await tap($('[data-choose="1"]')); check();
+    $('#url').textContent = 'nube.ejemplo/pagar?plan=plus'; $('#tabT').lastChild.textContent = 'Pagar · nube.ejemplo';
+    $('#site').innerHTML = `<div class="site">${head}<div class="form"><div class="sum"><span>Plan Plus · 1 TB</span><b>$9,49 / mes</b></div><label>Correo</label><div class="in" data-f="mail"></div><label>Tarjeta guardada</label><div class="in" data-f="card"></div><button type="button" class="pay" data-pay>Pagar $9,49 al mes</button></div></div>`;
+    page.scrollTop = 0; await wait(400);
+    act('Completando el formulario');
+    await typeInto($('[data-f="mail"]'), 'laura@correo.ejemplo'); check();
+    await typeInto($('[data-f="card"]'), 'Visa terminada en 4242'); check();
+    await pointAt($('[data-pay]'));
+    const ok = await permit('¿Hacer clic en «Pagar $9,49 al mes»?', 'Es un pago recurrente en nube.ejemplo con tu Visa terminada en 4242.');
+    if (!ok) { leavePage(); both('idle'); await ai('No pagué nada. El formulario queda listo por si quieres terminarlo tú.'); return; }
+    both('working'); await tap($('[data-pay]')); act('Pago enviado');
+    $('#url').textContent = 'nube.ejemplo/bienvenida'; $('#tabT').lastChild.textContent = 'Bienvenida · nube.ejemplo';
+    $('#site').innerHTML = `<div class="site">${head}<div class="done"><div class="c">✓</div><h2 style="margin:0">¡Bienvenida al plan Plus!</h2><p style="color:var(--dim)">1 TB listo · el próximo cobro es el 13 de enero</p></div></div>`;
+    GrafitoFlechas.soltar(g2); both('success'); add('act ok', 'Suscripción activa'); await wait(1500);
+    leavePage(); await ai('Listo: te suscribí al plan Plus (1 TB, $9,49 al mes). El primer cobro ya se hizo y el próximo es el 13 de enero.');
+  }
+  async function summary() {
+    if (!$('.plans')) planes();
+    both('thinking'); await wait(700); enterPage(); both('reviewing'); act('Leyendo la página');
+    await pointAt($('.site h1')); underline($('.site h1')); await wait(500);
+    await pointAt($('.plans')); circle($('.plans'), 6); await wait(700);
+    for (const f of $$('[data-faq]')) { await pointAt(f.querySelector('h4')); underline(f.querySelector('h4')); await wait(350); }
+    leavePage();
+    await ai('Es la página de planes de nube.ejemplo:\n• Básico: 100 GB por $3,99 al mes.\n• Plus: 1 TB por $9,49 (el destacado).\n• Pro: 2 TB por $12,99.\nPuedes cambiar de plan cuando quieras, al cancelar tienes 30 días para descargar tus archivos y pagando el año hay dos meses gratis.');
+  }
+
+  let busy = false;
+  async function run(text, k) {
+    if (busy) return; busy = true; stopped = false; $$('#chips button').forEach(b => b.disabled = true);
+    add('m me', esc(text)); g1.setState('listening'); await wait(500);
+    try {
+      if (k === 0) await subscribe(); else if (k === 1) await summary();
+      else await ai('Esta demo tiene dos tareas de ejemplo: suscribirte a un plan o resumir la página.');
+    } catch (e) {
+      if (e.message !== 'stop') throw e;
+      leavePage(); await ai('Me detuve. La pestaña queda como estaba.');
+    } finally { busy = false; $$('#chips button').forEach(b => b.disabled = false); setTimeout(() => { if (!busy) both('idle'); }, 1400); }
+  }
+  $('#chips').onclick = e => { const b = e.target.closest('[data-t]'); if (b && !b.disabled) run(b.textContent, +b.dataset.t); };
+  const sendIt = () => { const v = $('#in').value.trim(); if (!v) return; $('#in').value = ''; run(v, /suscr|plan|\$|10/i.test(v) ? 0 : /resum/i.test(v) ? 1 : null); };
+  $('#send').onclick = sendIt; $('#in').onkeydown = e => { if (e.key === 'Enter') sendIt(); };
+  addEventListener('resize', clearInk);
+});
+</script>
+<script src="concepto.js"></script>
+</body>
+</html>

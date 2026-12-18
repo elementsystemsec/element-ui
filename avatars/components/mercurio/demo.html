@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mercurio · demo</title>
+<!-- Demo aislada: solo carga los archivos del componente. -->
+<link rel="icon" href="../../../assets/favicon.svg">
+<link rel="stylesheet" href="element-mercurio.css">
+<style>
+  html,body{margin:0;height:100%;background:#121214}
+  .stage{width:100%;height:100%;min-height:320px}
+</style>
+<script defer src="element-mercurio.js"></script>
+</head>
+<body>
+<div class="stage" data-element-mercurio data-mercurio-face="eyes"></div>
+<script>
+  // Recorre lo que hace Mercurio: reposa, escucha, piensa, escribe, busca, carga, termina, habla y duerme.
+  addEventListener('DOMContentLoaded', () => {
+    const avatar = ElementUI.Mercurio.get(document.querySelector('[data-element-mercurio]'));
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    (async function loop() {
+      for (const [s, ms] of [['idle', 3600], ['listening', 2800], ['thinking', 3200], ['writing', 3000], ['searching', 3600]]) { avatar.setState(s); await wait(ms); }
+      avatar.setState('loading');
+      for (let p = 0; p <= 100; p += 4) { avatar.setProgress(p); await wait(110); }   // al llegar a 100 pasa a «success»
+      await wait(1800);
+      avatar.setState('speaking'); await wait(3600);
+      avatar.setState('off'); await wait(2400);
+      avatar.setProgress(null);
+      loop();
+    })();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grafito · Element Avatars · el avatar dibujado a mano</title>
+<meta name="description" content="Grafito, el avatar dibujado a mano para asistentes y agentes de IA: una línea de crayón o de tinta ferrosa que la mano redibuja con cada estado, y un ecualizador dibujado (ondas o barras) para la música. HTML, CSS y JavaScript sin dependencias.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Grafito · Element Avatars · el avatar dibujado a mano">
+<meta property="og:description" content="Grafito, el avatar dibujado a mano para asistentes y agentes de IA: una línea de crayón o de tinta ferrosa que la mano redibuja con cada estado, y un ecualizador dibujado (ondas o barras) para la música. HTML, CSS y JavaScript sin dependencias.">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#f4f3f6">
+<link rel="icon" href="../assets/favicon.svg">
+<script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem('eui-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('motion');try{if(sessionStorage.getItem('eui-intro'))d.classList.add('seen')}catch(e){}setTimeout(function(){if(!window.EUImotion)d.classList.remove('motion')},2600)}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200;300;400;500&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="components/grafito/element-grafito.css">
+<link rel="stylesheet" href="../site/site.css?v=20261218b">
+<link rel="stylesheet" href="theme.css?v=20261217">
+<link rel="stylesheet" href="avatars.css?v=20261218b">
+<!-- Esta sección usa su propio catálogo (registry.js) con el mismo sitio de Element UI -->
+<script defer src="registry.js"></script>
+<script defer src="components/grafito/element-grafito.js"></script>
+<script defer src="examples/pista-demo.js"></script>
+<script defer src="../site/site.js?v=20261218b"></script>
+<script defer src="grafito-scene.js"></script>
+<script defer src="../site/smooth.js"></script>
+<!-- GSAP anima el sitio y mueve a Grafito con el scroll. El componente sigue sin dependencias. -->
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrambleTextPlugin.min.js"></script>
+<script defer src="../site/motion.js"></script>
+<script defer src="grafito-motion.js"></script>
+</head>
+<body data-base="" class="avatars-home grafito-home">
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="logo" href="index.html" aria-label="Element Avatars, inicio"><svg aria-hidden="true" focusable="false" viewBox="132.92 87 120.84 96"><path class="c" d="M136.32,87h6.42v2.83h3.39v15.49h-3.39v2.83h-6.42v-2.83h-3.4V89.87h3.4Zm107.62,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V89.87h3.4Zm-107.62,23h6.42v2.83h3.39v15.48h-3.39v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm21.52,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm43,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm21.53,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83H219V112.91h3.4Zm21.52,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm-107.62,23h6.42v2.83h3.39v15.49h-3.39v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm21.53,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83H176V135.94h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm43.05,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm-64.57,28.7h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83H176V164.64h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83h-3.4V164.64h3.4Zm21.53,0h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83H219V164.64h3.4Z"></path><path class="b" d="M222.42,133.11h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83H219V135.94h3.4Z"></path></svg></a>
+    <span class="ver" data-version>v2</span>
+    <nav class="top-nav" aria-label="Principal">
+      <a href="index.html" data-av-tab="bismuto">Bismuto</a>
+      <a href="xenon.html" data-av-tab="xenon">Xenón</a>
+      <a href="mercurio.html" data-av-tab="mercurio">Mercurio</a>
+      <a href="ascii.html" data-av-tab="ascii">ASCII</a>
+      <a href="grafito.html" data-av-tab="grafito" aria-current="page">Grafito</a>
+      <a href="grafito.html#uso">Instalación</a>
+      <a href="docs/grafito.html">Docs</a>
+      <a href="../index.html">Element UI ↗</a>
+    </nav>
+    <div class="top-tools">
+      <a class="gh-btn" data-gh href="https://github.com/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg><span>GitHub</span></a>
+      <button class="icon-btn" id="theme" type="button" aria-label="Cambiar entre tema claro y oscuro"><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ============ Escena: Grafito queda fijo y lo que sabe hacer pasa por delante ============ -->
+  <div class="av-scene gr-scene" id="escena">
+    <div class="av-sticky">
+      <div class="av-orb-wrap" id="av-orb-wrap">
+        <p class="av-word" aria-hidden="true"><span id="av-word">Grafito</span></p>
+        <div class="av-orb" id="av-orb" data-element-grafito data-grafito-texture="tinta" data-grafito-thickness="9" data-grafito-waves="2" data-grafito-label="Grafito, el avatar dibujado a mano de Element Avatars"></div>
+      </div>
+      <ol class="av-rail" aria-label="Recorrido por Grafito">
+        <li><a href="#reposo" data-step="reposo">Reposo</a></li>
+        <li><a href="#rostro" data-step="rostro">Rostro</a></li>
+        <li><a href="#estados" data-step="estados">Estados</a></li>
+        <li><a href="#lapiz" data-step="lapiz">El lápiz</a></li>
+        <li><a href="#musica" data-step="musica">Música</a></li>
+        <li><a href="#trazo" data-step="trazo">Trazo</a></li>
+        <li><a href="#rol" data-step="rol">Rol y color</a></li>
+        <li><a href="#tamano" data-step="tamano">Tamaño</a></li>
+        <li><a href="#tema" data-step="tema">Tema</a></li>
+      </ol>
+    </div>
+
+    <nav class="av-prog" id="av-prog" aria-label="Avance del recorrido" hidden>
+      <span class="av-prog-n"><b id="av-prog-i">01</b><span>/09</span></span>
+      <span class="av-prog-t" id="av-prog-t">Reposo</span>
+      <span class="av-prog-bar" id="av-prog-bar"></span>
+      <span class="av-prog-sig" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+    </nav>
+    <div class="av-layer">
+      <section class="av-hero" id="inicio" aria-labelledby="hero-title">
+        <div class="wrap">
+          <h1 id="hero-title" class="av-title" data-split-hero><span class="w">Grafito</span></h1>
+          <p class="av-lede av-in">El avatar dibujado a mano. Una línea gruesa de crayón o de tinta ferrosa que la mano borra y vuelve a trazar con cada estado, como en una mesa de luz. Con música, la línea se vuelve un ecualizador dibujado.</p>
+          <div class="av-acts av-in">
+            <a class="btn btn-primary mag" href="docs/grafito.html">Abrir Grafito<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <div class="install">
+              <code id="hero-cdn" data-cdn>&lt;script src="<b>{{cdn}}/components/grafito/element-grafito.js</b>"&gt;&lt;/script&gt;</code>
+              <button class="copy" type="button" data-copy="#hero-cdn"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copiar</button>
+            </div>
+          </div>
+          <div class="av-tabs av-in" role="navigation" aria-label="Elegir avatar">
+            <a class="av-tab" href="index.html" data-av-tab="bismuto"><span class="av-tab-s"><b>01</b>Bi</span><span>Bismuto</span></a>
+            <a class="av-tab" href="xenon.html" data-av-tab="xenon"><span class="av-tab-s"><b>02</b>Xe</span><span>Xenón</span></a>
+            <a class="av-tab" href="mercurio.html" data-av-tab="mercurio"><span class="av-tab-s"><b>03</b>Hg</span><span>Mercurio</span></a>
+            <a class="av-tab" href="ascii.html" data-av-tab="ascii"><span class="av-tab-s"><b>04</b>As</span><span>ASCII</span></a>
+            <a class="av-tab" href="grafito.html" data-av-tab="grafito" aria-current="page"><span class="av-tab-s"><b>05</b>C</span><span>Grafito</span></a>
+          </div>
+          <a class="av-hint av-in" href="#ejemplos" aria-label="Ver ejemplos de aplicaciones"><i></i>Ver ejemplos</a>
+        </div>
+      </section>
+
+      <section class="av-step" id="reposo" data-step="reposo" data-state="idle" data-word="Reposo" aria-labelledby="t-reposo">
+        <div class="wrap"><div class="av-note">
+          <h2 id="t-reposo">Reposo</h2>
+          <p>La forma de su rol, que respira despacio mientras la línea tiembla como un trazo a mano. Sus ojos miran alrededor y, si mueves el cursor, te siguen. Tócalo y se sorprende.</p>
+          <button class="av-act" type="button" id="gr-redraw"><span class="dot"></span>Volver a dibujar</button>
+          <code>data-grafito-state="<b>idle</b>"</code>
+        </div></div>
+      </section>
+
+      <section class="av-step" id="rostro" data-step="rostro" data-state="idle" data-word="Rostro" aria-labelledby="t-rostro">
+        <div class="wrap"><div class="av-note">
+          <h2 id="t-rostro">Rostro</h2>
+          <p>Los ojos de todos los avatares de Element, con la forma modular de ASCII en 2D: miran al cursor desplazándose juntos, sin girar, con el mismo parpadeo y las mismas expresiones. Se abren cuando la mano termina de dibujar. Como en los demás avatares, eliges su color y su opacidad; en automático toman el color de la tinta, que cambia con el tema.</p>
+          <div class="av-face" id="gr-face">
+            <button class="av-act" type="button" id="gr-eyes" aria-pressed="true"><span class="dot"></span><span>Quitarle los ojos</span></button>
+            <div class="av-chips" role="group" aria-label="Expresiones">
+              <button class="av-chip" type="button" data-expr="feliz">Feliz</button>
+              <button class="av-chip" type="button" data-expr="sorpresa">Sorpresa</button>
+              <button class="av-chip" type="button" data-expr="duda">Duda</button>
+              <button class="av-chip" type="button" data-expr="guino">Guiño</button>
+              <button class="av-chip" type="button" data-expr="triste">Triste</button>
+              <button class="av-chip" type="button" data-expr="enojo">Enojo</button>
+            </div>
+          </div>
+          <div class="gr-ojos" id="gr-ojos">
+            <button class="av-act" type="button" id="gr-eyes-auto" aria-pressed="true"><span class="dot"></span><span>Color automático según el tema</span></button>
+            <label class="gr-color"><span>Color</span><input type="color" id="gr-eyes-color" value="#e8743b"></label>
+            <label class="av-range"><span>Opacidad <output id="gr-eyes-op-out">100%</output></span><input type="range" min="0.1" max="1" step="0.05" value="1" id="gr-eyes-op"></label>
+          </div>
+          <code id="gr-eyes-code">data-grafito-eyes-auto="<b>true</b>" data-grafito-eyes-opacity="<b>1</b>"</code>
+          <code>avatar.express('<b id="gr-expr-code">feliz</b>')</code>
+        </div></div>
+      </section>
+
+      <section class="av-step" id="estados" data-step="estados" data-state="listening" data-word="Escucha" aria-labelledby="t-estados">
+        <div class="wrap"><div class="av-note">
+          <h2 id="t-estados">Escucha, piensa, habla</h2>
+          <p>Los estados de cualquier asistente, cada uno con su dibujo. Al escuchar es un círculo atento que tiembla con tu voz; al pensar, una espiral que un tramo pleno recorre por dentro; al hablar, una onda que sube y baja con cada sílaba. Si algo falla, dibuja un octágono de alto.</p>
+          <div class="av-seg-mini gr-seg" id="gr-states" role="group" aria-label="Estado">
+            <button type="button" data-st="listening" aria-pressed="true">Escucha</button>
+            <button type="button" data-st="thinking" aria-pressed="false">Piensa</button>
+            <button type="button" data-st="speaking" aria-pressed="false">Habla</button>
+            <button type="button" data-st="error" aria-pressed="false">Error</button>
+          </div>
+          <button class="av-act" type="button" id="gr-mic" aria-pressed="false"><span class="dot"></span>Escuchar tu voz</button>
+          <p class="av-src-note" id="gr-mic-note" aria-live="polite"></p>
+          <code>avatar.setState('<b id="gr-state-code">listening</b>')</code>
+        </div></div>
+      </section>
+
+      <section class="av-step" id="lapiz" data-step="lapiz" data-state="working" data-word="Trabaja" aria-labelledby="t-lapiz">
+        <div class="wrap"><div class="av-note">
+          <h2 id="t-lapiz">Lo que hace el lápiz</h2>
+          <p>Estados de un agente que trabaja, nacidos en un tablero de agentes. <b>Trabaja</b>: una línea punteada que avanza con la punta del lápiz. <b>Revisa</b>: una lupa que barre de lado a lado, y los ojos la siguen. <b>Espera</b>: bucles lentos. <b>Entrega</b>: una flecha. <b>Listo</b>: un check, y sonríe.</p>
+          <div class="av-seg-mini gr-seg" id="gr-own" role="group" aria-label="Estado propio">
+            <button type="button" data-st="working" aria-pressed="true">Trabaja</button>
+            <button type="button" data-st="reviewing" aria-pressed="false">Revisa</button>
+            <button type="button" data-st="waiting" aria-pressed="false">Espera</button>
+            <button type="button" data-st="delivering" aria-pressed="false">Entrega</button>
+            <button type="button" data-st="success" aria-pressed="false">Listo</button>
+          </div>
+          <code id="gr-own-code">avatar.setState('<b>working</b>')</code>
+        </div></div>
+      </section>
+
+      <section class="av-step" id="musica" data-step="musica" data-state="music" data-word="Música" aria-labelledby="t-musica">
+        <div class="wrap"><div class="av-note">
+          <h2 id="t-musica">Música</h2>
+          <p>La mano dibuja una línea plana y el sonido la mueve: las 24 bandas, de graves a agudos, de izquierda a derecha. <b>Ondas</b>: crestas que suben con su frecuencia. <b>Barras</b> dibujadas en una sola línea, sin base. Nada corre solo: todo sale del audio y crece con cada golpe. Las ondas admiten de una a cuatro líneas; las dos, su reflejo. Sin audio sigue un ritmo de prueba.</p>
+          <div class="av-seg-mini gr-seg" id="gr-style" role="group" aria-label="Ecualizador">
+            <button type="button" data-ws="onda" aria-pressed="true">Ondas</button>
+            <button type="button" data-ws="barras" aria-pressed="false">Barras</button>
+          </div>
+          <div class="av-glass gr-eq">
+            <label class="av-range"><span>Ondas <output id="gr-waves-out">2</output></span><input type="range" min="1" max="4" step="1" value="2" id="gr-waves"></label>
+            <button class="av-act" type="button" id="gr-mirror" aria-pressed="false"><span class="dot"></span>Con reflejo</button>
+          </div>
+          <div class="av-acts-row" role="group" aria-label="Qué escucha">
+            <button class="av-act" type="button" data-au="demo" aria-pressed="false"><span class="dot"></span>Pista de prueba</button>
+            <button class="av-act" type="button" data-au="file" aria-pressed="false"><span class="dot"></span>Tu audio</button>
+            <button class="av-act" type="button" data-au="share" aria-pressed="false"><span class="dot"></span>Compartir audio</button>
+          </div>
+          <input type="file" id="gr-file" accept="audio/*,video/*" hidden>
+          <div class="av-acts-row" id="gr-sens" role="group" aria-label="Sensibilidad según el audio">
+            <button class="av-act" type="button" data-sens="auto" aria-pressed="true"><span class="dot"></span>Auto</button>
+            <button class="av-act" type="button" data-sens="voz" aria-pressed="false"><span class="dot"></span>Voz</button>
+            <button class="av-act" type="button" data-sens="graves" aria-pressed="false"><span class="dot"></span>Graves</button>
+            <button class="av-act" type="button" data-sens="suave" aria-pressed="false"><span class="dot"></span>Suave</button>
+            <button class="av-act" type="button" data-sens="fuerte" aria-pressed="false"><span class="dot"></span>Fuerte</button>
+          </div>
+          <p class="av-src-note" id="gr-au-note" aria-live="polite"></p>
+          <code id="gr-au-code">data-grafito-waves="<b>2</b>" data-grafito-wave-style="<b>onda</b>"</code>
+        </div></div>
+      </section>
+
+      <section class="av-step" id="trazo" data-step="trazo" data-state="speaking" data-word="Tinta" aria-labelledby="t-trazo">
+        <div class="wrap"><div class="av-note">
+          <h2 id="t-trazo">Crayón o tinta</h2>
+          <p>El <b>crayón</b> deja el grano del papel, que salta de lugar unas veces por segundo, como si la mano volviera a pasar. La <b>tinta ferrosa</b> lleva partículas de hierro que derivan despacio, limaduras que brillan y un reflejo metálico que cruza la línea. La mano cambia de ritmo: lenta al arrancar y en las esquinas, rápida en las rectas.</p>
+          <div class="av-seg-mini gr-seg" id="gr-tex" role="group" aria-label="Textura">
+            <button type="button" data-tex="crayon" aria-pressed="false">Crayón</button>
+            <button type="button" data-tex="tinta" aria-pressed="true">Tinta</button>
+          </div>
+          <div class="av-glass">
+            <label class="av-range"><span>Grosor <output id="gr-thick-out">9</output></span><input type="range" min="4" max="14" step="0.5" value="9" id="gr-thick"></label>
+            <label class="av-range"><span>Velocidad <output id="gr-speed-out">1×</output></span><input type="range" min="0.3" max="2" step="0.05" value="1" id="gr-speed"></label>
+          </div>
+          <code>data-grafito-texture="<b id="gr-tex-code">tinta</b>" data-grafito-thickness="<b id="gr-thick-code">9</b>"</code>
+        </div></div>
+      </section>
+
+      <section class="av-step" id="rol" data-step="rol" data-state="idle" data-word="Ejecutor" aria-labelledby="t-rol">
+        <div class="wrap"><div class="av-note">
+          <h2 id="t-rol">Rol y color</h2>
+          <p>La forma de reposo dice quién es: un hexágono para quien ejecuta, una estrella para quien dirige, un escudo para quien verifica, una antena para quien vigila, un engranaje para las herramientas y una flecha circular para quien entrega. Cada rol trae un color de lápiz apagado; también acepta el de tu marca.</p>
+          <div class="av-seg-mini gr-seg" id="gr-roles" role="group" aria-label="Rol">
+            <button type="button" data-role="ejecutor" data-word="Ejecutor" aria-pressed="true">Ejecutor</button>
+            <button type="button" data-role="director" data-word="Director" aria-pressed="false">Director</button>
+            <button type="button" data-role="verificador" data-word="Verificador" aria-pressed="false">Verificador</button>
+            <button type="button" data-role="centinela" data-word="Centinela" aria-pressed="false">Centinela</button>
+            <button type="button" data-role="herramientas" data-word="Herramientas" aria-pressed="false">Herramientas</button>
+            <button type="button" data-role="operador" data-word="Operador" aria-pressed="false">Operador</button>
+          </div>
+          <div class="av-swatches" id="gr-colors" role="radiogroup" aria-label="Color">
+            <button type="button" class="av-sw is-on" data-color="" style="--c:conic-gradient(#86aedb 0 50%,#2e5a87 0)" role="radio" aria-checked="true" aria-label="El del rol"></button>
+            <button type="button" class="av-sw" data-color="#ff7a01" style="--c:#ff7a01" role="radio" aria-checked="false" aria-label="Naranja"></button>
+            <button type="button" class="av-sw" data-color="#2bb673" style="--c:#2bb673" role="radio" aria-checked="false" aria-label="Verde"></button>
+            <button type="button" class="av-sw" data-color="#e2557a" style="--c:#e2557a" role="radio" aria-checked="false" aria-label="Rosa"></button>
+            <label class="av-sw av-sw-pick" aria-label="Tu color"><input type="color" id="gr-pick" value="#6566d8"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></label>
+          </div>
+          <code>data-grafito-role="<b id="gr-role-code">ejecutor</b>" data-grafito-color="<b id="gr-color-code">—</b>"</code>
+        </div></div>
+      </section>
+
+      <section class="av-step" id="tamano" data-step="tamano" data-state="speaking" data-word="Tamaño" aria-labelledby="t-tamano">
+        <div class="wrap"><div class="av-note">
+          <h2 id="t-tamano">A cualquier tamaño</h2>
+          <p>Es un SVG de 100 × 100: el trazo, el grano y los ojos escalan juntos, nítidos en grande y legibles como ícono.</p>
+          <div class="av-seg-mini gr-seg" id="gr-sizes" role="group" aria-label="Tamaño">
+            <button type="button" data-size="1" aria-pressed="true">Grande</button>
+            <button type="button" data-size=".5" aria-pressed="false">Mediano</button>
+            <button type="button" data-size=".26" aria-pressed="false">Pequeño</button>
+            <button type="button" data-size=".1" aria-pressed="false">Ícono</button>
+          </div>
+          <code>.eui-grafito{ width: <b id="gr-size-code">640px</b> }</code>
+        </div></div>
+      </section>
+
+      <section class="av-step" id="tema" data-step="tema" data-state="music" data-word="Claro" aria-labelledby="t-tema">
+        <div class="wrap"><div class="av-note">
+          <h2 id="t-tema">Papel claro y oscuro</h2>
+          <p>Sobre papel claro, lápices de color apagados; sobre papel negro, los mismos lápices en pastel, para que el trazo nunca se pierda. Sigue al tema de tu página.</p>
+          <button class="av-switch" type="button" id="av-theme"><span>Ver en oscuro</span><i><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></i></button>
+        </div></div>
+      </section>
+      <div class="av-dock-zone" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <!-- La isla: Grafito arriba al centro cuando dejas atrás la escena -->
+  <div class="av-island" id="av-island" aria-hidden="true" role="region" aria-label="Grafito">
+    <button class="av-isl-back" id="av-isl-back" type="button" aria-label="Volver con Grafito"><span class="av-isl-av" id="gr-isl-av" data-element-grafito data-grafito-pointer="false" data-grafito-intro="false" data-grafito-thickness="11" data-grafito-label="Grafito en la isla"></span></button>
+    <span class="av-isl-txt"><b id="av-isl-title">Grafito</b><small id="av-isl-sub">Te acompaño mientras lees</small></span>
+    <span class="av-isl-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <button class="av-isl-b" id="av-isl-pp" type="button" aria-label="Pausar" hidden></button>
+    <button class="av-isl-b" id="av-isl-stop" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+  </div>
+
+  <div class="av-after">
+  <!-- ============ Catálogo de avatares ============ -->
+  <section class="section" id="componentes" aria-labelledby="list-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="list-title" data-split>Avatares <sup data-count-pad>05</sup></h2>
+        <p>Cada avatar es un componente de Element UI, con su ficha, su documentación y su playground. Bismuto escucha, habla y sigue la música; Xenón orquesta agentes; Mercurio es metal líquido; ASCII es una matriz modular; Grafito es un trazo a mano que se redibuja con cada estado.</p>
+      </div>
+      <ol class="index av-list" id="av-list"></ol>
+    </div>
+  </section>
+
+  <!-- ============ Cómo se usa ============ -->
+  <section aria-labelledby="fx-title" class="section" id="ejemplos"><div class="wrap"><div class="sec-head"><h2 data-split="" id="fx-title">Avatares en <em>contexto.</em></h2><p>Aplicaciones interactivas que puedes abrir, probar e integrar.</p></div><div class="bento av-bento"><article class="fx fx-wide"><a aria-label="Abrir ejemplo: Tour guiado" class="fx-frame" href="examples/tour-grafito.html"><img alt="" class="fx-shot" height="450" loading="lazy" src="examples/thumbs/tour-grafito.webp" width="720"/></a><div class="fx-info"><span class="ficha-mini"><b>05</b>C</span><div><h3><a href="examples/tour-grafito.html">Tour guiado</a></h3><p>Grafito se vuelve flecha, señala, rodea con su trazo, revisa lo que escribes y acompaña el primer despliegue.</p></div><span class="fx-one">Grafito</span></div></article><article class="fx"><a aria-label="Abrir ejemplo: De la URL a la página" class="fx-frame" href="examples/explicador-grafito.html"><img alt="" class="fx-shot" height="450" loading="lazy" src="examples/thumbs/explicador-grafito.webp" width="720"/></a><div class="fx-info"><span class="ficha-mini"><b>05</b>C</span><div><h3><a href="examples/explicador-grafito.html">De la URL a la página</a></h3><p>Una lección dibujada a mano: Grafito viaja con cada paquete, busca, piensa y te pone a prueba.</p></div><span class="fx-one">Grafito</span></div></article><article class="fx fx-wide"><a aria-label="Abrir ejemplo: Concepto: Grafito como avatar de Claude en Chrome" class="fx-frame" href="examples/claude-chrome.html"><img alt="" class="fx-shot" height="540" loading="lazy" src="examples/thumbs/claude-chrome.webp" width="1440"/></a><div class="fx-info"><span class="ficha-mini"><b>05</b>C</span><div><h3><a href="examples/claude-chrome.html">Concepto: Grafito como avatar de Claude en Chrome</a></h3><p>Sale del panel lateral a la página: apunta con una flecha, rodea lo que lee, llena el formulario y pide permiso antes de pagar. Demo no oficial, sin relación con Anthropic.</p></div><span class="fx-one">Grafito</span></div></article></div></div></section>
+<section class="section" id="uso" aria-labelledby="uso-title">
+    <div class="wrap av-uso">
+      <div class="sec-head sec-head-tight">
+        <h2 id="uso-title" data-split>Cómo se usa</h2>
+        <p>Igual que cualquier componente de Element UI: dos archivos y un atributo. Los estados y el audio se manejan con JavaScript.</p>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <span class="step-n">01</span>
+          <h3>Incluye los archivos</h3><p>Desde el CDN o copiando la carpeta del avatar a tu proyecto.</p>
+          <div class="code code-solo"><pre id="s1" data-hl data-cdn>&lt;link rel="stylesheet" href="{{cdn}}/components/grafito/element-grafito.css"&gt;
+&lt;script defer src="{{cdn}}/components/grafito/element-grafito.js"&gt;&lt;/script&gt;</pre><button class="copy" type="button" data-copy="#s1">Copiar</button></div>
+        </li>
+        <li class="step">
+          <span class="step-n">02</span>
+          <h3>Escribe el HTML</h3><p>Un atributo <code>data-element-grafito</code> lo activa. Dale ancho al contenedor; si no le das alto, queda cuadrado.</p>
+          <div class="code code-solo"><pre id="s2" data-hl>&lt;div class="eui-grafito" data-element-grafito
+     data-grafito-role="verificador"
+     data-grafito-texture="tinta"&gt;&lt;/div&gt;</pre><button class="copy" type="button" data-copy="#s2">Copiar</button></div>
+        </li>
+        <li class="step">
+          <span class="step-n">03</span>
+          <h3>Cuéntale qué pasa</h3><p>Un estado para cada momento de tu asistente o de tu agente.</p>
+          <div class="code code-solo"><pre id="s3" data-hl="js">const avatar = ElementUI.Grafito.get(el);
+avatar.setState('thinking');
+avatar.setState('working');
+avatar.succeed();                    // check, sonrisa y vuelve al reposo</pre><button class="copy" type="button" data-copy="#s3">Copiar</button></div>
+        </li>
+        <li class="step">
+          <span class="step-n">04</span>
+          <h3>Dale algo que escuchar</h3><p>El micrófono, tu propio <code>&lt;audio&gt;</code> o una URL, y el ecualizador que quieras.</p>
+          <div class="code code-solo"><pre id="s4" data-hl="js">avatar.playAudio(url, { loop: true });
+avatar.setState('music');
+avatar.update({ waveStyle: 'barras', mirror: true });
+avatar.on('beat', e =&gt; pulso(e.strength));</pre><button class="copy" type="button" data-copy="#s4">Copiar</button></div>
+        </li>
+      </ol>
+    </div>
+  </section>
+  </div>
+</main>
+
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="foot-mark" aria-label="ELEMENT SYSTEMS"><span>Element</span> <span>Systems</span></p>
+    <div class="foot-row">
+      <span>Element Avatars <span data-version></span>, parte de <a href="../index.html">Element UI</a>, por ELEMENT SYSTEMS. Código bajo licencia MIT.</span>
+      <span class="foot-links"><a data-gh href="https://github.com/" target="_blank" rel="noopener">Repositorio ↗</a><a data-gh-profile href="https://github.com/elementsystemsec" target="_blank" rel="noopener">@elementsystemsec ↗</a><a href="https://elementsystems.org/" target="_blank" rel="noopener">elementsystems.org ↗</a></span>
+    </div>
+  </div>
+</footer>
+<script defer src="music-sources.js?v=7"></script><script defer src="music-panel.js?v=10"></script><script defer src="music-cover.js?v=8"></script>
+<script src="step-index.js?v=2" defer></script>
+</body>
+</html>

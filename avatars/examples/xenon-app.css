@@ -1,0 +1,180 @@
+/* ELEMENT AVATARS · estética de la app de Xenón para los ejemplos (orquestador, código, investigación y reuniones).
+   Un espacio de trabajo de agentes: fondo con un mesh suave (nunca blanco ni negro plano), paneles de vidrio mate,
+   Xenón en la columna izquierda con sus agentes y el trabajo a la derecha, donde salen sus subagentes.
+   Claro u oscuro: data-theme en <html> (lo pone el script del ejemplo). */
+:root{
+  --bg:#ebe8e5;--m1:#f0dadf;--m2:#d7e2ef;--m3:#dee9dc;--m4:#eee4d3;
+  --surface:rgba(255,255,255,.66);--surface-2:rgba(255,255,255,.42);--solid:#fbfaf8;
+  --ink:#1b1c1f;--graphite:#55575e;--faint:#8b8d94;--rule:rgba(27,28,31,.1);--rule-strong:rgba(27,28,31,.24);
+  --fill:rgba(27,28,31,.045);--fill-2:rgba(27,28,31,.08);--btn:#1b1c1f;--btn-ink:#f5f4f1;
+  --ok:#2f9e6e;--bad:#d4524f;--warn:#c98a2b;--shadow:0 24px 60px -28px rgba(27,28,31,.45);
+  --display:"Libre Caslon Text","Big Caslon",Georgia,serif;--body:"Hanken Grotesk",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:16px;color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#07070b;--m1:#15122a;--m2:#08171c;--m3:#180c18;--m4:#0e1127;
+  --surface:rgba(20,19,28,.68);--surface-2:rgba(20,19,28,.42);--solid:#121119;
+  --ink:#ecebef;--graphite:#a4a3ae;--faint:#72717d;--rule:rgba(236,235,239,.09);--rule-strong:rgba(236,235,239,.22);
+  --fill:rgba(236,235,239,.045);--fill-2:rgba(236,235,239,.08);--btn:#e6e4ea;--btn-ink:#16151d;
+  --ok:#5fcf9c;--bad:#f07a76;--warn:#f0b062;--shadow:0 30px 70px -30px rgba(0,0,0,.8);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+html{background:var(--bg)}
+body{color:var(--ink);font:400 14px/1.5 var(--body);-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+::selection{background:color-mix(in srgb,var(--ink) 18%,transparent)}
+
+/* ---------- fondo ---------- */
+.xe-mesh{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg);transition:background .6s}
+.xe-mesh i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;filter:blur(90px);opacity:.9;transition:background .6s}
+.xe-mesh i:nth-child(1){background:var(--m1);left:-22vmax;top:-26vmax;animation:xe-d1 40s ease-in-out infinite alternate}
+.xe-mesh i:nth-child(2){background:var(--m2);right:-26vmax;top:-12vmax;animation:xe-d2 46s ease-in-out infinite alternate}
+.xe-mesh i:nth-child(3){background:var(--m3);left:-8vmax;bottom:-36vmax;animation:xe-d3 52s ease-in-out infinite alternate}
+.xe-mesh i:nth-child(4){background:var(--m4);right:-18vmax;bottom:-30vmax;width:55vmax;height:55vmax;animation:xe-d1 48s ease-in-out infinite alternate-reverse}
+@keyframes xe-d1{to{transform:translate(18vmax,14vmax) scale(1.1)}}
+@keyframes xe-d2{to{transform:translate(-16vmax,18vmax) scale(.92)}}
+@keyframes xe-d3{to{transform:translate(20vmax,-12vmax) scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.xe-mesh i{animation:none}}
+
+/* ---------- pantalla ---------- */
+.xe-app{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);
+  padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+.xe-head{position:relative;display:flex;align-items:center;gap:14px;padding:12px clamp(14px,2.4vw,24px)}
+.xe-id{display:flex;align-items:center;gap:10px;min-width:0}
+.xe-mark{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;border:1px solid var(--rule-strong);font:600 12px/1 var(--body);letter-spacing:.02em}
+.xe-id>div{display:grid;gap:0;min-width:0}
+.xe-name{font:400 1.05rem/1.2 var(--display);letter-spacing:-.01em}
+.xe-where{font-size:.78rem;color:var(--graphite);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xe-tabs{position:absolute;left:50%;top:12px;translate:-50% 0;display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--fill-2);backdrop-filter:blur(12px)}
+.xe-tabs a{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;color:var(--graphite);text-decoration:none;font-size:.86rem;white-space:nowrap;transition:background .2s,color .2s}
+.xe-tabs a:hover{color:var(--ink)}
+.xe-tabs a[aria-current="page"]{background:var(--solid);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.xe-tools{margin-left:auto;display:flex;align-items:center;gap:6px}
+.xe-icon{width:38px;height:38px;display:inline-grid;place-items:center;border:0;border-radius:50%;background:transparent;cursor:pointer;padding:0;transition:background .2s}
+.xe-icon:hover{background:var(--fill-2)}
+.xe-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:root[data-theme="dark"] .xe-icon .moon,:root:not([data-theme="dark"]) .xe-icon .sun{display:none}
+.xe-icon[aria-pressed="true"]{background:var(--btn);color:var(--btn-ink)}
+
+/* Créditos en la barra: el número y una barra; ámbar con poco saldo, bloqueado en cero */
+.xe-credits{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border:1px solid var(--rule);border-radius:999px;background:var(--surface-2);font-size:.8rem;color:var(--graphite)}
+.xe-credits b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;min-width:2.4ch;text-align:right}
+.xe-credits i{position:relative;width:54px;height:4px;border-radius:2px;background:var(--fill-2);overflow:hidden}
+.xe-credits u{position:absolute;inset:0 auto 0 0;width:100%;background:var(--ink);border-radius:2px;transition:width .4s,background .4s}
+.xe-credits button{border:0;border-radius:999px;padding:4px 10px;background:var(--fill-2);cursor:pointer;font-size:.76rem}
+.xe-credits button:hover{background:var(--btn);color:var(--btn-ink)}
+.xe-credits.is-low u{background:var(--warn)} .xe-credits.is-low b{color:var(--warn)}
+.xe-credits.is-out u{background:var(--bad)} .xe-credits.is-out b{color:var(--bad)}
+
+/* ---------- espacio de trabajo: Xenón a la izquierda, el trabajo a la derecha ---------- */
+.xe-work{display:grid;grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:16px;padding:4px clamp(12px,2vw,22px) clamp(12px,2vw,20px);min-height:0}
+.xe-side{display:flex;flex-direction:column;gap:12px;min-height:0}
+.xe-card{border:1px solid var(--rule);border-radius:var(--r);background:var(--surface);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.xe-pane{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.xe-pane-h{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--rule);font-size:.8rem;color:var(--graphite)}
+.xe-pane-h strong{color:var(--ink);font-weight:600;font-size:.84rem}
+.xe-pane-h .sp{margin-left:auto}
+.xe-pane-b{flex:1;min-height:0;overflow:auto;padding:14px}
+
+/* Xenón con su estado debajo */
+.xe-who{position:relative;display:grid;justify-items:center;padding:6px 10px 12px}
+.xe-who .eui-xenon{width:min(100%,210px)}
+.xe-state{display:flex;align-items:center;gap:7px;margin-top:-4px;font-size:.78rem;color:var(--graphite);letter-spacing:.02em}
+.xe-state::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.6}
+.xe-state[data-s="listening"],.xe-state[data-s="speaking"]{color:var(--ink)}
+.xe-state[data-s="error"]{color:var(--bad)}
+.xe-state[data-s="waiting"]{color:var(--warn)}
+
+/* Botones */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 14px;border:1px solid var(--rule-strong);border-radius:999px;background:transparent;cursor:pointer;font-size:.84rem;line-height:1.2;white-space:nowrap;transition:background .2s,border-color .2s,color .2s,opacity .2s}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
+.btn.primary:hover{opacity:.88}
+.btn.ghost{border-color:transparent;background:var(--fill)}
+.btn.sm{padding:5px 10px;font-size:.78rem}
+.btn:disabled{opacity:.4;cursor:default}
+.btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.btn[aria-pressed="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:6px 11px;border:1px solid var(--rule);border-radius:999px;background:var(--surface-2);cursor:pointer;font-size:.8rem;color:var(--graphite);transition:border-color .2s,color .2s}
+.chip:hover{border-color:var(--rule-strong);color:var(--ink)}
+.chip:disabled{opacity:.45;cursor:default}
+
+/* Campo para pedirle algo a Xenón */
+.xe-ask-box{display:flex;align-items:flex-end;gap:8px;padding:8px 8px 8px 14px;border:1px solid var(--rule-strong);border-radius:18px;background:var(--solid)}
+.xe-ask-box textarea{flex:1;border:0;outline:0;background:transparent;resize:none;min-height:22px;max-height:120px;padding:6px 0;line-height:1.45;font-size:.9rem}
+.xe-ask-box .btn{padding:8px}
+.xe-ask-box.is-off{opacity:.55}
+
+/* Agentes activos */
+.agents{display:grid;gap:8px}
+.agent{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 10px;padding:9px 11px;border:1px solid var(--rule);border-radius:12px;background:var(--surface-2);animation:xe-in .4s cubic-bezier(.2,.7,.2,1)}
+.agent .sw{width:12px;height:12px;border-radius:3px;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
+.agent b{font-weight:600;font-size:.84rem}
+.agent small{grid-column:2/4;font-size:.76rem;color:var(--graphite);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agent .n{font-size:.74rem;color:var(--faint);font-variant-numeric:tabular-nums}
+.agent .bar{grid-column:1/4;height:3px;border-radius:2px;background:var(--fill-2);overflow:hidden}
+.agent .bar i{display:block;height:100%;width:var(--p,0%);background:var(--c);transition:width .5s}
+.agent.is-waiting{border-color:color-mix(in srgb,var(--warn) 60%,transparent)}
+.agent.is-waiting .n{color:var(--warn)}
+.agent.is-done{opacity:.55}
+.agent.is-failed{border-color:color-mix(in srgb,var(--bad) 50%,transparent)}
+.empty{color:var(--faint);font-size:.82rem;text-align:center;padding:10px 4px}
+
+/* Registro de actividad */
+.log{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:.8rem}
+.log li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:baseline;color:var(--graphite);animation:xe-in .35s cubic-bezier(.2,.7,.2,1)}
+.log li b{width:7px;height:7px;border-radius:2px;background:var(--c,var(--faint));translate:0 -1px}
+.log li span{color:var(--ink)}
+.log li time{font-size:.72rem;color:var(--faint);font-variant-numeric:tabular-nums}
+.log li.bad span{color:var(--bad)}
+.log li.ok span{color:var(--ok)}
+@keyframes xe-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+/* Aprobación: Xenón se detiene hasta que respondes */
+.xe-approve{position:fixed;left:50%;bottom:22px;z-index:40;translate:-50% 14px;opacity:0;pointer-events:none;display:flex;align-items:center;gap:14px;
+  max-width:min(560px,calc(100vw - 24px));padding:12px 12px 12px 16px;border:1px solid var(--rule-strong);border-radius:18px;background:var(--surface);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:var(--shadow);transition:opacity .35s,translate .45s cubic-bezier(.2,.8,.2,1)}
+.xe-approve.show{opacity:1;translate:-50% 0;pointer-events:auto}
+.xe-approve .sw{flex:none;width:11px;height:11px;border-radius:3px;background:var(--c)}
+.xe-approve p{margin:0;font-size:.88rem;line-height:1.35}
+.xe-approve small{display:block;color:var(--graphite);font-size:.78rem}
+.xe-approve .acts{margin-left:auto;display:flex;gap:6px;flex:none}
+
+/* Sin créditos: tarjeta sobre Xenón */
+.xe-restrict{position:absolute;left:50%;bottom:8px;z-index:5;translate:-50% 8px;opacity:0;pointer-events:none;width:calc(100% - 20px);display:grid;gap:6px;justify-items:center;text-align:center;
+  padding:12px 14px;border:1px solid var(--rule-strong);border-radius:14px;background:var(--surface);backdrop-filter:blur(16px);transition:opacity .4s,translate .4s cubic-bezier(.2,.8,.2,1)}
+.xe-restrict.show{opacity:1;translate:-50% 0;pointer-events:auto}
+.xe-restrict strong{font-size:.86rem}
+.xe-restrict span{font-size:.76rem;color:var(--graphite)}
+
+/* Destino de un subagente: se ilumina mientras trabaja y queda marcado con el color de su agente */
+.t-busy{position:relative}
+.t-busy::after{content:"";position:absolute;inset:-3px;border-radius:inherit;border:1.5px solid var(--ed,var(--ink));opacity:.7;pointer-events:none;animation:xe-glow 1s ease-in-out infinite}
+@keyframes xe-glow{50%{opacity:.25}}
+.t-done{box-shadow:inset 3px 0 0 var(--ed)}
+.t-fail{box-shadow:inset 3px 0 0 var(--bad)}
+
+/* Teclado de texto que escribe un subagente */
+.typing::after{content:"";display:inline-block;width:2px;height:1em;margin-left:1px;vertical-align:-2px;background:var(--ed,var(--ink));animation:xe-caret .8s steps(1) infinite}
+@keyframes xe-caret{50%{opacity:0}}
+
+/* ---------- pantallas angostas ---------- */
+@media (max-width:1100px){ .xe-tabs a{padding:7px 10px} .xe-where{display:none} }
+@media (max-width:900px){
+  body{overflow:auto}
+  .xe-app{position:static;min-height:100%;display:block}
+  .xe-head{flex-wrap:wrap;padding-bottom:56px}
+  .xe-tabs{top:auto;bottom:10px;left:12px;right:12px;translate:none;overflow-x:auto;scrollbar-width:none}
+  .xe-tabs a{flex:1;justify-content:center}
+  .xe-work{grid-template-columns:1fr}
+  .xe-who{grid-template-columns:auto 1fr;justify-items:start;align-items:center;gap:12px}
+  .xe-who .eui-xenon{width:120px}
+  .xe-state{margin:0}
+  .xe-credits i{display:none}
+}
+@media (max-width:520px){ .xe-credits>span{display:none} .xe-approve{flex-wrap:wrap} .xe-approve .acts{margin-left:0;width:100%} .xe-approve .acts .btn{flex:1} }

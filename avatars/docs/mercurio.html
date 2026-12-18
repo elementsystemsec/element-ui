@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mercurio · Element Avatars</title>
+<meta name="description" content="Mercurio, el avatar de metal líquido para asistentes de IA: gotas que orbitan y se funden con su núcleo, pintado plano. Escucha, piensa y habla. Sin dependencias.">
+<meta name="theme-color" content="#f4f3f6">
+<link rel="icon" href="../../assets/favicon.svg">
+<script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem('eui-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('motion');setTimeout(function(){if(!window.EUImotion)d.classList.remove('motion')},2600)}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200;300;400;500&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../components/mercurio/element-mercurio.css">
+<link rel="stylesheet" href="../../site/site.css?v=20261218b">
+<link rel="stylesheet" href="../theme.css?v=20261217">
+<!-- El catálogo de Element Avatars en lugar del de Element UI: menú, búsqueda y rutas del CDN -->
+<script defer src="../registry.js"></script>
+<script defer src="../components/mercurio/element-mercurio.js?v=1.5.1"></script>
+<script defer src="../../site/site.js?v=20261218b"></script>
+<script defer src="../../site/smooth.js"></script>
+<script defer src="../../site/docs.js"></script>
+<!-- GSAP solo anima el sitio. Los componentes siguen sin dependencias. -->
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrambleTextPlugin.min.js"></script>
+<script defer src="../../site/motion.js"></script>
+</head>
+<body data-base="../" data-page="mercurio">
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="logo" href="../index.html" aria-label="Element Avatars, inicio"><svg aria-hidden="true" focusable="false" viewBox="132.92 87 120.84 96"><path class="c" d="M136.32,87h6.42v2.83h3.39v15.49h-3.39v2.83h-6.42v-2.83h-3.4V89.87h3.4Zm107.62,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V89.87h3.4Zm-107.62,23h6.42v2.83h3.39v15.48h-3.39v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm21.52,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm43,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm21.53,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83H219V112.91h3.4Zm21.52,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm-107.62,23h6.42v2.83h3.39v15.49h-3.39v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm21.53,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83H176V135.94h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm43.05,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm-64.57,28.7h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83H176V164.64h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83h-3.4V164.64h3.4Zm21.53,0h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83H219V164.64h3.4Z"></path><path class="b" d="M222.42,133.11h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83H219V135.94h3.4Z"></path></svg></a>
+    <span class="ver" data-version>v2</span>
+    <nav class="top-nav" aria-label="Principal">
+      <a href="../index.html#componentes">Avatares</a>
+      <a href="../index.html#uso">Instalación</a>
+      <a href="../docs/mercurio.html" aria-current="page">Docs</a>
+      <a href="../../index.html">Element UI ↗</a>
+    </nav>
+    <div class="top-tools">
+      <a class="gh-btn" data-gh href="https://github.com/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg><span>GitHub</span></a>
+      <button class="icon-btn" id="theme" type="button" aria-label="Cambiar entre tema claro y oscuro"><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg></button>
+    </div>
+  </div>
+</header>
+
+
+<div class="wrap docs">
+  <aside class="side" id="side" aria-label="Documentación"></aside>
+
+  <main class="doc">
+    <header class="doc-head">
+      <h1>Mercurio</h1>
+      <p>El avatar de metal líquido: un planeta de platino con gotas que lo orbitan, se funden con él y vuelven a separarse. Una gota sale a buscar el cursor o el dedo. Plano, en cuatro acabados de metal (espejo, mate, granulado y perforado), con luces que se mueven cada una a su manera. Para asistentes que escuchan, piensan, escriben, buscan y hablan.</p>
+      <div class="meta" id="doc-meta"></div>
+    </header>
+
+    <div class="play">
+      <div class="stage-wrap">
+        <div class="stage" id="stage"></div>
+        <div class="stage-bar" id="pg-audio">
+          <button type="button" data-src="mic" aria-pressed="false">Micrófono</button>
+          <button type="button" data-src="share" aria-pressed="false">Compartir audio</button>
+          <button type="button" data-src="toque" aria-pressed="false">Salpicar</button>
+          <button type="button" data-src="carga" aria-pressed="false">Simular una carga</button>
+          <button type="button" id="pg-full">Pantalla completa</button>
+        </div>
+      </div>
+      <div class="controls" id="controls"></div>
+    </div>
+    <div class="code play-code">
+      <div class="code-bar" role="tablist">
+        <button class="code-tab" role="tab" data-tab="html" aria-selected="true">HTML</button>
+        <button class="code-tab" role="tab" data-tab="cdn" aria-selected="false">HTML con CDN</button>
+        <button class="code-tab" role="tab" data-tab="js" aria-selected="false">JavaScript</button>
+        <button class="copy" type="button" data-copy="#pg-code">Copiar</button>
+      </div>
+      <pre id="pg-code"></pre>
+    </div>
+
+    <h2 id="estados">Estados</h2>
+    <p>El estado dice qué está haciendo el asistente. Se elige con <code>data-mercurio-state</code> o con <code>setState()</code>, y el componente lo refleja en ese mismo atributo, así que también puedes usarlo en tu CSS. Los generales son los mismos de Bismuto y Xenón; los propios solo tienen sentido en algo líquido.</p>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Estado</th><th>Cómo se ve</th><th>Reacciona a</th></tr></thead>
+      <tbody>
+        <tr><td><code>idle</code></td><td>En reposo: las gotas orbitan a distintas velocidades, entran al núcleo y vuelven a salir</td><td>el cursor; la música, si hay audio</td></tr>
+        <tr><td><code>listening</code></td><td>Escucha: las gotas se calman y se acercan; el núcleo se hincha con la voz</td><td>el micrófono o <code>setVoice()</code></td></tr>
+        <tr><td><code>thinking</code></td><td>Las gotas forman un anillo que gira; la luz y los ojos giran con él</td><td>—</td></tr>
+        <tr><td><code>speaking</code></td><td>Late y salpica con cada sílaba. Sin audio que analizar, sigue un pulso de voz</td><td>el audio o <code>setVoice()</code></td></tr>
+        <tr><td><code>music</code></td><td>Un ecualizador líquido en dos capas sobre una esfera inclinada que gira: todo el cuerpo respira con los graves y la superficie ondula con los medios y agudos; cambia de sentido al azar con suavidad. La sensibilidad se elige con <code>data-mercurio-sensitivity</code></td><td>el audio (sin audio, un ritmo de prueba)</td></tr>
+        <tr><td><code>error</code></td><td>Tiembla, se tiñe de rojo y sus gotas caen. <code>fail()</code> lo hace con un sacudón</td><td>—</td></tr>
+        <tr><td><code>off</code></td><td>Dormido: absorbe las gotas y se aplasta como un charco</td><td>—</td></tr>
+        <tr><td colspan="3"><b>Propios del metal líquido</b></td></tr>
+        <tr><td><code>writing</code></td><td>Tres gotas bajo el núcleo suben por turnos y lo tocan, como unos puntos suspensivos; los ojos las miran</td><td>—</td></tr>
+        <tr><td><code>searching</code></td><td>Las gotas salen a explorar hasta el borde de una en una y vuelven; los ojos y la luz siguen a la que está afuera</td><td>—</td></tr>
+        <tr><td><code>loading</code></td><td>Cada parte del progreso es una gota que el núcleo absorbe, y el núcleo crece. Sin progreso (<code>null</code>), las absorbe y suelta en ciclo. Al llegar a 100 pasa a <code>success</code></td><td><code>setProgress()</code></td></tr>
+        <tr><td><code>success</code></td><td>Se junta, salpica y sonríe. <code>succeed()</code> vuelve solo al reposo</td><td>—</td></tr>
+      </tbody>
+    </table></div>
+    <p>Además de los estados hay tres situaciones que se suman a cualquiera: <b>dormido</b> (<code>sleep()</code>, o solo tras <code>data-mercurio-sleep</code> segundos sin uso; despierta al tocarlo), <b>sin conexión</b> (<code>setOffline(true)</code>: el metal se enfría a gris y casi se detiene) y la <b>aparición</b> (<code>appear()</code>: sale del centro).</p>
+
+    <h2 id="metal">Acabado y luz</h2>
+    <p>Mercurio no usa degradados ni filtros. El contorno de las gotas se calcula como metabolas (dos gotas que se acercan se unen con un puente y se separan al alejarse), y cada reflejo es una capa más: las mismas gotas corridas hacia la luz y más pequeñas, con su color plano. Por eso los reflejos siguen a cada forma mientras se funde.</p>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Acabado</th><th>Cómo se ve</th></tr></thead>
+      <tbody>
+        <tr><td><code>pulido</code></td><td>Espejo: refleja su entorno como una bola cromada. El suelo abajo, que se aclara hacia el borde; una franja oscura bajo un horizonte nítido y curvo; el cielo en tres escalones hacia la luz, casi blanco al final; un destello fino. Cada franja baja en dos pasos (y las de sombra en tres), así las transiciones se funden aunque todo siga siendo plano; <code>data-mercurio-blend</code> ajusta cuánto y <code>data-mercurio-intensity</code> la fuerza de la luz. El borde que mira al núcleo se aclara con su reflejo. Como la luz principal es puntual, cada gota refleja el cielo desde su propio ángulo. Es el de fábrica (también acepta <code>espejo</code>)</td></tr>
+        <tr><td><code>mate</code></td><td>Poco contraste: el cielo ilumina el cuerpo y la luz principal deja un brillo amplio y suave, sin destello</td></tr>
+        <tr><td><code>granulado</code></td><td>Metal arenado: el mate con un grano fino pegado al planeta. Los granos oscuros pesan más en la sombra y los claros brillan donde pega la luz</td></tr>
+        <tr><td><code>perforado</code></td><td>Chapa satinada con una malla hexagonal de micro agujeros. El canto iluminado de cada agujero queda del lado contrario a la luz y gira con ella</td></tr>
+      </tbody>
+    </table></div>
+    <p>Las luces no se mueven juntas ni giran alrededor del núcleo: son fuentes en el espacio que se desplazan, cada una por su camino. La <b>principal</b> es puntual y recorre una curva propia, de lado a lado y de arriba abajo, acercándose y alejándose de la pantalla. Cuando pasa por delante, el brillo de cada gota va hacia su centro; cuando se va al costado, hacia el borde; y como es puntual, cada gota la recibe desde un ángulo distinto. Si una gota sale a buscarte, viene desde tu cursor, como una lámpara. Al pensar da vueltas con el anillo y al buscar sigue a la gota que explora. El <b>relleno</b> va por otro camino, más lento y del otro lado (al pensar gira al revés). El <b>cielo</b> se inclina: el horizonte de los reflejos sube, baja y se ladea distinto en cada gota. El <b>rebote</b> llega a cada gota desde el núcleo, y al núcleo desde la gota del cursor o el relleno. <code>data-mercurio-light="fixed"</code> las deja quietas y un número (en grados: 0 arriba, 90 derecha) fija la principal.</p>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Tono</th><th>Cómo se ve</th></tr></thead>
+      <tbody>
+        <tr><td><code>mercurio</code></td><td>Platino con un reflejo celeste, un poco más profundo sobre fondo claro para que no se pierda. Es el de fábrica</td></tr>
+        <tr><td><code>plata</code></td><td>Plata neutra, sin tinte</td></tr>
+        <tr><td><code>naranja</code></td><td>El naranja de la marca (<code>#ff7a01</code>), el del boceto original</td></tr>
+        <tr><td><code>oro</code> · <code>cobalto</code></td><td>Oro y azul cobalto</td></tr>
+        <tr><td>cualquier color de CSS</td><td><code>data-mercurio-tone="#2bb673"</code>: todas las capas y el color de los ojos salen solos de ese color</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="atributos">Atributos</h2>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Atributo</th><th>Qué hace</th><th>Por defecto</th></tr></thead>
+      <tbody>
+        <tr><td><code>data-mercurio-state</code></td><td>El estado (ver arriba)</td><td><code>idle</code></td></tr>
+        <tr><td><code>data-mercurio-sensitivity</code></td><td>Sensibilidad del ecualizador según el audio: <code>auto</code>, <code>voz</code> (voces y podcasts: más medios), <code>musica</code>, <code>graves</code> (electrónica, reguetón: más graves y un golpe más exigente), <code>suave</code> (acústica, piano, lo-fi: reacciona a cambios pequeños) o <code>fuerte</code> (rock, mucho volumen: hace falta más para moverlo)</td><td><code>auto</code></td></tr>
+        <tr><td><code>data-mercurio-finish</code></td><td>El acabado: <code>pulido</code> (espejo), <code>mate</code>, <code>granulado</code> o <code>perforado</code></td><td><code>pulido</code></td></tr>
+        <tr><td><code>data-mercurio-tone</code></td><td>El tono: <code>mercurio</code>, <code>plata</code>, <code>naranja</code>, <code>oro</code>, <code>cobalto</code> o cualquier color de CSS</td><td><code>mercurio</code></td></tr>
+        <tr><td><code>data-mercurio-light</code></td><td>Las luces: <code>auto</code> (se mueven), <code>fixed</code> (quietas, la principal arriba a la izquierda) o el ángulo de la principal en grados</td><td><code>auto</code></td></tr>
+        <tr><td><code>data-mercurio-intensity</code></td><td>La fuerza de la luz, de 0 a 2: más, brillos más claros y sombras más hondas (la sombra crece a la mitad del ritmo, para no irse a negro); menos, todo se acerca al color del cuerpo</td><td><code>1</code></td></tr>
+        <tr><td><code>data-mercurio-blend</code></td><td>El fundido entre capas, de 0 a 1: cada franja baja en dos pasos y las de sombra en tres. <code>0</code> deja los bordes netos</td><td><code>0.6</code></td></tr>
+        <tr><td><code>data-mercurio-progress</code></td><td>El progreso de <code>loading</code>, de 0 a 100 (sin el atributo: sin saber cuánto falta)</td><td>—</td></tr>
+        <tr><td><code>data-mercurio-drops</code></td><td>Cuántas gotas lo orbitan, de 0 a 16 (la del cursor va aparte)</td><td><code>8</code></td></tr>
+        <tr><td><code>data-mercurio-pointer</code></td><td>La gota del cursor: lo sigue en toda la ventana (<code>window</code>: fuera del avatar se estira hacia él y, si se aleja mucho, vuelve), solo encima del avatar (<code>element</code>) o nunca (<code>false</code>). En pantallas táctiles sigue al dedo</td><td><code>window</code></td></tr>
+        <tr><td><code>data-mercurio-speed</code></td><td>Velocidad de la animación, de 0.1 a 3</td><td><code>1</code></td></tr>
+        <tr><td><code>data-mercurio-face</code></td><td>Rostro (activado por defecto; <code>false</code> lo quita): <code>eyes</code> le pone dos ojos sobre el núcleo. Parpadean, miran a la gota del cursor y cambian con el estado, como en Bismuto y Xenón</td><td><code>eyes</code> (con rostro)</td></tr>
+        <tr><td><code>data-mercurio-face-opacity</code></td><td>Opacidad de los ojos, de 0 a 1</td><td><code>0.9</code></td></tr>
+        <tr><td><code>data-mercurio-theme</code></td><td>Fuerza la versión clara u oscura de los tonos (<code>light</code>, <code>dark</code>); si no, sigue a <code>data-theme</code></td><td>el tema de la página</td></tr>
+        <tr><td><code>data-mercurio-sleep</code></td><td>Segundos sin uso, en reposo y sin audio, antes de dormirse. <code>0</code>: nunca</td><td><code>0</code></td></tr>
+        <tr><td><code>data-mercurio-offline</code></td><td><code>true</code>: sin conexión (se enfría y casi se detiene)</td><td><code>false</code></td></tr>
+        <tr><td><code>data-mercurio-intro</code></td><td><code>false</code>: sin la aparición al montarse</td><td><code>true</code></td></tr>
+        <tr><td><code>data-mercurio-label</code></td><td>El nombre con que se anuncia a los lectores de pantalla</td><td><code>Mercurio</code></td></tr>
+        <tr><td><code>data-mercurio-paused</code></td><td><code>true</code>: empieza quieto</td><td><code>false</code></td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="estilos">Colores</h2>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Variable</th><th>Qué colorea</th><th>Por defecto</th></tr></thead>
+      <tbody>
+        <tr><td><code>--eui-mercurio-color</code></td><td>Un color propio desde tu CSS, cuando no eliges <code>data-mercurio-tone</code>. Se lee al montar y al cambiar de tema</td><td><code>auto</code></td></tr>
+        <tr><td><code>--eui-mercurio-bg</code></td><td>El fondo del componente</td><td><code>transparent</code></td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="api">JavaScript</h2>
+    <div class="code code-solo"><pre id="api-code" data-hl="js">const avatar = ElementUI.Mercurio.get(document.querySelector('[data-element-mercurio]'));
+
+avatar.setState('thinking');
+avatar.setState('writing');            // mientras llega la respuesta
+avatar.setState('searching');
+avatar.setState('loading').setProgress(40);   // null: sin saber cuánto falta; 100: pasa a «success»
+avatar.succeed();                      // listo, y vuelve al reposo (succeed(ms, 'estado'))
+avatar.fail();                         // error con un sacudón
+avatar.sleep();  avatar.wake();
+avatar.setOffline(true);
+avatar.appear();                       // repite la aparición
+avatar.setVoice(0.7);                  // nivel de voz sin audio que analizar (null: automático)
+await avatar.useMicrophone();
+avatar.playAudio(url, { loop: true });  // devuelve el &lt;audio&gt;
+await avatar.shareAudio();             // lo que suena en otra pestaña o en la computadora (Chrome y Edge de escritorio)
+avatar.connect(document.querySelector('audio'));   // un &lt;audio&gt;/&lt;video&gt;, un MediaStream o un AudioNode
+avatar.disconnect();
+avatar.pulse();                        // salpica
+avatar.update({ sensitivity: 'graves', finish: 'pulido', tone: 'cobalto', light: 'fixed', intensity: 1.3, blend: .8, drops: 10, face: true });
+avatar.express('feliz');               // 'feliz' | 'sorpresa' | 'duda' | 'guino' | 'triste' | 'enojo' | 'sueno'
+avatar.on('state', ({ state, previous }) =&gt; {});
+avatar.on('progress', ({ progress }) =&gt; {});
+avatar.on('beat', ({ strength }) =&gt; {});
+avatar.pause();  avatar.resume();
+avatar.destroy();
+
+ElementUI.Mercurio.create(el, opciones);   // con opciones en JavaScript
+ElementUI.Mercurio.mount(el);              // para avatares añadidos después de cargar la página</pre><button class="copy" type="button" data-copy="#api-code">Copiar</button></div>
+    <p>Los eventos también llegan al elemento como <code>eui-mercurio:state</code>, <code>eui-mercurio:beat</code>, <code>eui-mercurio:tap</code>, <code>eui-mercurio:progress</code>, <code>eui-mercurio:sleep</code>, <code>eui-mercurio:wake</code>, <code>eui-mercurio:offline</code>, <code>eui-mercurio:online</code>, <code>eui-mercurio:audio</code>, <code>eui-mercurio:audio-end</code> y <code>eui-mercurio:update</code>. Tocar el avatar lo salpica (y, con rostro, se sorprende).</p>
+    <p>El rostro (<code>data-mercurio-face="eyes"</code> o <code>update({ face: true })</code>) es el mismo de los demás avatares: dos ojos de píldora sobre el núcleo, que se recortan en vez de taparse con párpados. Cada estado tiene su expresión: miran alrededor en reposo, se abren al escuchar, miran arriba y siguen el anillo al pensar, se achinan al hablar, miran las gotas que escriben, persiguen a la que explora, sonríen al terminar, se preocupan con un error y se cierran al dormir.</p>
+
+    <h2 id="accesibilidad">Accesibilidad y rendimiento</h2>
+    <p>El avatar se anuncia como imagen con su estado («Mercurio: pensando»); si le pones tu propio <code>aria-label</code>, lo respeta. Anuncia cada cambio de estado en una región en vivo. Con <code>prefers-reduced-motion</code> se mueve a la mitad de velocidad y salpica menos. Deja de dibujar fuera de la pantalla. El campo de las gotas se calcula en una rejilla de unos 3,5 px y cada gota solo cuenta cerca de sí: un cuadro con el acabado espejo (ocho capas) tarda alrededor de un milisegundo y medio en un portátil. El granulado y el perforado son patrones que se generan una vez y se pintan con un solo relleno.</p>
+  </main>
+</div>
+
+<!-- Playground: cada control cambia un atributo del componente. "def" es el valor por defecto
+     del componente: si el control lo tiene, el atributo no aparece en el código generado. -->
+<script type="application/json" id="pg">
+{
+  "id": "mercurio", "api": "Mercurio", "selector": "[data-element-mercurio]",
+  "files": ["element-mercurio.css", "element-mercurio.js"], "indent": 5,
+  "controls": [
+    { "attr": "data-mercurio-state", "label": "Estado", "type": "select", "options": [["idle", "Reposo"], ["listening", "Escucha"], ["thinking", "Piensa"], ["speaking", "Habla"], ["music", "Música"], ["writing", "Escribe"], ["searching", "Busca"], ["loading", "Carga"], ["success", "Listo"], ["error", "Error"], ["off", "Duerme"]], "value": "idle", "def": "idle" },
+    { "attr": "data-mercurio-sensitivity", "label": "Sensibilidad", "type": "select", "options": [["auto", "Auto"], ["voz", "Voz"], ["musica", "Música"], ["graves", "Graves"], ["suave", "Suave"], ["fuerte", "Fuerte"]], "value": "auto", "def": "auto" },
+    { "attr": "data-mercurio-finish", "label": "Acabado", "type": "select", "options": [["pulido", "Espejo"], ["mate", "Mate"], ["granulado", "Granulado"], ["perforado", "Perforado"]], "value": "pulido", "def": "pulido" },
+    { "attr": "data-mercurio-tone", "label": "Tono", "type": "select", "options": [["mercurio", "Platino"], ["plata", "Plata"], ["naranja", "Naranja"], ["oro", "Oro"], ["cobalto", "Cobalto"]], "value": "mercurio", "def": "mercurio" },
+    { "attr": "data-mercurio-light", "label": "Luz", "type": "select", "options": [["auto", "Viva"], ["fixed", "Fija"]], "value": "auto", "def": "auto" },
+    { "attr": "data-mercurio-intensity", "label": "Fuerza de la luz", "type": "range", "min": 0, "max": 2, "step": 0.05, "value": 1, "def": 1, "unit": "×" },
+    { "attr": "data-mercurio-blend", "label": "Fundido", "type": "range", "min": 0, "max": 1, "step": 0.05, "value": 0.6, "def": 0.6 },
+    { "attr": "data-mercurio-pointer", "label": "Sigue al cursor", "type": "select", "options": [["window", "Ventana"], ["element", "Encima"], ["false", "No"]], "value": "window", "def": "window" },
+    { "attr": "data-mercurio-drops", "label": "Gotas", "type": "range", "min": 0, "max": 16, "step": 1, "value": 8, "def": 8 },
+    { "attr": "data-mercurio-speed", "label": "Velocidad", "type": "range", "min": 0.3, "max": 2, "step": 0.05, "value": 1, "def": 1, "unit": "×" },
+    { "attr": "data-mercurio-face", "label": "Rostro (ojos)", "type": "toggle", "value": true, "def": true },
+    { "attr": "data-mercurio-face-opacity", "label": "Opacidad de los ojos", "type": "range", "min": 0.2, "max": 1, "step": 0.05, "value": 0.9, "def": 0.9 }
+  ]
+}
+</script>
+<script type="text/plain" id="pg-markup">
+<div class="eui-mercurio" data-element-mercurio{{attrs}}></div>
+</script>
+<script type="text/plain" id="pg-js">
+const avatar = ElementUI.Mercurio.get(document.querySelector('[data-element-mercurio]'));
+avatar.setState('thinking');
+avatar.setState('writing');
+const respuesta = await tuIA(pregunta);
+avatar.succeed(1200, 'speaking');
+</script>
+<script>
+  /* Micrófono y salpicar del playground. docs.js vuelve a montar el avatar con cada ajuste: aquí se reconecta
+     el micrófono al avatar nuevo y el estado se elige con el mismo control del panel. */
+  addEventListener('DOMContentLoaded', () => {
+    const stage = document.getElementById('stage'), bar = document.getElementById('pg-audio');
+    const avatar = () => ElementUI.Mercurio.get(stage.querySelector('[data-element-mercurio]'));
+    const pickState = s => document.querySelector(`#controls .seg button[data-k="data-mercurio-state"][data-v="${s}"]`)?.click();
+    let stream = null;
+    const attach = () => { const a = avatar(); if (a && stream) a.connect(stream); };
+    new MutationObserver(attach).observe(stage, { childList: true });
+    const mark = k => ['mic', 'share'].forEach(s2 => bar.querySelector(`[data-src="${s2}"]`)?.setAttribute('aria-pressed', String(k === s2)));
+    bar.addEventListener('click', async e => {
+      const b = e.target.closest('[data-src]'); if (!b) return;
+      if (b.dataset.src === 'toque') { avatar()?.pulse(); avatar()?.express('sorpresa', 800); return; }
+      if (b.dataset.src === 'carga') {
+        const a = avatar(); if (!a) return; pickState('loading'); a.setProgress(0);
+        let p = 0; const id = setInterval(() => { p += 3 + Math.random() * 6; a.setProgress(Math.min(100, p)); if (p >= 100) { clearInterval(id); setTimeout(() => pickState('idle'), 1900); } }, 140);
+        return;
+      }
+      const kind = b.dataset.src, was = stream && bar.querySelector(`[data-src="${kind}"]`).getAttribute('aria-pressed') === 'true';
+      if (stream) { avatar()?.disconnect(); stream.getTracks().forEach(t => t.stop()); stream = null; mark(false); pickState('idle'); if (was) return; }
+      try {
+        if (kind === 'share') {
+          stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, systemAudio: 'include', selfBrowserSurface: 'exclude' });
+          stream.getVideoTracks().forEach(t => { t.stop(); stream.removeTrack(t); });
+          if (!stream.getAudioTracks().length) { stream = null; return; }
+          stream.getAudioTracks()[0].addEventListener('ended', () => { if (stream) { avatar()?.disconnect(); stream = null; mark(false); pickState('idle'); } });
+        } else stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        attach(); mark(kind); pickState(kind === 'share' ? 'music' : 'listening');
+      } catch (err) { stream = null; mark(false); }
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<!--EUI:fonts--><!--EUI:base--><!--EUI:css:components/mercurio/element-mercurio.css-->
+<style>
+  body{background:#f2f2f7}
+  .app{position:absolute;inset:50px 0 0;padding:4px 16px 0;display:flex;flex-direction:column;gap:12px}
+  .lt{display:flex;align-items:flex-end;justify-content:space-between;padding:4px 4px 0}
+  .lt small{display:block;font-size:13px;color:var(--gray)}
+  .lt h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.025em}
+  .lt .av{width:34px;height:34px;border-radius:50%;background:#e5e5ea;display:grid;place-items:center;font-size:14px;font-weight:600;color:#3c3c43}
+  .card{background:#fff;border-radius:16px}
+  .bal{padding:16px}
+  .bal small{font-size:13px;color:var(--gray)}
+  .bal b{display:block;font-size:40px;font-weight:700;letter-spacing:-.03em;margin-top:2px;font-variant-numeric:tabular-nums}
+  .bal .d{font-size:14px;color:var(--green);font-weight:500}
+  .seg{display:flex;background:rgba(118,118,128,.12);border-radius:9px;padding:2px;margin-top:14px}
+  .seg span{flex:1;text-align:center;font-size:13px;font-weight:500;padding:5px 0;border-radius:7px}
+  .seg span.on{background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.12)}
+  .bars{display:flex;align-items:flex-end;gap:8px;height:96px;margin-top:16px}
+  .bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+  .bars i{width:100%;border-radius:6px;background:#e5e5ea;height:0}
+  .bars div.hi i{background:var(--teal)}
+  .bars small{font-size:11px;color:var(--gray)}
+  .hd{font-size:13px;color:var(--gray);text-transform:uppercase;letter-spacing:.02em;padding:6px 16px 0}
+  .list .it{display:flex;align-items:center;gap:12px;padding:10px 16px}
+  .list .it+.it .tx{border-top:.5px solid var(--sep)}
+  .list .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none}
+  .list .ic svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .list .tx{flex:1;display:flex;align-items:center;justify-content:space-between;padding:2px 0}
+  .list b{display:block;font-size:16px;font-weight:500}.list small{font-size:13px;color:var(--gray)}
+  .list em{font-style:normal;font-size:16px;font-variant-numeric:tabular-nums}
+  .ask{position:absolute;left:12px;right:12px;bottom:30px;display:flex;align-items:center;gap:10px;background:#fff;border-radius:22px;padding:6px 6px 6px 8px;z-index:6}
+  .ask .mav{width:32px;height:32px;position:relative;flex:none}.ask .mav>div{position:absolute;inset:-18%}
+  .ask .in{flex:1;font-size:16px}.ask .in:empty::before{content:"Pregúntale a Mercurio";color:#c4c4c7}
+  .ask .go{width:32px;height:32px;border-radius:50%;background:#d1d1d6;display:grid;place-items:center;transition:background .25s}.ask .go.on{background:var(--blue)}
+  .ask svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  .dim{position:absolute;inset:0;background:rgba(0,0,0,.18);opacity:0;z-index:7;pointer-events:none}
+  .sheet{position:absolute;left:0;right:0;bottom:0;z-index:8;background:#fff;border-radius:14px 14px 0 0;padding:8px 20px 44px;transform:translateY(110%);box-shadow:0 -10px 40px rgba(0,0,0,.12)}
+  .sheet .gr{width:36px;height:5px;border-radius:99px;background:#d1d1d6;margin:0 auto 14px}
+  .sheet .top{display:flex;align-items:center;gap:12px}
+  .sheet .mbig{width:72px;height:72px;position:relative;flex:none}.sheet .mbig>div{position:absolute;inset:-16%}
+  .sheet .q{font-size:14px;color:var(--gray)}
+  .sheet .a{font-size:19px;line-height:1.3;font-weight:500;margin-top:2px}
+  .sheet .num{display:flex;align-items:baseline;gap:10px;margin-top:16px}
+  .sheet .num b{font-size:44px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .sheet .num span{font-size:15px;color:var(--green);font-weight:600}
+  .sheet .cmp{display:flex;gap:10px;margin-top:14px}
+  .sheet .cmp div{flex:1;background:#f2f2f7;border-radius:12px;padding:10px 12px}
+  .sheet .cmp small{font-size:12px;color:var(--gray)}.sheet .cmp b{display:block;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+  .sheet .meter{height:8px;border-radius:99px;background:#e5e5ea;overflow:hidden;margin-top:14px}.sheet .meter i{display:block;height:100%;width:0;background:var(--teal);border-radius:99px}
+  @media (min-width:900px){
+    .app{inset:30px 0 0;display:grid;grid-template-columns:1.2fr 1fr;grid-template-rows:auto 1fr;gap:16px 24px;padding:14px 32px 0}
+    .lt{grid-column:1/3}.bal{grid-row:2}.listw{grid-row:2;grid-column:2}
+    .bal b{font-size:56px}.bars{height:280px}
+    .ask{left:auto;right:32px;width:420px;bottom:26px}
+    .sheet{left:auto;right:32px;width:420px;bottom:88px;border-radius:20px;padding-bottom:24px}
+  }
+</style></head><body>
+<div class="app">
+  <div class="lt"><div><small>Banco Andino</small><h1>Resumen</h1></div><span class="av">AM</span></div>
+  <div class="card bal"><small>Saldo disponible</small><b>$ 2.418,60</b><span class="d">+ $ 312,00 este mes</span>
+    <div class="seg"><span>Semana</span><span class="on">Mes</span><span>Año</span></div>
+    <div class="bars" id="bars"></div></div>
+  <div class="listw"><div class="hd">Movimientos</div>
+    <div class="card list" id="list"></div></div>
+</div>
+<div class="dim" id="dim"></div>
+<div class="ask"><span class="mav"><div data-element-mercurio data-mercurio-face="eyes" data-mercurio-theme="light" data-mercurio-intensity="1.15" data-mercurio-blend=".75" data-mercurio-finish="pulido" data-mercurio-state="idle" data-mercurio-pointer="false" data-mercurio-drops="3" data-mercurio-intro="false"></div></span><span class="in" id="in"></span><span class="go" id="go"><svg viewBox="0 0 14 14"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5"/></svg></span></div>
+<div class="sheet" id="sheet"><div class="gr"></div>
+  <div class="top"><span class="mbig"><div id="mv" data-element-mercurio data-mercurio-face="eyes" data-mercurio-theme="light" data-mercurio-intensity="1.15" data-mercurio-blend=".75" data-mercurio-finish="pulido" data-mercurio-state="thinking" data-mercurio-pointer="false" data-mercurio-drops="4" data-mercurio-intro="false"></div></span>
+    <div><div class="q">¿Cuánto gasté en comida este mes?</div><div class="a" id="ans"></div></div></div>
+  <div class="num"><b id="n">$ 0,00</b><span>−12 % vs. octubre</span></div>
+  <div class="meter"><i id="mt"></i></div>
+  <div class="cmp"><div><small>Supermercado</small><b>$ 112,30</b></div><div><small>Restaurantes</small><b>$ 74,10</b></div></div>
+</div>
+<!--EUI:js:components/mercurio/element-mercurio.js--><!--EUI:lib-->
+<script>
+  const M = ['jun', 'jul', 'ago', 'sep', 'oct', 'nov'], V = [.62, .5, .74, .58, .8, .66];
+  D.$('#bars').innerHTML = M.map((m, i) => `<div${i === 5 ? ' class="hi"' : ''}><i></i><small>${m}</small></div>`).join('');
+  D.$$('#bars i').forEach((b, i) => b.animate([{ height: '0%' }, { height: V[i] * 100 + '%' }], { duration: 900, delay: 150 + i * 70, easing: D.SPRING, fill: 'forwards' }));
+  const TX = [['Supermaxi', 'Hoy · Comida', '− $ 42,80', '#34c759', '<path d="M3 4h2l2.4 11h11L21 8H7"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>'],
+    ['Metro de Quito', 'Ayer · Transporte', '− $ 0,45', '#007aff', '<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M8 21l2-4M16 21l-2-4M5 11h14"/>'],
+    ['Café Mosaico', 'Ayer · Comida', '− $ 8,60', '#ff9500', '<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17"/>'],
+    ['Nómina', 'Lun · Ingreso', '+ $ 1.250,00', '#30b0c7', '<path d="M12 19V5M6 11l6-6 6 6"/>']];
+  D.$('#list').innerHTML = TX.map(([n, s, v, c, ic]) => `<div class="it" data-in><span class="ic" style="background:${c}"><svg viewBox="0 0 24 24">${ic}</svg></span><span class="tx"><span><b>${n}</b><small>${s}</small></span><em${v[0] === '+' ? ' style="color:var(--green)"' : ''}>${v}</em></span></div>`).join('');
+  D.$$('#list .it').forEach((r, i) => D.show(r, 250 + i * 110, 10));
+  window.demo = { async start() {
+    await D.W8(1800); await D.type(D.$('#in'), '¿Cuánto gasté en comida este mes?', 1500);
+    D.$('#go').classList.add('on'); await D.W8(300); D.press(D.$('#go'));
+    D.$('#in').textContent = ''; D.$('#go').classList.remove('on');
+    D.$('#dim').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, fill: 'forwards' });
+    D.$('#sheet').animate([{ transform: 'translateY(110%)' }, { transform: 'none' }], { duration: 700, easing: D.SPRING, fill: 'forwards' });
+    await D.W8(900); D.$('#mv').setAttribute('data-mercurio-state', 'speaking');
+    D.words(D.$('#ans'), 'Gastaste menos que el mes pasado.', 70);
+    const t0 = performance.now(), T = 186.4; (function n() { const k = Math.min(1, (performance.now() - t0) / 1100), v = T * (1 - Math.pow(1 - k, 3)); D.$('#n').textContent = '$ ' + v.toFixed(2).replace('.', ','); if (k < 1) requestAnimationFrame(n); })();
+    D.$('#mt').animate([{ width: '0%' }, { width: '62%' }], { duration: 1100, easing: D.SPRING, fill: 'forwards' });
+    await D.W8(2200); D.$('#mv').setAttribute('data-mercurio-state', 'idle');
+  } };
+</script></body></html>

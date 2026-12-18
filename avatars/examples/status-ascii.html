@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Signal · infraestructura con ASCII · Element Avatars</title>
+<link rel="icon" href="../../assets/favicon.svg">
+<script>
+  (function () {
+    var d = document.documentElement, t;
+    try { t = localStorage.getItem('eui-theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    d.dataset.theme = t;
+    addEventListener('message', function (e) { if (e.data && (e.data.euiTheme === 'light' || e.data.euiTheme === 'dark')) d.dataset.theme = e.data.euiTheme; });
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../components/ascii/element-ascii.css">
+<style>
+/* Signal: un panel de infraestructura para la pantalla del equipo. Cada servicio es un avatar ASCII con su figura;
+   la densidad de la matriz sigue a la carga, el material cambia con el estado (píxel sano, líneas degradado,
+   holográfico desplegando) y una caída se ve como una calavera. El tráfico de 24 endpoints alimenta el ecualizador
+   del avatar grande con setSignal(). Todo el tráfico es simulado en el navegador. */
+:root{--font:"Hanken Grotesk",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;
+  --bg:#eef0f2;--tile:#fff;--ink:#16181c;--muted:#636872;--faint:#9aa0a8;--line:rgba(22,24,28,.08);--line-2:rgba(22,24,28,.16);
+  --ok:#1f9d6a;--warn:#c98a0c;--bad:#d4473a;--dep:#5b6be0;color-scheme:light}
+:root[data-theme="dark"]{--bg:#08090b;--tile:#101215;--ink:#e9ebee;--muted:#959ca6;--faint:#5c626b;--line:rgba(233,235,238,.06);--line-2:rgba(233,235,238,.13);
+  --ok:#43d39b;--warn:#f1b947;--bad:#ff6f62;--dep:#8f9bff;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;height:100%}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:400 13px/1.45 var(--font);-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.wall{position:fixed;inset:0;display:grid;grid-template-rows:62px minmax(0,1fr) 150px;gap:12px;padding:12px}
+.hd{display:flex;align-items:center;gap:16px;padding:0 6px}
+.brand{display:flex;align-items:center;gap:10px;font:600 17px var(--font);letter-spacing:-.02em}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 5px color-mix(in srgb,var(--ok) 22%,transparent)}
+.brand.bad i{background:var(--bad);box-shadow:0 0 0 5px color-mix(in srgb,var(--bad) 22%,transparent)}
+.hd .env{font:500 12px var(--mono);color:var(--muted)}
+.health{font:500 12px var(--mono);color:var(--muted)}.health b{font:500 22px var(--font);color:var(--ink);margin-right:4px;font-variant-numeric:tabular-nums}
+.hd .grow{flex:1}
+.sc{display:flex;gap:6px;flex-wrap:wrap}
+.sc button{border:1px solid var(--line-2);background:var(--tile);border-radius:9px;padding:7px 11px;font-size:12.5px;font-weight:500}
+.sc button:hover{border-color:var(--faint)}
+.sc button.danger{color:var(--bad)}
+.clock{font:500 18px var(--mono);font-variant-numeric:tabular-nums}
+.ib{border:0;background:none;color:var(--muted);text-decoration:none;font-size:12px;padding:6px 8px;border-radius:8px}
+.ib:hover{color:var(--ink);background:var(--line)}
+.grid{display:grid;grid-template-columns:1.35fr repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:12px;min-height:0}
+.t{min-width:0;min-height:0;position:relative;background:var(--tile);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;transition:border-color .4s,box-shadow .4s}
+.t.big{grid-row:span 2}
+.t.warn{border-color:color-mix(in srgb,var(--warn) 55%,transparent)}
+.t.bad{border-color:color-mix(in srgb,var(--bad) 60%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 14%,transparent)}
+.t.dep{border-color:color-mix(in srgb,var(--dep) 55%,transparent)}
+.th{display:flex;align-items:center;gap:8px;padding:12px 14px 0}
+.th b{font-weight:500;font-size:14px}.th small{font:500 11px var(--mono);color:var(--faint)}
+.th .grow{flex:1}
+.pill{font:500 10.5px var(--mono);letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.t.warn .pill{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.t.bad .pill{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.t.dep .pill{background:color-mix(in srgb,var(--dep) 16%,transparent);color:var(--dep)}
+.av{min-height:0;position:relative}
+.av>[data-element-ascii]{position:absolute;inset:0}
+.tf{display:grid;grid-template-columns:repeat(3,auto) 1fr;gap:4px 16px;align-items:end;padding:0 14px 12px;font:500 11px var(--mono);color:var(--muted)}
+.tf b{display:block;font:500 16px var(--font);color:var(--ink);font-variant-numeric:tabular-nums}
+.reps{justify-self:end;display:flex;gap:4px;align-items:center}.reps small{font:500 10px var(--mono);margin-left:2px}
+.reps i{width:9px;height:9px;border-radius:3px;background:color-mix(in srgb,var(--ok) 70%,transparent);transition:transform .3s,background .3s}
+.reps i.new{animation:pop .5s}
+@keyframes pop{from{transform:scale(0)}}
+.big .tf{grid-template-columns:repeat(4,auto) 1fr}
+.eps{position:absolute;right:14px;top:44px;display:grid;gap:3px;font:500 10.5px var(--mono);color:var(--muted);text-align:right;z-index:2;pointer-events:none}
+.eps span b{color:var(--ink);font-weight:500}
+.foot{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;min-height:0}
+.log{background:var(--tile);border:1px solid var(--line);border-radius:16px;padding:10px 14px;overflow:auto;font:400 12px/1.7 var(--mono)}
+.log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:li .4s}
+@keyframes li{from{opacity:0;transform:translateX(-6px)}}
+.log time{color:var(--faint);margin-right:10px}
+.log .ok{color:var(--ok)}.log .warn{color:var(--warn)}.log .bad{color:var(--bad)}.log .dep{color:var(--dep)}
+.legend{background:var(--tile);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:6px;align-content:start;font-size:12px;color:var(--muted)}
+.legend b{color:var(--ink);font-weight:500;font-size:12.5px}
+.legend span{display:flex;align-items:center;gap:8px}
+.legend em{font-style:normal;font:500 10.5px var(--mono);border:1px solid var(--line-2);border-radius:5px;padding:1px 6px;color:var(--ink)}
+@media (max-width:1100px){body{overflow:auto}.wall{position:static;grid-template-rows:auto auto auto}.grid{grid-template-columns:repeat(2,1fr);grid-template-rows:none}.t{height:300px}.t.big{grid-row:auto;grid-column:1/-1;height:380px}.foot{grid-template-columns:1fr}.hd{flex-wrap:wrap;padding:8px 6px}}
+/* móvil: una tarjeta por fila */
+@media (max-width:600px){.grid{grid-template-columns:1fr!important}.t.big{height:320px}.t{height:280px}.grid>*{min-width:0}.hd>*{min-width:0}.hd *,.log *{white-space:normal;overflow-wrap:anywhere}}
+</style>
+<script defer src="../components/ascii/element-ascii.js"></script>
+</head>
+<body>
+<div class="wall">
+  <header class="hd">
+    <div class="brand" id="brand"><i></i>Signal</div>
+    <span class="env">producción · us-east · 6 servicios</span>
+    <span class="health"><b id="health">100</b>% salud</span>
+    <span class="grow"></span>
+    <div class="sc" role="group" aria-label="Escenarios">
+      <button type="button" data-sc="spike">Pico de tráfico</button>
+      <button type="button" data-sc="deploy">Desplegar worker v3</button>
+      <button type="button" data-sc="db" class="danger">Romper la base de datos</button>
+      <button type="button" data-sc="heal">Restablecer</button>
+    </div>
+    <span class="clock" id="clock">00:00:00</span>
+    <button class="ib" id="theme" type="button">◐</button>
+    <a class="ib" href="../ascii.html#ejemplos">← ASCII</a>
+  </header>
+  <section class="grid" id="grid"></section>
+  <footer class="foot">
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="legend"><b>Cómo leerlo</b>
+      <span><em>densidad</em> más piezas = más carga</span>
+      <span><em>píxel</em> sano · <em>líneas</em> degradado</span>
+      <span><em>holo</em> desplegando · <em>calavera</em> caído</span>
+      <span>Las piezas se deshacen y se rearman al escalar o desplegar.</span>
+    </div>
+  </footer>
+</div>
+<script>
+addEventListener('DOMContentLoaded', () => {
+  'use strict';
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const dark = () => document.documentElement.dataset.theme === 'dark';
+  $('#theme').onclick = () => { const d = document.documentElement; d.dataset.theme = dark() ? 'light' : 'dark'; try { localStorage.setItem('eui-theme', d.dataset.theme); } catch (e) {} paintAll(); };
+  setInterval(() => $('#clock').textContent = new Date().toLocaleTimeString('es', { hour12: false }), 1000);
+
+  /* ---------- los servicios: cada uno con su figura y su color ---------- */
+  const SVC = [
+    { id: 'traffic', name: 'Tráfico en vivo', sub: '24 endpoints', big: true, form: 'matrix', color: ['#3b6fd6', '#6f9cff'] },
+    { id: 'gateway', name: 'api-gateway', sub: 'Envoy', form: 'brackets', color: ['#2f7d68', '#43c49b'], rps: 1800, reps: 4 },
+    { id: 'reservas', name: 'reservas', sub: 'Fastify', form: 'split', color: ['#5c5bd0', '#9a99ff'], rps: 640, reps: 3, dep: 'postgres' },
+    { id: 'cdn', name: 'cdn-edge', sub: '14 regiones', form: 'orion', color: ['#3a5a8f', '#bcecff'], rps: 5200, reps: 14 },
+    { id: 'worker', name: 'worker', sub: 'colas · v2.8', form: 'snail', color: ['#8a6a1f', '#e7b956'], rps: 90, reps: 2 },
+    { id: 'postgres', name: 'postgres', sub: 'primario + réplica', form: 'flower', color: ['#8f3f63', '#e88cb2'], rps: 1100, reps: 2 },
+    { id: 'pagos', name: 'pagos', sub: 'Go', form: 'matrix', color: ['#2f6f8f', '#7fc7e8'], rps: 120, reps: 2, dep: 'postgres' }
+  ];
+  $('#grid').innerHTML = SVC.map(s => `<article class="t ${s.big ? 'big' : ''}" id="t-${s.id}">
+    <div class="th"><b>${s.name}</b><small>${s.sub}</small><span class="grow"></span><span class="pill">${s.big ? 'en vivo' : 'sano'}</span></div>
+    <div class="av"><div data-element-ascii data-ascii-form="${s.form}" id="a-${s.id}" aria-label="${s.name}"></div>${s.big ? '<div class="eps" id="eps"></div>' : ''}</div>
+    <div class="tf">${s.big ? '<span>RPS<b id="trps">0</b></span><span>p95<b id="tp95">0</b></span><span>Errores<b id="terr">0</b></span><span>Pico<b id="tpk">0</b></span>' : `<span>RPS<b id="r-${s.id}">0</b></span><span>p95<b id="p-${s.id}">0</b></span><span>CPU<b id="c-${s.id}">0%</b></span><span class="reps" id="rp-${s.id}"></span>`}</div></article>`).join('');
+  const A = {}; SVC.forEach(s => A[s.id] = ElementUI.ASCII.get($('#a-' + s.id)) || ElementUI.ASCII.mount($('#a-' + s.id))[0]);
+  const st = {}; SVC.forEach(s => st[s.id] = { status: 'ok', load: .4, reps: s.reps || 0, density: 0, look: '' });
+
+  function paint(s) {
+    const a = A[s.id], x = st[s.id];
+    const look = x.status + (x.status === 'bad' ? '' : '');
+    const mat = x.status === 'warn' ? 'wire' : x.status === 'dep' ? 'holo' : s.form === 'orion' ? 'constellation' : 'pixel';
+    const form = x.status === 'bad' ? 'skull' : s.form;
+    a.configure({ form, material: mat, pixelPalette: 'custom', pixelColor: dark() ? s.color[1] : s.color[0], eqColor: dark() ? s.color[1] : s.color[0], eyeColor: '#fef7ce', construction: 'volume' });
+    const tile = $('#t-' + s.id); tile.className = 't' + (s.big ? ' big' : '') + (x.status !== 'ok' ? ' ' + x.status : '');
+    if (!s.big) tile.querySelector('.pill').textContent = { ok: 'sano', warn: 'degradado', bad: 'caído', dep: 'desplegando' }[x.status];
+  }
+  function paintAll() { SVC.forEach(paint); }
+  function setStatus(id, status, state) { st[id].status = status; paint(SVC.find(s => s.id === id)); if (state) A[id].setState(state); }
+  function reps(id, anim) { const el = $('#rp-' + id); if (!el) return; const n = st[id].reps; el.innerHTML = Array.from({ length: Math.min(n, 8) }, (_, i) => `<i class="${anim && i === n - 1 ? 'new' : ''}"></i>`).join('') + (n > 8 ? `<small>+${n - 8}</small>` : ''); }
+  paintAll(); SVC.forEach(s => { if (!s.big) { A[s.id].setState('idle'); reps(s.id); } });
+  A.traffic.setState('music');
+
+  /* ---------- tráfico simulado: 24 endpoints → ecualizador del avatar grande ---------- */
+  const EP = ['GET /espacios', 'POST /reservas', 'GET /reservas', 'GET /salud', 'POST /pagos', 'GET /usuarios/:id', 'GET /img/*', 'GET /css/*', 'GET /js/*', 'POST /login', 'GET /disponibilidad', 'PUT /reservas/:id', 'DELETE /reservas/:id', 'GET /facturas', 'POST /webhooks', 'GET /sedes', 'GET /buscar', 'POST /eventos', 'GET /mapa', 'GET /planes', 'POST /suscripcion', 'GET /notificaciones', 'GET /metricas', 'GET /'];
+  const base = EP.map((_, i) => 30 + 220 * Math.exp(-((i - 6) ** 2) / 30) + 90 * Math.random());
+  let spike = 0, dbDown = false, peak = 0, beat = 0, tt = 0;
+  function tick() {
+    tt++;
+    const s = 1 + spike * 2.4, rps = base.map((b, i) => Math.max(0, b * s * (.85 + .3 * Math.random()) * (1 + .25 * Math.sin(tt / 6 + i)) * (dbDown && /reservas|pagos|facturas/.test(EP[i]) ? .15 : 1)));
+    const total = rps.reduce((a, b) => a + b, 0), mx = Math.max(...rps);
+    if (total > peak) peak = total;
+    beat = tt % 4 === 0 ? 1 : 0;
+    A.traffic.setSignal({ levels: rps.map(v => Math.min(1, v / (mx * 1.05))), bass: Math.min(1, (rps[0] + rps[1] + rps[2]) / (mx * 2.2)), beat, energy: Math.min(1, total / 9000) });
+    $('#trps').textContent = Math.round(total).toLocaleString('es'); $('#tpk').textContent = Math.round(peak).toLocaleString('es');
+    $('#tp95').textContent = Math.round(120 + spike * 160 + (dbDown ? 900 : 0) + Math.random() * 20) + 'ms';
+    $('#terr').textContent = (dbDown ? 18 + Math.random() * 4 : .1 + Math.random() * .2).toFixed(1) + '%';
+    const top = rps.map((v, i) => [v, EP[i]]).sort((a, b) => b[0] - a[0]).slice(0, 5);
+    $('#eps').innerHTML = top.map(([v, n]) => `<span>${n} <b>${Math.round(v)}</b></span>`).join('');
+    for (const s of SVC) {
+      if (s.big) continue;
+      const x = st[s.id], k = s.id === 'gateway' || s.id === 'cdn' || s.id === 'reservas' ? s : null;
+      x.load = Math.min(1, (s.rps * (k ? 1 + spike * 2.2 : 1)) / (s.rps * 3.2 / Math.max(1, x.reps / s.reps)) + Math.random() * .05);
+      if (x.status === 'bad') x.load = 0;
+      $('#r-' + s.id).textContent = x.status === 'bad' ? '0' : Math.round(s.rps * (k ? 1 + spike * 2.2 : 1) * (.9 + Math.random() * .2)).toLocaleString('es');
+      $('#p-' + s.id).textContent = x.status === 'bad' ? '—' : Math.round(18 + x.load * 140 + (x.status === 'warn' ? 600 : 0)) + 'ms';
+      $('#c-' + s.id).textContent = Math.round(x.load * 100) + '%';
+      // la densidad sigue a la carga (17 a 35, de dos en dos); solo se rearma si cambia de escalón
+      const dens = 17 + 2 * Math.round(x.load * 9);
+      if (Math.abs(dens - x.density) >= 4) { x.density = dens; A[s.id].configure({ density: dens }); }
+    }
+    const bad = SVC.filter(s => st[s.id].status === 'bad').length, warn = SVC.filter(s => st[s.id].status === 'warn').length;
+    const h = Math.max(0, 100 - bad * 30 - warn * 8 - (spike > .6 ? 3 : 0)); $('#health').textContent = h; $('#brand').classList.toggle('bad', !!bad);
+  }
+  setInterval(tick, 700); tick();
+
+  /* ---------- registro ---------- */
+  function log(text, cls = '') { const d = document.createElement('div'); d.innerHTML = `<time>${new Date().toLocaleTimeString('es', { hour12: false })}</time><span class="${cls}">${text}</span>`; $('#log').prepend(d); while ($('#log').children.length > 40) $('#log').lastChild.remove(); }
+  log('Signal conectado a producción · 6 servicios sanos', 'ok');
+
+  /* ---------- escenarios ---------- */
+  let running = false;
+  const SC = {
+    async spike() {
+      log('Tráfico subiendo: campaña de correo enviada a 40 000 personas', 'warn');
+      for (let i = 0; i <= 10; i++) { spike = i / 10; await wait(250); }
+      A.gateway.setState('loading'); setStatus('gateway', 'warn'); log('api-gateway al 92 % de CPU · autoescalado en marcha', 'warn');
+      await wait(1600);
+      for (let k = 0; k < 3; k++) {
+        A.gateway.disperse(); await wait(650); st.gateway.reps++; reps('gateway', true); A.gateway.assemble();
+        log(`api-gateway: réplica ${st.gateway.reps} lista`, 'dep'); await wait(900);
+      }
+      setStatus('gateway', 'ok', 'success'); A.gateway.setExpression('feliz'); log('Carga repartida en 7 réplicas · p95 estable', 'ok');
+      await wait(2200); A.gateway.setState('idle'); A.gateway.setExpression('neutral');
+      for (let i = 10; i >= 0; i--) { spike = i / 10; await wait(400); }
+      log('El pico terminó; las réplicas extra se apagarán en 10 min', 'ok');
+    },
+    async deploy() {
+      const a = A.worker;
+      log('worker v3.0 · despliegue progresivo iniciado', 'dep');
+      a.disperse(); await wait(800); setStatus('worker', 'dep', 'loading'); a.assemble();
+      for (let p = 1; p <= 4; p++) { await wait(1100); log(`worker v3.0 · ${p * 25} % del tráfico de colas`, 'dep'); }
+      $('#t-worker small').textContent = 'colas · v3.0';
+      setStatus('worker', 'ok', 'success'); a.setExpression('feliz'); log('worker v3.0 desplegado · 0 errores · 2,1× más rápido', 'ok');
+      await wait(2200); a.setState('idle'); a.setExpression('neutral');
+    },
+    async db() {
+      log('postgres primario: sin respuesta (timeout 5 s)', 'bad');
+      A.postgres.disperse(); await wait(600); setStatus('postgres', 'bad', 'error'); A.postgres.assemble(); dbDown = true;
+      await wait(1200);
+      for (const id of ['reservas', 'pagos']) { setStatus(id, 'warn', 'searching'); A[id].setExpression('sorpresa'); log(`${id}: reintentando la conexión a postgres`, 'warn'); await wait(700); }
+      await wait(2600); log('Failover: promoviendo la réplica a primario…', 'dep'); A.postgres.setState('thinking');
+      await wait(2600);
+      A.postgres.disperse(); await wait(700); setStatus('postgres', 'ok', 'success'); A.postgres.assemble(); dbDown = false;
+      log('postgres: réplica promovida · servicio restablecido en 9,4 s', 'ok');
+      for (const id of ['reservas', 'pagos']) { setStatus(id, 'ok', 'idle'); A[id].setExpression('feliz'); }
+      await wait(2000); ['postgres', 'reservas', 'pagos'].forEach(id => { A[id].setState('idle'); A[id].setExpression('neutral'); });
+    },
+    async heal() {
+      spike = 0; dbDown = false;
+      for (const s of SVC) if (!s.big) { st[s.id].reps = s.reps; reps(s.id); setStatus(s.id, 'ok', 'idle'); A[s.id].setExpression('neutral'); }
+      log('Todo restablecido', 'ok');
+    }
+  };
+  $$('[data-sc]').forEach(b => b.onclick = async () => { if (running && b.dataset.sc !== 'heal') return; running = true; $$('[data-sc]').forEach(x => x.disabled = x !== b && x.dataset.sc !== 'heal'); try { await SC[b.dataset.sc](); } finally { running = false; $$('[data-sc]').forEach(x => x.disabled = false); } });
+});
+</script>
+</body>
+</html>

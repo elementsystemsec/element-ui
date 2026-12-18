@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Element UI · componentes con movimiento</title>
+<meta name="description" content="Componentes visuales en HTML, CSS y JavaScript sin dependencias: grilla viva, cubos isométricos y más. Copia dos archivos y funciona.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Element UI · componentes con movimiento">
+<meta property="og:description" content="Componentes visuales en HTML, CSS y JavaScript sin dependencias: grilla viva, cubos isométricos y más. Copia dos archivos y funciona.">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#f4f3f6">
+<link rel="icon" href="assets/favicon.svg">
+<script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem('eui-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('motion');try{if(sessionStorage.getItem('eui-intro'))d.classList.add('seen')}catch(e){}setTimeout(function(){if(!window.EUImotion)d.classList.remove('motion')},2600)}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200;300;400;500&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/photos/arquitectura-v.webp">
+<link rel="stylesheet" href="components/grid/element-grid.css">
+<link rel="stylesheet" href="site/site.css?v=20261218b">
+<script defer src="site/registry.js"></script>
+<script defer src="components/grid/element-grid.js"></script>
+<script defer src="site/site.js?v=20261218b"></script>
+<script defer src="site/smooth.js"></script>
+<!-- GSAP solo anima el sitio. Los componentes siguen sin dependencias. -->
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrambleTextPlugin.min.js"></script>
+<script defer src="site/motion.js"></script>
+</head>
+<body data-base="" class="home">
+
+<!-- Cortina de entrada: el isotipo se arma y la hoja se levanta (solo con movimiento) -->
+<div class="intro" aria-hidden="true">
+  <svg class="intro-iso" viewBox="130 84 126.84 102" aria-hidden="true">
+    <path class="cel" pathLength="1" d="M136.32,87h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V89.83h3.4Z"/>
+    <path class="cel" pathLength="1" d="M243.94,87h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V89.83h3.4Z"/>
+    <path class="cel" pathLength="1" d="M136.32,110h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V112.83h3.4Z"/>
+    <path class="cel" pathLength="1" d="M157.84,110h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V112.83h3.4Z"/>
+    <path class="cel" pathLength="1" d="M200.89,110h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V112.83h3.4Z"/>
+    <path class="cel" pathLength="1" d="M222.41,110h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V112.83h3.4Z"/>
+    <path class="cel" pathLength="1" d="M243.94,110h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V112.83h3.4Z"/>
+    <path class="cel" pathLength="1" d="M136.32,133h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.83h3.4Z"/>
+    <path class="cel" pathLength="1" d="M157.84,133h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.83h3.4Z"/>
+    <path class="cel" pathLength="1" d="M179.36,133h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.83h3.4Z"/>
+    <path class="cel" pathLength="1" d="M200.89,133h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.83h3.4Z"/>
+    <path class="cel" pathLength="1" d="M243.94,133h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.83h3.4Z"/>
+    <path class="cel" pathLength="1" d="M179.36,161.7h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V164.53h3.4Z"/>
+    <path class="cel" pathLength="1" d="M200.89,161.7h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V164.53h3.4Z"/>
+    <path class="cel" pathLength="1" d="M222.41,161.7h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V164.53h3.4Z"/>
+    <path class="cel bi" pathLength="1" d="M222.41,133h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.83h3.4Z"/>
+  </svg>
+  <p class="intro-mark">Element UI</p>
+</div>
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="logo" href="index.html" aria-label="Element UI, inicio"><svg aria-hidden="true" focusable="false" viewBox="132.92 87 120.84 96"><path class="c" d="M136.32,87h6.42v2.83h3.39v15.49h-3.39v2.83h-6.42v-2.83h-3.4V89.87h3.4Zm107.62,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V89.87h3.4Zm-107.62,23h6.42v2.83h3.39v15.48h-3.39v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm21.52,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm43,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm21.53,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83H219V112.91h3.4Zm21.52,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm-107.62,23h6.42v2.83h3.39v15.49h-3.39v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm21.53,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83H176V135.94h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm43.05,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm-64.57,28.7h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83H176V164.64h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83h-3.4V164.64h3.4Zm21.53,0h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83H219V164.64h3.4Z"></path><path class="b" d="M222.42,133.11h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83H219V135.94h3.4Z"></path></svg><span class="wordmark">Element UI</span></a>
+    <span class="ver" data-version>v2</span>
+    <nav class="top-nav" aria-label="Principal">
+      <a href="#componentes">Componentes</a>
+      <a href="#uso">Instalación</a>
+      <a href="avatars/index.html">Avatares</a>
+      <a href="docs/grid.html">Docs</a>
+    </nav>
+    <div class="top-tools">
+      <a class="gh-btn" data-gh href="https://github.com/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg><span>GitHub</span></a>
+      <button class="search-btn" type="button" data-open-search><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Buscar</span><kbd class="k-mod">⌘K</kbd></button>
+      <button class="icon-btn" id="theme" type="button" aria-label="Cambiar entre tema claro y oscuro"><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ============ Hero: la Grilla viva vista desde el punto de vista del usuario ============ -->
+  <section class="hero3d" aria-labelledby="hero-title">
+    <div class="scene">
+      <div class="world">
+        <!-- El suelo es el componente Grilla viva, girado en 3D -->
+        <div class="floor eui-grid" data-element-grid data-grid-interactive="true" data-grid-cell="132" data-grid-cell-mobile="96" data-grid-interval="1300" data-grid-delay="900" data-grid-radius="10" data-grid-gap="3" data-grid-grow="2.6,2.2">
+          <template data-grid-items>
+            <img src="assets/photos/arquitectura.webp" alt="">
+            <img src="assets/photos/oleaje.webp" alt="">
+            <span>Grilla viva</span>
+            <img src="assets/photos/dalia.webp" alt="">
+            <img src="assets/photos/cumbre.webp" alt="">
+            <img src="assets/photos/orbita.webp" alt="">
+            <span>0 dependencias</span>
+            <img src="assets/photos/helecho.webp" alt="">
+            <img src="assets/photos/canon.webp" alt="">
+            <img src="assets/photos/linterna.webp" alt="">
+          </template>
+        </div>
+        <!-- Láminas en alta definición, a distintas profundidades -->
+        <figure class="float f1" data-z="160"><img src="assets/photos/arquitectura-v.webp" alt="" width="900" height="1200"><figcaption><b>01</b> Gr</figcaption></figure>
+        <figure class="float f2" data-z="60"><img src="assets/photos/dalia-v.webp" alt="" width="900" height="1200"><figcaption><b>02</b> Cu</figcaption></figure>
+        <figure class="float f3" data-z="-260"><img src="assets/photos/canon-v.webp" alt="" width="900" height="1200"></figure>
+        <figure class="float f4" data-z="-340"><img src="assets/photos/linterna-v.webp" alt="" width="900" height="1200"></figure>
+      </div>
+
+      <div class="hero-copy">
+        <h1 id="hero-title" class="hero-title" data-split-hero>Element <em>UI</em></h1>
+        <p class="hero-lede rv">Componentes con movimiento para la web. HTML, CSS y JavaScript sin dependencias: copia dos archivos y funciona.</p>
+        <div class="hero-acts rv">
+          <a class="btn btn-primary mag" href="#componentes">Explorar componentes<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <div class="install">
+            <code id="hero-cdn" data-cdn>&lt;script src="<b>{{cdn}}/dist/element-ui.js</b>"&gt;&lt;/script&gt;</code>
+            <button class="copy" type="button" data-copy="#hero-cdn"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copiar</button>
+          </div>
+        </div>
+        <p class="hero-meta rv"><span data-version>v2</span><span><b data-count>2</b> componentes</span><span>0 dependencias</span><span>MIT</span></p>
+      </div>
+
+      <div class="hero-reveal" aria-hidden="true">
+        <span class="ficha-mini"><b>01</b>Gr</span>
+        <p><b>Esto es la Grilla viva.</b> El suelo que acabas de recorrer es el componente. Mueve el cursor sobre la retícula.</p>
+        <a class="btn btn-primary btn-sm" href="docs/grid.html" tabindex="-1">Playground<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+
+      <div class="scroll-hint" aria-hidden="true"><span></span>Desliza</div>
+    </div>
+  </section>
+
+  <!-- ============ Cinta con fotografías ============ -->
+  <section class="ribbon" aria-label="Qué incluye">
+    <div class="ribbon-row" data-dir="1">
+      <div class="ribbon-track">
+        <span>Grilla viva</span><img src="assets/photos/oleaje-sq.webp" alt=""><span>Cubos isométricos</span><img src="assets/photos/petalos-sq.webp" alt=""><span>Cero dependencias</span><img src="assets/photos/helecho-sq.webp" alt=""><span>Claro y oscuro</span><img src="assets/photos/orbita-sq.webp" alt="">
+      </div>
+    </div>
+    <div class="ribbon-row ribbon-row-alt" data-dir="-1">
+      <div class="ribbon-track">
+        <span>HTML</span><i></i><span>CSS</span><i></i><span>JavaScript</span><i></i><span>data-*</span><i></i><span>reduced-motion</span><i></i><span>MIT</span><i></i>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Componentes: sala con profundidad ============ -->
+  <section class="showroom" id="componentes" aria-labelledby="comp-title">
+    <div class="wrap show-head">
+      <h2 id="comp-title" data-split>Componentes <sup data-count-pad>02</sup></h2>
+      <p>Cada pieza corre en vivo. Pasa el cursor por encima, ábrela para ajustarla y copia su código.</p>
+    </div>
+    <div class="rail-wrap">
+      <div class="rail" id="rail"></div>
+    </div>
+    <div class="wrap rail-foot">
+      <div class="progress" id="rail-progress" aria-hidden="true"></div>
+      <span class="rail-hint">Desliza para recorrer</span>
+    </div>
+  </section>
+
+  <!-- ============ Índice: todos los componentes, con filtro ============ -->
+  <section class="section index-sec" aria-labelledby="index-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="index-title" data-split>Índice</h2>
+        <p>La tabla completa. Filtra por nombre o uso; al pasar por una fila verás su vista previa.</p>
+      </div>
+      <div class="finder">
+        <label class="field"><span class="sr">Filtrar componentes</span>
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="filter" type="search" placeholder="Filtrar por nombre o uso" autocomplete="off"><kbd>/</kbd>
+        </label>
+        <div class="chips" id="chips" role="group" aria-label="Categorías"></div>
+      </div>
+      <ol class="index" id="index"></ol>
+      <p class="empty" hidden>Ningún componente coincide. Prueba con otra palabra o quita el filtro.</p>
+    </div>
+    <div class="peek" aria-hidden="true"><img alt=""></div>
+  </section>
+
+  <!-- ============ Efectos: páginas de ejemplo en vivo ============ -->
+  <section class="section effects" id="efectos" aria-labelledby="fx-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="fx-title" data-split>Efectos en <em>contexto.</em></h2>
+        <p>Páginas completas hechas con los componentes, agrupadas por uso. Cambia de variante en cada tarjeta, ábrela y copia el HTML.</p>
+      </div>
+      <div class="bento" id="bento"></div>
+    </div>
+  </section>
+
+  <!-- ============ Cómo se usa: lámina fija + pasos ============ -->
+  <section class="section uso" id="uso" aria-labelledby="uso-title">
+    <div class="wrap uso-grid">
+      <figure class="uso-media"><div class="uso-img"><img src="assets/photos/muelle.webp" alt="" loading="lazy" width="1200" height="1500"></div><figcaption>Tres pasos, sin compilar nada.</figcaption></figure>
+      <div class="uso-body">
+        <div class="sec-head sec-head-tight">
+          <h2 id="uso-title" data-split>Cómo se usa</h2>
+          <p>Cada componente es independiente. Usa el paquete completo o solo el que necesitas.</p>
+        </div>
+        <ol class="steps">
+          <li class="step">
+            <span class="step-n">01</span>
+            <h3>Incluye los archivos</h3><p>Desde el CDN o copiando la carpeta del componente a tu proyecto.</p>
+            <div class="code code-solo"><pre id="s1" data-hl data-cdn>&lt;link rel="stylesheet" href="{{cdn}}/dist/element-ui.css"&gt;
+&lt;script defer src="{{cdn}}/dist/element-ui.js"&gt;&lt;/script&gt;</pre><button class="copy" type="button" data-copy="#s1">Copiar</button></div>
+          </li>
+          <li class="step">
+            <span class="step-n">02</span>
+            <h3>Escribe el HTML</h3><p>Un atributo <code>data-element-*</code> activa el componente. Tu contenido sigue siendo HTML.</p>
+            <div class="code code-solo"><pre id="s2" data-hl>&lt;section class="eui-grid" data-element-grid&gt;
+  &lt;h1 data-grid-avoid&gt;Tu título&lt;/h1&gt;
+&lt;/section&gt;</pre><button class="copy" type="button" data-copy="#s2">Copiar</button></div>
+          </li>
+          <li class="step">
+            <span class="step-n">03</span>
+            <h3>Ajústalo</h3><p>Cambia tamaños, tiempos y colores con atributos o variables CSS. O usa la API en JavaScript.</p>
+            <div class="code code-solo"><pre id="s3" data-hl="js">const grid = ElementUI.Grid.get(el);
+grid.update({ cell: 72, interval: 2000 });
+grid.pause();</pre><button class="copy" type="button" data-copy="#s3">Copiar</button></div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CTA sobre fotografía nocturna ============ -->
+  <section class="cta" id="nuevo" aria-labelledby="cta-title">
+    <div class="cta-bg" aria-hidden="true"><img src="assets/photos/noche.webp" alt="" loading="lazy" width="2000" height="1125"></div>
+    <div class="wrap cta-grid">
+      <div class="ficha ficha-next" aria-hidden="true"><span class="ficha-n">??</span><span class="ficha-s">?</span><span class="ficha-name">Próximo elemento</span></div>
+      <div class="cta-txt">
+        <h2 id="cta-title" data-split>Añade el siguiente <em>elemento.</em></h2>
+        <p>Un comando crea la carpeta, la demo, la página de documentación y su lugar en esta tabla. Solo queda programarlo.</p>
+        <div class="code code-solo cta-code"><pre id="cta-cmd">npm run new -- tabs "Pestañas"</pre><button class="copy" type="button" data-copy="#cta-cmd">Copiar</button></div>
+        <a class="btn btn-light mag" data-gh href="https://github.com/" target="_blank" rel="noopener">Contribuir en GitHub<svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="foot-mark" aria-label="ELEMENT SYSTEMS"><span>Element</span> <span>Systems</span></p>
+    <div class="foot-row">
+      <span>Element UI <span data-version></span>, por ELEMENT SYSTEMS. Código bajo licencia MIT. Fotografías generadas con ChatGPT y de Magnific: <a href="https://www.magnific.com" target="_blank" rel="noopener">designed by wirestock - Magnific.com</a>, <a href="https://www.magnific.com" target="_blank" rel="noopener">designed by rawpixel.com - Magnific.com</a>.</span>
+      <span class="foot-links"><a data-gh href="https://github.com/" target="_blank" rel="noopener">Repositorio ↗</a><a data-gh-profile href="https://github.com/elementsystemsec" target="_blank" rel="noopener">@elementsystemsec ↗</a><a href="https://elementsystems.org/" target="_blank" rel="noopener">elementsystems.org ↗</a></span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

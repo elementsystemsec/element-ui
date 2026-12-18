@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grafito · Element Avatars</title>
+<meta name="description" content="Grafito, el avatar dibujado a mano para asistentes y agentes de IA: una línea de crayón o tinta que se redibuja con cada estado y un ecualizador dibujado para la música. Sin dependencias.">
+<meta name="theme-color" content="#f4f3f6">
+<link rel="icon" href="../../assets/favicon.svg">
+<script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem('eui-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('motion');setTimeout(function(){if(!window.EUImotion)d.classList.remove('motion')},2600)}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200;300;400;500&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../components/grafito/element-grafito.css">
+<link rel="stylesheet" href="../../site/site.css?v=20261218b">
+<link rel="stylesheet" href="../theme.css?v=20261217">
+<!-- El catálogo de Element Avatars en lugar del de Element UI: menú, búsqueda y rutas del CDN -->
+<script defer src="../registry.js"></script>
+<script defer src="../components/grafito/element-grafito.js"></script>
+<script defer src="../../site/site.js?v=20261218b"></script>
+<script defer src="../../site/smooth.js"></script>
+<script defer src="../../site/docs.js"></script>
+<!-- GSAP solo anima el sitio. Los componentes siguen sin dependencias. -->
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrambleTextPlugin.min.js"></script>
+<script defer src="../../site/motion.js"></script>
+</head>
+<body data-base="../" data-page="grafito">
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="logo" href="../index.html" aria-label="Element Avatars, inicio"><svg aria-hidden="true" focusable="false" viewBox="132.92 87 120.84 96"><path class="c" d="M136.32,87h6.42v2.83h3.39v15.49h-3.39v2.83h-6.42v-2.83h-3.4V89.87h3.4Zm107.62,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V89.87h3.4Zm-107.62,23h6.42v2.83h3.39v15.48h-3.39v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm21.52,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm43,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm21.53,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83H219V112.91h3.4Zm21.52,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm-107.62,23h6.42v2.83h3.39v15.49h-3.39v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm21.53,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83H176V135.94h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm43.05,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm-64.57,28.7h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83H176V164.64h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83h-3.4V164.64h3.4Zm21.53,0h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83H219V164.64h3.4Z"></path><path class="b" d="M222.42,133.11h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83H219V135.94h3.4Z"></path></svg></a>
+    <span class="ver" data-version>v2</span>
+    <nav class="top-nav" aria-label="Principal">
+      <a href="../index.html#componentes">Avatares</a>
+      <a href="../index.html#uso">Instalación</a>
+      <a href="../docs/grafito.html" aria-current="page">Docs</a>
+      <a href="../../index.html">Element UI ↗</a>
+    </nav>
+    <div class="top-tools">
+      <a class="gh-btn" data-gh href="https://github.com/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg><span>GitHub</span></a>
+      <button class="icon-btn" id="theme" type="button" aria-label="Cambiar entre tema claro y oscuro"><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg></button>
+    </div>
+  </div>
+</header>
+
+
+<div class="wrap docs">
+  <aside class="side" id="side" aria-label="Documentación"></aside>
+
+  <main class="doc">
+    <header class="doc-head">
+      <h1>Grafito</h1>
+      <p>El avatar dibujado a mano: una línea gruesa de crayón (con el grano del papel, animado) o de tinta ferrosa (partículas de hierro y un reflejo metálico que la recorre). Con cada estado la mano borra la forma anterior y traza la nueva a su ritmo, lenta al arrancar y en las esquinas, rápida en las rectas. Con música, la línea se vuelve un ecualizador dibujado. Lleva los ojos de Element con la forma modular de ASCII.</p>
+      <div class="meta" id="doc-meta"></div>
+    </header>
+
+    <div class="play">
+      <div class="stage-wrap">
+        <div class="stage" id="stage"></div>
+        <div class="stage-bar" id="pg-audio">
+          <button type="button" data-src="mic" aria-pressed="false">Micrófono</button>
+          <button type="button" data-src="share" aria-pressed="false">Compartir audio</button>
+          <button type="button" data-src="redibujar" aria-pressed="false">Redibujar</button>
+          <button type="button" id="pg-full">Pantalla completa</button>
+        </div>
+      </div>
+      <div class="controls" id="controls"></div>
+    </div>
+    <div class="code play-code">
+      <div class="code-bar" role="tablist">
+        <button class="code-tab" role="tab" data-tab="html" aria-selected="true">HTML</button>
+        <button class="code-tab" role="tab" data-tab="cdn" aria-selected="false">HTML con CDN</button>
+        <button class="code-tab" role="tab" data-tab="js" aria-selected="false">JavaScript</button>
+        <button class="copy" type="button" data-copy="#pg-code">Copiar</button>
+      </div>
+      <pre id="pg-code"></pre>
+    </div>
+
+    <h2 id="estados">Estados</h2>
+    <p>El estado dice qué está haciendo el asistente. Se elige con <code>data-grafito-state</code> o con <code>setState()</code>, y el componente lo refleja en ese mismo atributo. Los generales son los mismos de Bismuto, Xenón y Mercurio; los propios vienen del tablero de agentes donde nació Grafito. Al cambiar de estado, la forma anterior queda como un fantasma tenue y la mano dibuja la nueva encima, como en una mesa de luz; los ojos se abren cuando termina.</p>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Estado</th><th>Cómo se ve</th><th>Reacciona a</th></tr></thead>
+      <tbody>
+        <tr><td><code>idle</code></td><td>La forma de su rol (hexágono, estrella, escudo…), que respira y miran alrededor</td><td>el cursor</td></tr>
+        <tr><td><code>listening</code></td><td>Un círculo atento que tiembla con la voz que entra</td><td>el micrófono o <code>setVoice()</code></td></tr>
+        <tr><td><code>thinking</code></td><td>Una espiral: la línea queda tenue y un tramo pleno la recorre por dentro</td><td>—</td></tr>
+        <tr><td><code>speaking</code></td><td>Una sola onda que sube y baja con cada sílaba. Sin audio, sigue un pulso de voz</td><td>el audio o <code>setVoice()</code></td></tr>
+        <tr><td><code>music</code></td><td>El ecualizador dibujado (ver abajo); los ojos quedan encima, siempre libres</td><td>el audio (sin audio, un ritmo de prueba)</td></tr>
+        <tr><td><code>error</code></td><td>Un octágono de alto en el color de alerta, que tiembla más rápido</td><td>—</td></tr>
+        <tr><td><code>off</code></td><td>Una línea que respira despacio, con los ojos casi cerrados</td><td>—</td></tr>
+        <tr><td colspan="3"><b>Propios del trazo</b></td></tr>
+        <tr><td><code>working</code></td><td>Una línea punteada que avanza, con la punta del lápiz al final; los ojos la miran</td><td>—</td></tr>
+        <tr><td><code>reviewing</code></td><td>Una lupa que barre de lado a lado; los ojos la siguen</td><td>—</td></tr>
+        <tr><td><code>waiting</code></td><td>Bucles lentos; los ojos miran alrededor y parpadean más</td><td>—</td></tr>
+        <tr><td><code>delivering</code></td><td>Una flecha punteada que avanza</td><td>—</td></tr>
+        <tr><td><code>success</code></td><td>Un check, y sonríe. <code>succeed()</code> vuelve solo al reposo</td><td>—</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="musica">El ecualizador dibujado</h2>
+    <p>En <code>music</code> la mano dibuja una línea plana y el sonido la mueve. Las 24 bandas del audio, de graves a agudos, van de izquierda a derecha, y cada una sube según lo que se mueve sobre su propio nivel (los agudos también bailan); los extremos quedan quietos, como si el papel los sujetara, y la línea sigue temblando como un trazo a mano. Cada onda de más usa otra mezcla de bandas, es un poco más fina y más tenue, y aparece cuando la primera ya está dibujada.</p>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Estilo</th><th>Cómo se ve</th></tr></thead>
+      <tbody>
+        <tr><td><code>onda</code></td><td>Una onda quieta cuyas crestas mide el espectro: cada cresta sube lo que suena su frecuencia (graves a la izquierda, agudos a la derecha) y el volumen la agranda en cada golpe. Nada avanza solo: en silencio queda plana. Las ondas de más tienen otra cantidad de crestas</td></tr>
+        <tr><td><code>barras</code></td><td>El contorno de las barras en una sola línea continua, sin línea de base: sube, cruza el techo, baja y pasa a la siguiente. Con barras el lápiz se afila a la mitad del grosor para que se vea el hueco; cuántas caben (3 a 12) sale de ese grosor. Es un solo contorno: <code>waves</code> no aplica, el espejo sí</td></tr>
+      </tbody>
+    </table></div>
+    <p><code>data-grafito-waves</code> elige cuántas (1 a 4) y <code>data-grafito-mirror</code> le suma a cada una su reflejo bajo la base (con barras, la copia cuelga debajo). En música el trazo es firme (sin temblor de mano) y conserva su textura. La sensibilidad es la misma de Bismuto y Mercurio: <code>data-grafito-sensitivity</code>.</p>
+
+    <h2 id="ojos">Ojos</h2>
+    <p>El rostro es el de todos los avatares de Element: el mismo motor de expresiones, parpadeo y mirada, con la forma de ojo de ASCII en 2D (la pieza modular, un rectángulo de esquinas escalonadas). Son planos (2D): miran al cursor desplazándose juntos, sin girar. Los estados solo cambian adónde miran y cuánto parpadean; la forma cambia con <code>express()</code> (parpadear, sonreír o entrecerrar recortan la pieza) y al terminar con <code>succeed()</code>. Como en los demás avatares se personaliza su color y su opacidad. Por defecto el color es automático: el de la tinta del trazo, que cambia con el tema (más claro sobre fondo oscuro) y con el rol. Con <code>data-grafito-eyes-color</code> eliges uno fijo (elegirlo apaga el automático) y <code>data-grafito-eyes-auto="true"</code> vuelve al automático. <code>data-grafito-eyes="false"</code> los quita. También valen los nombres de los demás avatares: <code>face</code>, <code>face-opacity</code>, <code>face-color</code> y <code>face-auto</code>.</p>
+
+    <h2 id="atributos">Atributos</h2>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Atributo</th><th>Qué hace</th><th>Por defecto</th></tr></thead>
+      <tbody>
+        <tr><td><code>data-grafito-state</code></td><td>El estado (ver arriba)</td><td><code>idle</code></td></tr>
+        <tr><td><code>data-grafito-role</code></td><td>La forma y el color de reposo: <code>director</code> (estrella), <code>ejecutor</code> (hexágono), <code>verificador</code> (escudo), <code>centinela</code> (antena), <code>herramientas</code> (engranaje) u <code>operador</code> (flecha circular)</td><td><code>ejecutor</code></td></tr>
+        <tr><td><code>data-grafito-texture</code></td><td><code>crayon</code> (grano del papel, animado) o <code>tinta</code> (tinta ferrosa con partículas y reflejo)</td><td><code>crayon</code></td></tr>
+        <tr><td><code>data-grafito-color</code></td><td>Cualquier color de CSS; si no, el del rol (más claro sobre fondo oscuro)</td><td>el del rol</td></tr>
+        <tr><td><code>data-grafito-thickness</code></td><td>Grosor del trazo, de 3 a 16 (en un lienzo de 100)</td><td><code>8</code></td></tr>
+        <tr><td><code>data-grafito-waves</code></td><td>Cuántas ondas en <code>music</code>, de 1 a 4</td><td><code>1</code></td></tr>
+        <tr><td><code>data-grafito-wave-style</code></td><td><code>onda</code> o <code>barras</code></td><td><code>onda</code></td></tr>
+        <tr><td><code>data-grafito-mirror</code></td><td><code>true</code>: cada onda con su reflejo</td><td><code>false</code></td></tr>
+        <tr><td><code>data-grafito-sensitivity</code></td><td><code>auto</code>, <code>voz</code>, <code>musica</code>, <code>graves</code>, <code>suave</code> o <code>fuerte</code></td><td><code>auto</code></td></tr>
+        <tr><td><code>data-grafito-pointer</code></td><td>Los ojos siguen al cursor en toda la ventana (<code>window</code>), solo encima (<code>element</code>) o nunca (<code>false</code>)</td><td><code>window</code></td></tr>
+        <tr><td><code>data-grafito-eyes</code></td><td><code>false</code>: sin ojos</td><td><code>true</code></td></tr>
+        <tr><td><code>data-grafito-eyes-opacity</code></td><td>Opacidad de los ojos, de 0 a 1</td><td><code>1</code></td></tr>
+        <tr><td><code>data-grafito-eyes-color</code></td><td>Color fijo de los ojos (cualquier color de CSS); al ponerlo se apaga el automático. <code>auto</code> o vacío lo vuelve automático</td><td>automático</td></tr>
+        <tr><td><code>data-grafito-eyes-auto</code></td><td><code>true</code>: color automático según el tema (el de la tinta), aunque haya un color elegido</td><td><code>true</code></td></tr>
+        <tr><td><code>data-grafito-speed</code></td><td>Velocidad de la mano y del movimiento, de 0.1 a 3</td><td><code>1</code></td></tr>
+        <tr><td><code>data-grafito-theme</code></td><td>Fuerza papel claro u oscuro (<code>light</code>, <code>dark</code>); si no, sigue a <code>data-theme</code></td><td>el tema de la página</td></tr>
+        <tr><td><code>data-grafito-voice</code></td><td>Nivel de voz de 0 a 1 sin audio que analizar</td><td>—</td></tr>
+        <tr><td><code>data-grafito-intro</code></td><td><code>false</code>: aparece ya dibujado, sin la mano</td><td><code>true</code></td></tr>
+        <tr><td><code>data-grafito-label</code></td><td>El nombre con que se anuncia a los lectores de pantalla</td><td><code>Grafito</code></td></tr>
+        <tr><td><code>data-grafito-paused</code></td><td><code>true</code>: empieza quieto</td><td><code>false</code></td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="estilos">Colores</h2>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Variable</th><th>Qué colorea</th><th>Por defecto</th></tr></thead>
+      <tbody>
+        <tr><td><code>--eui-grafito-color</code></td><td>Un color propio desde tu CSS, cuando no eliges <code>data-grafito-color</code></td><td><code>auto</code></td></tr>
+        <tr><td><code>--eui-grafito-bg</code></td><td>El fondo del componente</td><td><code>transparent</code></td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="api">JavaScript</h2>
+    <div class="code code-solo"><pre id="api-code" data-hl="js">const avatar = ElementUI.Grafito.get(document.querySelector('[data-element-grafito]'));
+
+avatar.setState('thinking');
+avatar.setState('working');
+avatar.succeed();                      // check, sonrisa y vuelve al reposo (succeed(ms, 'estado'))
+avatar.fail();                         // octágono de alerta
+avatar.setState('music');
+avatar.update({ waveStyle: 'barras', mirror: true, sensitivity: 'graves' });
+avatar.playAudio(url, { loop: true });  // devuelve el &lt;audio&gt;
+await avatar.useMicrophone();
+await avatar.shareAudio();             // lo que suena en otra pestaña (Chrome y Edge de escritorio)
+avatar.connect(document.querySelector('audio'));   // un &lt;audio&gt;/&lt;video&gt;, un MediaStream o un AudioNode
+avatar.disconnect();
+avatar.setVoice(0.7);                  // nivel de voz sin audio (null: automático)
+avatar.update({ role: 'verificador', texture: 'tinta', color: '#2bb673', thickness: 10 });
+avatar.redraw();                       // la mano vuelve a dibujar la forma
+avatar.express('feliz');               // 'feliz' | 'sorpresa' | 'duda' | 'guino' | 'triste' | 'enojo' | 'sueno'
+avatar.blink();
+avatar.on('state', ({ state, previous }) =&gt; {});
+avatar.on('beat', ({ strength }) =&gt; {});
+avatar.pause();  avatar.resume();
+avatar.destroy();
+
+ElementUI.Grafito.create(el, opciones);   // con opciones en JavaScript
+ElementUI.Grafito.mount(el);              // para avatares añadidos después de cargar la página</pre><button class="copy" type="button" data-copy="#api-code">Copiar</button></div>
+    <p>Los eventos también llegan al elemento como <code>eui-grafito:state</code>, <code>eui-grafito:beat</code>, <code>eui-grafito:tap</code>, <code>eui-grafito:audio</code>, <code>eui-grafito:audio-end</code> y <code>eui-grafito:update</code>. Tocar el avatar lo sorprende. La API original del tablero (<code>Grafito.crear(el, { rol, estado })</code>) sigue disponible si la página no define otra.</p>
+
+    <h2 id="accesibilidad">Accesibilidad y rendimiento</h2>
+    <p>El avatar se anuncia como imagen con su estado («Grafito: pensando»); si le pones tu propio <code>aria-label</code>, lo respeta, y anuncia cada cambio de estado en una región en vivo. Con <code>prefers-reduced-motion</code> la forma aparece ya dibujada y quieta. Es un SVG de 100 × 100: todos los avatares de la página comparten un solo reloj y dejan de dibujar fuera de la pantalla. Las texturas (grano y partículas) se generan una vez y se usan como máscaras.</p>
+  </main>
+</div>
+
+<!-- Playground: cada control cambia un atributo del componente. "def" es el valor por defecto
+     del componente: si el control lo tiene, el atributo no aparece en el código generado. -->
+<script type="application/json" id="pg">
+{
+  "id": "grafito", "api": "Grafito", "selector": "[data-element-grafito]",
+  "files": ["element-grafito.css", "element-grafito.js"], "indent": 5,
+  "controls": [
+    { "attr": "data-grafito-state", "label": "Estado", "type": "select", "options": [["idle", "Reposo"], ["listening", "Escucha"], ["thinking", "Piensa"], ["speaking", "Habla"], ["music", "Música"], ["working", "Trabaja"], ["reviewing", "Revisa"], ["waiting", "Espera"], ["delivering", "Entrega"], ["success", "Listo"], ["error", "Error"], ["off", "Duerme"]], "value": "music", "def": "idle" },
+    { "attr": "data-grafito-waves", "label": "Ondas", "type": "range", "min": 1, "max": 4, "step": 1, "value": 2, "def": 1 },
+    { "attr": "data-grafito-wave-style", "label": "Ecualizador", "type": "select", "options": [["onda", "Ondas"], ["barras", "Barras"]], "value": "onda", "def": "onda" },
+    { "attr": "data-grafito-mirror", "label": "Reflejo", "type": "toggle", "value": false, "def": false },
+    { "attr": "data-grafito-sensitivity", "label": "Sensibilidad", "type": "select", "options": [["auto", "Auto"], ["voz", "Voz"], ["musica", "Música"], ["graves", "Graves"], ["suave", "Suave"], ["fuerte", "Fuerte"]], "value": "auto", "def": "auto" },
+    { "attr": "data-grafito-texture", "label": "Textura", "type": "select", "options": [["crayon", "Crayón"], ["tinta", "Tinta"]], "value": "crayon", "def": "crayon" },
+    { "attr": "data-grafito-role", "label": "Rol", "type": "select", "options": [["ejecutor", "Ejecutor"], ["director", "Director"], ["verificador", "Verificador"], ["centinela", "Centinela"], ["herramientas", "Herramientas"], ["operador", "Operador"]], "value": "ejecutor", "def": "ejecutor" },
+    { "attr": "data-grafito-thickness", "label": "Grosor", "type": "range", "min": 4, "max": 14, "step": 0.5, "value": 8, "def": 8 },
+    { "attr": "data-grafito-speed", "label": "Velocidad", "type": "range", "min": 0.3, "max": 2, "step": 0.05, "value": 1, "def": 1, "unit": "×" },
+    { "attr": "data-grafito-pointer", "label": "Sigue al cursor", "type": "select", "options": [["window", "Ventana"], ["element", "Encima"], ["false", "No"]], "value": "window", "def": "window" },
+    { "attr": "data-grafito-eyes", "label": "Ojos", "type": "toggle", "value": true, "def": true },
+    { "attr": "data-grafito-eyes-auto", "label": "Color automático según el tema", "type": "toggle", "value": true, "def": false },
+    { "attr": "data-grafito-eyes-color", "label": "Color de los ojos", "type": "color", "value": "#f4f1ea", "def": "" },
+    { "attr": "data-grafito-eyes-opacity", "label": "Opacidad de los ojos", "type": "range", "min": 0.2, "max": 1, "step": 0.05, "value": 1, "def": 1 }
+  ]
+}
+</script>
+<script type="text/plain" id="pg-markup">
+<div class="eui-grafito" data-element-grafito{{attrs}}></div>
+</script>
+<script type="text/plain" id="pg-js">
+const avatar = ElementUI.Grafito.get(document.querySelector('[data-element-grafito]'));
+avatar.setState('music');
+avatar.playAudio('cancion.mp3');
+avatar.update({ waveStyle: 'barras' });
+</script>
+<script>
+  /* Micrófono, compartir audio y redibujar del playground. docs.js vuelve a montar el avatar con cada ajuste:
+     aquí se reconecta el audio al avatar nuevo y el estado se elige con el mismo control del panel. */
+  addEventListener('DOMContentLoaded', () => {
+    const stage = document.getElementById('stage'), bar = document.getElementById('pg-audio');
+    const avatar = () => ElementUI.Grafito.get(stage.querySelector('[data-element-grafito]'));
+    const pickState = s => document.querySelector(`#controls .seg button[data-k="data-grafito-state"][data-v="${s}"]`)?.click()
+      || (() => { const sel = document.querySelector('#controls [data-k="data-grafito-state"]'); if (sel && sel.tagName === 'SELECT') { sel.value = s; sel.dispatchEvent(new Event('input', { bubbles: true })); } })();
+    let stream = null;
+    const attach = () => { const a = avatar(); if (a && stream) a.connect(stream); };
+    new MutationObserver(attach).observe(stage, { childList: true });
+    const mark = k => ['mic', 'share'].forEach(s2 => bar.querySelector(`[data-src="${s2}"]`)?.setAttribute('aria-pressed', String(k === s2)));
+    bar.addEventListener('click', async e => {
+      const b = e.target.closest('[data-src]'); if (!b) return;
+      if (b.dataset.src === 'redibujar') { avatar()?.redraw(); return; }
+      const kind = b.dataset.src, was = stream && bar.querySelector(`[data-src="${kind}"]`).getAttribute('aria-pressed') === 'true';
+      if (stream) { avatar()?.disconnect(); stream.getTracks().forEach(t => t.stop()); stream = null; mark(false); if (was) return; }
+      try {
+        if (kind === 'share') {
+          stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, systemAudio: 'include', selfBrowserSurface: 'exclude' });
+          stream.getVideoTracks().forEach(t => { t.stop(); stream.removeTrack(t); });
+          if (!stream.getAudioTracks().length) { stream = null; return; }
+          stream.getAudioTracks()[0].addEventListener('ended', () => { if (stream) { avatar()?.disconnect(); stream = null; mark(false); } });
+        } else stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        attach(); mark(kind); pickState(kind === 'share' ? 'music' : 'listening');
+      } catch (err) { stream = null; mark(false); }
+    });
+  });
+</script>
+</body>
+</html>

@@ -19,3 +19,10 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+This license covers the source code (HTML, CSS and JavaScript) of Element UI and
+Element Avatars. It does not cover the photographs in assets/photos/, third-party
+libraries loaded from CDNs, fonts, or the music linked from the demos. See
+THIRD-PARTY.md.

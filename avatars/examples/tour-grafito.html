@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ruta · tour guiado con Grafito · Element Avatars</title>
+<link rel="icon" href="../../assets/favicon.svg">
+<script>
+  (function () {
+    var d = document.documentElement, t;
+    try { t = localStorage.getItem('eui-theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    d.dataset.theme = t;
+    addEventListener('message', function (e) { if (e.data && (e.data.euiTheme === 'light' || e.data.euiTheme === 'dark')) d.dataset.theme = e.data.euiTheme; });
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../components/grafito/element-grafito.css">
+<style>
+/* Ruta: una plataforma de despliegues ficticia con Grafito como guía. Grafito vuela por la interfaz, se convierte en
+   una flecha que apunta al elemento que importa, lo rodea con su trazo, espera a que actúes, revisa lo que escribiste
+   y acompaña el despliegue etapa por etapa. Con «Ayuda» activada, señala y explica cualquier parte de la pantalla.
+   Las flechas son formas registradas en el motor original (registrarForma); el dibujo lo hace la mano de Grafito. */
+:root{--font:"Hanken Grotesk",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;
+  --bg:#f6f6f3;--panel:#fff;--panel-2:#f0f0ec;--ink:#1a1b1e;--muted:#5f6168;--faint:#8e9097;--line:rgba(26,27,30,.09);--line-2:rgba(26,27,30,.17);
+  --accent:#2E5A87;--ok:#2f7d55;--bad:#c4473a;--pen:#2E5A87;color-scheme:light}
+:root[data-theme="dark"]{--bg:#121315;--panel:#191a1d;--panel-2:#202226;--ink:#eeeff1;--muted:#a6a9b0;--faint:#71747c;--line:rgba(238,239,241,.07);--line-2:rgba(238,239,241,.14);
+  --accent:#86AEDB;--ok:#7fca9c;--bad:#ff8a7c;--pen:#86AEDB;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;height:100%}[hidden]{display:none!important}
+body{font:400 13.5px/1.5 var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{position:fixed;inset:0;display:grid;grid-template-columns:232px minmax(0,1fr);grid-template-rows:58px minmax(0,1fr)}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:0 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+.logo{display:flex;align-items:center;gap:9px;font-weight:600;font-size:16px;letter-spacing:-.02em}
+.logo svg{width:22px;height:22px}
+.crumb{color:var(--muted)}.crumb b{color:var(--ink);font-weight:500}
+.grow{flex:1}
+.btn{border:1px solid var(--line-2);background:var(--panel);border-radius:10px;padding:8px 14px;font-weight:500;display:inline-flex;align-items:center;gap:8px;transition:border-color .2s,background .2s}
+.btn:hover{border-color:var(--faint)}
+.btn.p{background:var(--ink);color:var(--panel);border-color:transparent}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+.tg{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line-2);border-radius:999px;padding:6px 12px 6px 8px;background:var(--panel);font-weight:500;font-size:12.5px}
+.tg i{width:28px;height:16px;border-radius:999px;background:var(--line-2);position:relative;transition:background .2s}
+.tg i::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--panel);transition:left .2s}
+.tg[aria-pressed="true"] i{background:var(--accent)}.tg[aria-pressed="true"] i::after{left:14px}
+.ib{border:0;background:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:var(--muted)}
+.ib:hover{background:var(--panel-2)}.ib svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8}
+.side{border-right:1px solid var(--line);padding:16px 12px;background:var(--panel);display:flex;flex-direction:column;gap:2px}
+.side a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;color:var(--muted);text-decoration:none}
+.side a.on{background:var(--panel-2);color:var(--ink);font-weight:500}
+.side a svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7}
+.side .team{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px}
+.side .team span{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#86AEDB,#2E5A87);display:grid;place-items:center;color:#fff;font-weight:600;font-size:12px}
+.side .team small{display:block;color:var(--muted);font-size:11.5px}
+.main{overflow:auto;padding:26px 30px 40px}
+.head{display:flex;align-items:end;gap:16px;margin-bottom:20px}
+.head h1{margin:0;font:500 24px/1.2 var(--font);letter-spacing:-.02em}
+.head p{margin:4px 0 0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.proj{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:8px}
+.proj b{font-weight:500}.proj small{color:var(--muted)}
+.proj .row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.empty{grid-column:1/-1;border:1.5px dashed var(--line-2);border-radius:16px;padding:34px;display:grid;justify-items:center;gap:8px;text-align:center;color:var(--muted)}
+.empty b{color:var(--ink);font-weight:500;font-size:15px}
+.sec{margin:26px 0 12px;display:flex;align-items:center;gap:10px}
+.sec h2{margin:0;font:500 15px var(--font)}
+/* pipeline creado */
+.pipe{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:none;gap:16px}
+.pipe.on{display:grid}
+.pipe-h{display:flex;align-items:center;gap:10px}
+.pipe-h b{font-weight:500}.pipe-h code{font:500 12px var(--mono);color:var(--muted);background:var(--panel-2);border-radius:6px;padding:2px 7px}
+.stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;position:relative}
+.stage{border:1px solid var(--line-2);border-radius:12px;padding:12px;display:grid;gap:4px;transition:border-color .3s,background .3s}
+.stage small{font:500 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.stage b{font-weight:500}.stage span{font-size:12px;color:var(--muted)}
+.stage.run{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.stage.done{border-color:color-mix(in srgb,var(--ok) 55%,transparent)}
+.stage.done small{color:var(--ok)}
+.url{display:none;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ok) 10%,transparent);font-size:13px}
+.url.on{display:flex}.url a{color:var(--ink);font-weight:500}
+/* modal */
+.veil{position:fixed;inset:0;background:rgba(10,11,13,.38);backdrop-filter:blur(3px);display:none;place-items:center;z-index:30}
+.veil.on{display:grid}
+.modal{width:min(560px,calc(100vw - 30px));background:var(--panel);border-radius:18px;box-shadow:0 40px 90px -30px rgba(0,0,0,.5);padding:22px;display:grid;gap:16px;animation:mi .3s cubic-bezier(.2,1.2,.3,1)}
+@keyframes mi{from{opacity:0;transform:translateY(10px) scale(.98)}}
+.modal h3{margin:0;font:500 18px var(--font)}.modal p{margin:-8px 0 0;color:var(--muted)}
+.field{display:grid;gap:6px}
+.field label{font-weight:500;font-size:12.5px}
+.field select,.field input{height:40px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg);padding:0 12px;outline:0}
+.field input{font-family:var(--mono);font-size:12.5px}
+.field select:focus,.field input:focus{border-color:var(--accent)}
+.field .hint{font-size:12px;color:var(--muted);min-height:18px}
+.field.bad input{border-color:var(--bad)}.field.bad .hint{color:var(--bad)}
+.field.good input,.field.good select{border-color:color-mix(in srgb,var(--ok) 70%,transparent)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line-2);background:none;border-radius:999px;padding:3px 10px;font:500 11.5px var(--mono);color:var(--muted)}
+.chip:hover{color:var(--ink)}
+.mfoot{display:flex;justify-content:flex-end;gap:8px}
+/* Grafito, la nota y la capa de trazos */
+.guide{position:fixed;left:0;top:0;width:118px;height:118px;z-index:60;pointer-events:none;transition:transform .9s cubic-bezier(.35,.05,.2,1)}
+.guide>div{width:100%;height:100%;pointer-events:auto;cursor:pointer}
+.bub{position:fixed;left:0;top:0;z-index:61;width:max-content;max-width:290px;padding:12px 14px 12px;border-radius:16px;background:var(--panel);color:var(--ink);box-shadow:0 18px 50px -18px rgba(0,0,0,.4),0 0 0 1.5px var(--pen);font-size:13.5px;line-height:1.45;
+  opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s,left .9s cubic-bezier(.35,.05,.2,1),top .9s cubic-bezier(.35,.05,.2,1);pointer-events:none}
+.bub.on{opacity:1;transform:none;pointer-events:auto}
+.bub b{font-weight:600}
+.bub .bact{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.bub .bact button{border:1px solid var(--line-2);background:var(--panel);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:500}
+.bub .bact button.p{background:var(--pen);color:var(--panel);border-color:transparent}
+.bub .step{display:block;font:500 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--pen);margin-bottom:3px}
+.ink{position:fixed;inset:0;z-index:55;pointer-events:none;width:100%;height:100%}
+.ink path{fill:none;stroke:var(--pen);stroke-linecap:round;stroke-linejoin:round}
+.help-on [data-help]{cursor:help}
+.help-on [data-help]:hover{outline:1.5px dashed var(--pen);outline-offset:3px;border-radius:10px}
+@media (max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.main{grid-column:1/-1}.side{display:none}.grid,.stages{grid-template-columns:1fr 1fr}}
+/* móvil: una columna, cabecera compacta y la nota de Grafito siempre dentro de la pantalla */
+@media (max-width:600px){.app>*{min-width:0}.top{gap:8px;padding:0 10px}.top .crumb,.top .btn{display:none}.top .tg{white-space:nowrap;font-size:12px}.main{padding:18px 14px 30px}.grid,.stages{grid-template-columns:1fr!important}.bub{max-width:calc(100vw - 20px)}}
+</style>
+<script defer src="../components/grafito/element-grafito.js"></script>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 18c4 0 4-12 8-12s4 12 8 12"/></svg>Ruta</div>
+    <span class="crumb">aldea / <b>Pipelines</b></span>
+    <span class="grow"></span>
+    <button class="tg" id="help" type="button" aria-pressed="false" data-help="help"><i></i>Ayuda con Grafito</button>
+    <button class="btn" id="restart" type="button">Repetir tour</button>
+    <button class="ib" id="theme" type="button" aria-label="Cambiar tema"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+    <a class="ib" href="../grafito.html#ejemplos" aria-label="Volver a Grafito" title="Volver a Grafito"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a>
+  </header>
+  <nav class="side" aria-label="Secciones" data-help="nav">
+    <a href="#"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Proyectos</a>
+    <a class="on" href="#"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 12h10"/></svg>Pipelines</a>
+    <a href="#" data-help="domains"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Dominios</a>
+    <a href="#"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7"/></svg>Registros</a>
+    <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Ajustes</a>
+    <div class="team"><span>AL</span><div><b>Aldea</b><small>Plan Equipo · 4 personas</small></div></div>
+  </nav>
+  <main class="main" id="main">
+    <div class="head"><div><h1>Pipelines</h1><p>Construye, prueba y publica cada push a tu repositorio.</p></div><span class="grow"></span>
+      <button class="btn p" id="new" type="button" data-help="new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nuevo pipeline</button></div>
+    <div class="grid" id="pipes">
+      <div class="empty" id="empty" data-help="empty"><b>Todavía no hay pipelines</b><span>Conecta un repositorio y Ruta desplegará cada cambio.</span></div>
+    </div>
+    <section class="pipe" id="pipe" aria-live="polite" data-help="pipe">
+      <div class="pipe-h"><span class="dot" id="pdot" style="background:var(--accent)"></span><b id="pname">aldea-web</b><code id="pbranch">main</code><span class="grow"></span><small style="color:var(--muted)" id="ptime">en curso</small></div>
+      <div class="stages" id="stages">
+        <div class="stage" data-s="0" data-help="s0"><small>01 · Instalar</small><b>Dependencias</b><span>npm ci</span></div>
+        <div class="stage" data-s="1" data-help="s1"><small>02 · Construir</small><b>Build</b><span id="scmd">npm run build</span></div>
+        <div class="stage" data-s="2" data-help="s2"><small>03 · Probar</small><b>Pruebas</b><span>npm test</span></div>
+        <div class="stage" data-s="3" data-help="s3"><small>04 · Publicar</small><b>Producción</b><span>CDN · 14 regiones</span></div>
+      </div>
+      <div class="url" id="url"><span class="dot"></span>Publicado en <a href="#" onclick="return false">aldea-web.ruta.app</a><span class="grow"></span><small style="color:var(--muted)">48 s</small></div>
+    </section>
+    <div class="sec"><h2>Proyectos recientes</h2></div>
+    <div class="grid" data-help="projects">
+      <div class="proj"><b>aldea-api</b><small>Fastify · Node 22</small><div class="row"><span class="dot"></span>Activo · hace 2 h</div></div>
+      <div class="proj"><b>aldea-web</b><small>Astro · sitio de reservas</small><div class="row"><span class="dot" style="background:var(--faint)"></span>Sin pipeline</div></div>
+      <div class="proj"><b>panel-interno</b><small>Vite + React</small><div class="row"><span class="dot"></span>Activo · ayer</div></div>
+    </div>
+  </main>
+</div>
+
+<div class="veil" id="veil">
+  <form class="modal" id="form" autocomplete="off">
+    <h3>Nuevo pipeline</h3><p>Ruta construye y publica cada push a la rama que elijas.</p>
+    <div class="field" id="f-repo"><label for="repo">Repositorio</label>
+      <select id="repo"><option value="">Elige un repositorio…</option><option>aldea/aldea-web</option><option>aldea/aldea-api</option><option>aldea/panel-interno</option></select><span class="hint">Los repos de la organización Aldea.</span></div>
+    <div class="field" id="f-branch"><label for="branch">Rama de producción</label>
+      <select id="branch"><option>main</option><option>release</option></select><span class="hint"></span></div>
+    <div class="field" id="f-cmd"><label for="cmd">Comando de build</label>
+      <input id="cmd" placeholder="npm run build" spellcheck="false"><span class="hint">Se ejecuta en Node 22.</span>
+      <div class="chips" id="scripts" hidden></div></div>
+    <div class="mfoot"><button class="btn" type="button" id="cancel">Cancelar</button><button class="btn p" id="create" disabled>Crear y desplegar</button></div>
+  </form>
+</div>
+
+<svg class="ink" id="ink" aria-hidden="true"></svg>
+<div class="guide" id="guide"><div id="gr" data-element-grafito data-grafito-role="ejecutor" data-grafito-thickness="9" aria-label="Grafito, tu guía"></div></div>
+<div class="bub" id="bub" role="status" aria-live="polite"></div>
+
+<script>
+addEventListener('DOMContentLoaded', () => {
+  'use strict';
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const G = ElementUI.Grafito, gr = G.get($('#gr')), M = G.engine;
+  const guide = $('#guide'), bub = $('#bub'), ink = $('#ink');
+  const SIZE = 118;
+  $('#theme').onclick = () => { const d = document.documentElement; d.dataset.theme = d.dataset.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('eui-theme', d.dataset.theme); } catch (e) {} };
+
+  /* ---------- formas funcionales: una flecha por dirección (cada 15°), registradas en el motor ---------- */
+  function arrowShape(deg) {
+    const name = 'guia' + deg;
+    if (M.formas[name]) return name;
+    const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+    const R = (x, y) => [50 + (x - 50) * c - (y - 50) * s, 50 + (x - 50) * s + (y - 50) * c];
+    const pts = [R(12, 50), R(86, 50), R(66, 31), R(86, 50), R(66, 69)];
+    M.registrarForma(name, { cerrada: false, ojos: R(38, 50), escalaOjos: .8, trazo: () => M.ayudas.poligono(pts, false) });
+    return name;
+  }
+  const shape = name => { gr._m.forma(name); };        // la mano borra y dibuja la forma nueva
+  const rest = () => { gr._m.forma(null); };          // vuelve a la forma de su estado
+
+  /* ---------- mover a Grafito (y su nota) ---------- */
+  let gx = innerWidth - SIZE - 40, gy = innerHeight - SIZE - 40;
+  function place(x, y, instant) {
+    gx = Math.max(8, Math.min(innerWidth - SIZE - 8, x)); gy = Math.max(64, Math.min(innerHeight - SIZE - 8, y));
+    if (instant) guide.style.transition = 'none';
+    guide.style.transform = `translate(${gx}px,${gy}px)`;
+    if (instant) { guide.offsetWidth; guide.style.transition = ''; }
+  }
+  place(gx, gy, true);
+  /* Se coloca cerca del elemento, del lado con más espacio, y apunta hacia él */
+  let lastArrow = 0;
+  async function pointAt(el, { gap = 26 } = {}) {
+    const r = el.getBoundingClientRect(); avoid = r; const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const spaceL = r.left, spaceR = innerWidth - r.right, spaceB = innerHeight - r.bottom;
+    let x, y;
+    if (spaceB > SIZE + gap + 120 && r.width < 400) { x = cx - SIZE / 2 + (spaceR > spaceL ? 70 : -70); y = r.bottom + gap; }
+    else if (spaceL > spaceR) { x = r.left - SIZE - gap; y = cy - SIZE / 2 + 30; }
+    else { x = r.right + gap; y = cy - SIZE / 2 + 30; }
+    place(x, y);
+    await wait(900);
+    const ang = Math.atan2(cy - (gy + SIZE / 2), cx - (gx + SIZE / 2)) * 180 / Math.PI;
+    lastArrow = ((Math.round(ang / 15) * 15) % 360 + 360) % 360; shape(arrowShape(lastArrow));
+    await wait(650);
+  }
+  function note(html, acts = [], step) {
+    bub.innerHTML = (step ? `<span class="step">${step}</span>` : '') + html + (acts.length ? '<div class="bact"></div>' : '');
+    acts.forEach(([t, fn, p]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; if (p) b.className = 'p'; b.onclick = fn; bub.querySelector('.bact').appendChild(b); });
+    bub.classList.add('on'); posBubble();
+  }
+  /* La nota va junto a Grafito, pero nunca encima del elemento que señala */
+  let avoid = null;
+  function posBubble() {
+    const w = bub.offsetWidth || 260, h = bub.offsetHeight || 80, c = gx + SIZE / 2;
+    const cands = [[c - w / 2, gy + SIZE + 4], [gx - w - 4, gy + SIZE / 2 - h / 2], [gx + SIZE + 4, gy + SIZE / 2 - h / 2], [c - w / 2, gy - h - 4]]
+      .map(([x, y]) => [Math.max(10, Math.min(innerWidth - w - 10, x)), Math.max(64, Math.min(innerHeight - h - 10, y))]);
+    const hits = ([x, y]) => avoid && !(x + w < avoid.left - 6 || x > avoid.right + 6 || y + h < avoid.top - 6 || y > avoid.bottom + 6);
+    const over = ([x, y]) => !(x + w < gx + 10 || x > gx + SIZE - 10 || y + h < gy + 10 || y > gy + SIZE - 10);
+    const [x, y] = cands.find(p => !hits(p) && !over(p)) || cands.find(p => !hits(p)) || cands[0];
+    bub.style.left = x + 'px'; bub.style.top = y + 'px';
+    // con la medida real (en móvil puede cambiar al reacomodarse el texto), se vuelve a encajar en la pantalla
+    const r = bub.getBoundingClientRect(); if (r.right > innerWidth - 8) bub.style.left = Math.max(8, innerWidth - r.width - 8) + 'px';
+  }
+  const hideNote = () => { bub.classList.remove('on'); };
+
+  /* ---------- trazos a mano sobre la interfaz: rodear y subrayar ---------- */
+  function wobble(pts, amp = 1.6) { return pts.map(([x, y], i) => [x + Math.sin(i * 1.7) * amp + (Math.random() - .5) * amp, y + Math.cos(i * 1.3) * amp + (Math.random() - .5) * amp]); }
+  function pathOf(pts) { let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`; for (let i = 1; i < pts.length - 1; i++) { const xc = (pts[i][0] + pts[i + 1][0]) / 2, yc = (pts[i][1] + pts[i + 1][1]) / 2; d += ` Q${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)} ${xc.toFixed(1)} ${yc.toFixed(1)}`; } return d; }
+  function stroke(d, w = 3, dur = 650) {
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); p.setAttribute('stroke-width', w);
+    ink.appendChild(p); const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+    p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: dur, easing: 'cubic-bezier(.4,.1,.2,1)', fill: 'forwards' });
+    return p;
+  }
+  function circle(el, pad = 10) {
+    const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, rx = r.width / 2 + pad, ry = r.height / 2 + pad;
+    const pts = []; for (let i = 0; i <= 44; i++) { const a = -2.4 + i / 40 * Math.PI * 2.12; pts.push([cx + rx * Math.cos(a) * (1 + i * .002), cy + ry * Math.sin(a)]); }
+    return stroke(pathOf(wobble(pts)), 3.2, 750);
+  }
+  function underline(el) { const r = el.getBoundingClientRect(), y = r.bottom + 5, pts = []; for (let i = 0; i <= 12; i++) pts.push([r.left + r.width * i / 12, y + Math.sin(i) * 1.2]); return stroke(pathOf(wobble(pts, 1)), 3, 500); }
+  const clearInk = () => { [...ink.children].forEach(p => p.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }).onfinish = () => p.remove()); };
+
+  /* Espera una acción de la persona. Si tarda, Grafito pasa a «esperando» (bucles) y vuelve a señalar */
+  function waitFor(el, ev, test = () => true, reshow) {
+    return new Promise(res => {
+      let idle = setTimeout(nudge, 5200);
+      async function nudge() { gr.setState('waiting'); await wait(2400); if (!done) { gr.setState('idle'); (reshow || (() => shape(arrowShape(lastArrow))))(); idle = setTimeout(nudge, 6500); } }
+      let done = false;
+      const h = e => { if (!test(e)) return; done = true; clearTimeout(idle); el.removeEventListener(ev, h); res(e); };
+      el.addEventListener(ev, h);
+    });
+  }
+
+  /* ---------- el tour ---------- */
+  let running = false;
+  async function tour() {
+    if (running) return; running = true;
+    reset();
+    gr.setState('idle'); place(innerWidth - SIZE - 50, innerHeight - SIZE - 50); gr.redraw();
+    await wait(900);
+    note('<b>Hola, soy Grafito.</b> Te muestro cómo publicar tu sitio en cuatro pasos. Tú haces clic; yo señalo.', [['Empezar', () => go(true), true], ['Ahora no', () => go(false)]]);
+    const ok = await new Promise(r => (go = r));
+    hideNote();
+    if (!ok) { gr.express('guino', 900); running = false; return; }
+
+    // 1 · botón
+    const btn = $('#new');
+    await pointAt(btn); circle(btn, 9);
+    note('Empieza con <b>Nuevo pipeline</b>.', [], 'Paso 1 de 4');
+    await waitFor(btn, 'click', () => true, () => shape(arrowShape(lastArrow)));
+    clearInk(); hideNote(); gr.succeed(900); await wait(1000);
+
+    // 2 · repositorio
+    const repo = $('#repo');
+    await pointAt(repo, { gap: 18 }); underline(repo);
+    note('Elige el repositorio <b>aldea/aldea-web</b>: es el sitio que aún no tiene pipeline.', [], 'Paso 2 de 4');
+    await waitFor(repo, 'change', () => repo.value);
+    clearInk(); hideNote();
+    gr.setState('reviewing'); await wait(1600);
+    if (repo.value !== 'aldea/aldea-web') {
+      gr.express('duda', 1200); $('#f-repo').querySelector('.hint').textContent = `${repo.value} ya tiene pipeline; igual puedes seguir.`;
+    }
+    $('#f-repo').classList.add('good'); gr.succeed(800); await wait(900);
+
+    // 3 · comando de build, con revisión
+    const cmd = $('#cmd'); cmd.value = '';
+    await pointAt(cmd, { gap: 18 }); underline(cmd);
+    const scripts = { 'aldea/aldea-web': ['build', 'dev', 'preview', 'test'], 'aldea/aldea-api': ['build', 'start', 'test', 'lint'], 'aldea/panel-interno': ['build', 'dev', 'test'] }[repo.value] || ['build'];
+    $('#scripts').hidden = false; $('#scripts').innerHTML = scripts.map(s => `<button class="chip" type="button" data-s="npm run ${s}">npm run ${s}</button>`).join('');
+    note('Escribe el comando de build. Leí el <b>package.json</b>: estos son sus scripts.', [], 'Paso 3 de 4');
+    cmd.focus();
+    await new Promise(res => {
+      $('#scripts').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { cmd.value = b.dataset.s; cmd.dispatchEvent(new Event('input')); } };
+      let tmr;
+      cmd.oninput = () => {
+        clearTimeout(tmr); $('#f-cmd').classList.remove('bad', 'good'); gr.setState('reviewing');
+        tmr = setTimeout(() => {
+          const m = cmd.value.trim().match(/^(npm|pnpm|yarn)\s+(run\s+)?(\S+)$/), sc = m && m[3];
+          if (!cmd.value.trim()) { gr.setState('idle'); return; }
+          if (sc && scripts.includes(sc)) { $('#f-cmd').classList.add('good'); $('#f-cmd .hint').textContent = 'Correcto: existe en package.json.'; $('#create').disabled = false; gr.succeed(1000); res(); }
+          else {
+            const near = scripts.find(s => sc && (s.startsWith(sc.slice(0, 2)) || lev(s, sc) <= 2));
+            $('#f-cmd').classList.add('bad'); $('#f-cmd .hint').textContent = near ? `No existe «${sc}». ¿Querías «${near}»?` : 'Ese script no está en package.json.';
+            gr.fail(); gr._m.forma(null); setTimeout(() => gr.getState() === 'error' && gr.setState('idle'), 1500);
+          }
+        }, 650);
+      };
+    });
+    clearInk(); hideNote(); await wait(900);
+
+    // 4 · crear
+    const create = $('#create');
+    await pointAt(create, { gap: 18 }); circle(create, 7);
+    note('Todo listo. <b>Crear y desplegar</b> lanza el primer despliegue.', [], 'Paso 4 de 4');
+    await waitFor($('#form'), 'submit');
+    clearInk(); hideNote();
+    await deploy();
+    running = false;
+  }
+  let go = () => {};
+  const currentArrow = () => { const n = gr._m.forma(); return n && n.startsWith('guia') ? +n.slice(4) : 0; };
+  function lev(a, b) { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
+
+  /* El despliegue: Grafito acompaña cada etapa y cambia de forma según lo que pasa */
+  async function deploy() {
+    $('#veil').classList.remove('on');
+    $('#empty').hidden = true; $('#pipe').classList.add('on');
+    $('#pname').textContent = ($('#repo').value || 'aldea/aldea-web').split('/')[1]; $('#pbranch').textContent = $('#branch').value; $('#scmd').textContent = $('#cmd').value || 'npm run build';
+    await wait(300);
+    const st = $$('.stage');
+    for (let i = 0; i < st.length; i++) {
+      st[i].classList.add('run');
+      const r = st[i].getBoundingClientRect();
+      place(r.left + r.width / 2 - SIZE / 2, r.bottom + 14);
+      await wait(800);
+      if (i === 2) { gr.setState('reviewing'); note('Corro las pruebas… <b>24 de 24</b>.'); }
+      else if (i === 3) { gr.setState('delivering'); note('Publicando en 14 regiones.'); }
+      else { gr.setState('working'); note(i ? 'Construyendo el sitio.' : 'Instalando dependencias.'); }
+      await wait(1700 + i * 300);
+      st[i].classList.remove('run'); st[i].classList.add('done'); st[i].querySelector('small').textContent += ' ✓';
+    }
+    $('#pdot').style.background = 'var(--ok)'; $('#ptime').textContent = 'hace un momento · 48 s'; $('#url').classList.add('on');
+    hideNote(); gr.succeed(2400); await wait(500);
+    await pointAt($('#url a')); underline($('#url a'));
+    note('<b>¡Publicado!</b> Desde ahora cada push a la rama se despliega solo. Activa <b>Ayuda con Grafito</b> y te explico cualquier parte de la pantalla.', [['Gracias', () => { hideNote(); clearInk(); rest(); park(); }, true]]);
+  }
+  function park() { avoid = null; gr.setState('idle'); rest(); place(innerWidth - SIZE - 40, innerHeight - SIZE - 40); }
+
+  function reset() {
+    clearInk(); hideNote(); rest(); $('#veil').classList.remove('on'); $('#form').reset();
+    ['f-repo', 'f-cmd'].forEach(id => $('#' + id).classList.remove('good', 'bad')); $('#f-repo .hint').textContent = 'Los repos de la organización Aldea.'; $('#f-cmd .hint').textContent = 'Se ejecuta en Node 22.';
+    $('#scripts').hidden = true; $('#create').disabled = true; $('#empty').hidden = false; $('#pipe').classList.remove('on'); $('#url').classList.remove('on');
+    $$('.stage').forEach((s, i) => { s.className = 'stage'; s.querySelector('small').textContent = s.querySelector('small').textContent.replace(' ✓', ''); });
+    $('#pdot').style.background = 'var(--accent)'; $('#ptime').textContent = 'en curso';
+  }
+
+  /* la app funciona también sin el tour */
+  $('#new').addEventListener('click', () => { $('#veil').classList.add('on'); });
+  $('#cancel').onclick = () => { $('#veil').classList.remove('on'); };
+  $('#form').addEventListener('submit', e => { e.preventDefault(); if (!running) deploy(); });
+  $('#repo').addEventListener('change', () => { if (!running) $('#create').disabled = !$('#repo').value; });
+  $('#restart').onclick = () => { running = false; tour(); };
+  $('#gr').addEventListener('click', () => { if (!running && !helpOn) tour(); });
+
+  /* ---------- ayuda contextual: señala y explica lo que tocas ---------- */
+  const HELP = {
+    new: 'Crea un pipeline nuevo: conectas un repositorio y Ruta despliega cada push.',
+    empty: 'Aquí aparecen tus pipelines. Cada uno muestra sus etapas y el último despliegue.',
+    nav: 'La navegación principal. <b>Pipelines</b> es donde estás.',
+    domains: 'En <b>Dominios</b> conectas aldea.co a un pipeline.',
+    projects: 'Tus repositorios. Los que dicen «Sin pipeline» todavía no se publican solos.',
+    pipe: 'Un pipeline en marcha: cuatro etapas que se ejecutan en orden.',
+    s0: '<b>Instalar</b>: descarga las dependencias exactas del lockfile con <code>npm ci</code>.',
+    s1: '<b>Construir</b>: ejecuta tu comando de build y guarda el resultado.',
+    s2: '<b>Probar</b>: si una prueba falla, el despliegue se detiene y nada llega a producción.',
+    s3: '<b>Publicar</b>: copia el sitio a la CDN. Si algo sale mal, puedes volver a la versión anterior.',
+    help: 'Con la ayuda activada, toca cualquier parte de la pantalla y te la explico.'
+  };
+  let helpOn = false;
+  $('#help').onclick = () => {
+    helpOn = !helpOn; $('#help').setAttribute('aria-pressed', helpOn); document.body.classList.toggle('help-on', helpOn);
+    if (helpOn) { gr.express('feliz', 900); note('Toca cualquier parte de la pantalla y te la explico.'); }
+    else { hideNote(); clearInk(); park(); }
+  };
+  document.addEventListener('click', async e => {
+    if (!helpOn || running) return;
+    const el = e.target.closest('[data-help]'); if (!el || el.id === 'help') return;
+    e.preventDefault(); e.stopPropagation();
+    clearInk(); hideNote(); await pointAt(el, { gap: 18 });
+    el.getBoundingClientRect().width > 360 ? underline(el) : circle(el, 8);
+    note(HELP[el.dataset.help] || 'Esta parte de la pantalla.');
+  }, true);
+
+  addEventListener('resize', () => { place(gx, gy, true); if (bub.classList.contains('on')) posBubble(); });
+  new MutationObserver(posBubble).observe(guide, { attributes: true, attributeFilter: ['style'] });
+  guide.addEventListener('transitionend', posBubble);
+  setTimeout(tour, 700);
+});
+</script>
+</body>
+</html>

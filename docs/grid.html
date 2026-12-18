@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grilla viva · Element UI</title>
+<meta name="description" content="Retícula en canvas: una celda crece, sus vecinas la acompañan y dentro aparece una imagen o un texto, sin tapar tu contenido.">
+<meta name="theme-color" content="#f4f3f6">
+<link rel="icon" href="../assets/favicon.svg">
+<script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem('eui-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('motion');setTimeout(function(){if(!window.EUImotion)d.classList.remove('motion')},2600)}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200;300;400;500&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../components/grid/element-grid.css">
+<link rel="stylesheet" href="../site/site.css?v=20261218b">
+<script defer src="../site/registry.js"></script>
+<script defer src="../components/grid/element-grid.js"></script>
+<script defer src="../site/site.js?v=20261218b"></script>
+<script defer src="../site/smooth.js"></script>
+<script defer src="../site/docs.js"></script>
+<!-- GSAP solo anima el sitio. Los componentes siguen sin dependencias. -->
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrambleTextPlugin.min.js"></script>
+<script defer src="../site/motion.js"></script>
+</head>
+<body data-base="../" data-page="grid">
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="logo" href="../index.html" aria-label="Element UI, inicio"><svg aria-hidden="true" focusable="false" viewBox="132.92 87 120.84 96"><path class="c" d="M136.32,87h6.42v2.83h3.39v15.49h-3.39v2.83h-6.42v-2.83h-3.4V89.87h3.4Zm107.62,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V89.87h3.4Zm-107.62,23h6.42v2.83h3.39v15.48h-3.39v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm21.52,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm43,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm21.53,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83H219V112.91h3.4Zm21.52,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm-107.62,23h6.42v2.83h3.39v15.49h-3.39v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm21.53,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83H176V135.94h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm43.05,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm-64.57,28.7h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83H176V164.64h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83h-3.4V164.64h3.4Zm21.53,0h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83H219V164.64h3.4Z"></path><path class="b" d="M222.42,133.11h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83H219V135.94h3.4Z"></path></svg><span class="wordmark">Element UI</span></a>
+    <span class="ver" data-version>v2</span>
+    <nav class="top-nav" aria-label="Principal">
+      <a href="../index.html#componentes">Componentes</a>
+      <a href="../index.html#uso">Instalación</a>
+      <a href="../avatars/index.html">Avatares</a>
+      <a href="grid.html" aria-current="page">Docs</a>
+    </nav>
+    <div class="top-tools">
+      <a class="gh-btn" data-gh href="https://github.com/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg><span>GitHub</span></a>
+      <button class="search-btn" type="button" data-open-search><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Buscar</span><kbd class="k-mod">⌘K</kbd></button>
+      <button class="icon-btn" id="theme" type="button" aria-label="Cambiar entre tema claro y oscuro"><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap docs">
+  <aside class="side" id="side" aria-label="Documentación"></aside>
+
+  <main class="doc">
+    <header class="doc-head">
+      <h1>Grilla viva</h1>
+      <p>Una retícula dibujada en canvas. Cada pocos segundos una celda crece, sus vecinas la acompañan y dentro aparece una imagen o un texto. Nunca tapa el contenido que marques.</p>
+      <div class="meta" id="doc-meta"></div>
+    </header>
+
+    <div class="play">
+      <div class="stage-wrap">
+        <div class="stage" id="stage"></div>
+        <div class="stage-bar">
+          <button type="button" id="pg-next">Siguiente celda</button>
+          <button type="button" id="pg-full">Pantalla completa</button>
+        </div>
+      </div>
+      <div class="controls" id="controls"></div>
+    </div>
+    <div class="code play-code">
+      <div class="code-bar" role="tablist">
+        <button class="code-tab" role="tab" data-tab="html" aria-selected="true">HTML</button>
+        <button class="code-tab" role="tab" data-tab="cdn" aria-selected="false">HTML con CDN</button>
+        <button class="code-tab" role="tab" data-tab="js" aria-selected="false">JavaScript</button>
+        <button class="copy" type="button" data-copy="#pg-code">Copiar</button>
+      </div>
+      <pre id="pg-code"></pre>
+    </div>
+
+    <h2 id="contenido">Contenido</h2>
+    <p>Lo que aparece dentro de las celdas va en un <code>&lt;template data-grid-items&gt;</code>: cada <code>&lt;img&gt;</code> se muestra como imagen (recortada para cubrir la celda, alineada arriba) y cualquier otro elemento, como texto sobre el color de acento. Se recorren en orden. Sin plantilla, la celda crece con un tono suave.</p>
+    <p>Marca con <code>data-grid-avoid</code> los elementos que nunca deben quedar tapados, como tu título o tus botones. La grilla calcula cómo quedará la celda ya crecida antes de elegirla.</p>
+
+    <h2 id="atributos">Atributos</h2>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Atributo</th><th>Qué hace</th><th>Por defecto</th></tr></thead>
+      <tbody>
+        <tr><td><code>data-grid-cell</code></td><td>Lado de cada celda en px</td><td><code>96</code></td></tr>
+        <tr><td><code>data-grid-cell-mobile</code></td><td>Lado de la celda en pantallas de menos de 640 px</td><td>⅔ del anterior</td></tr>
+        <tr><td><code>data-grid-interval</code></td><td>Milisegundos entre una celda y la siguiente</td><td><code>3000</code></td></tr>
+        <tr><td><code>data-grid-delay</code></td><td>Espera antes de la primera celda, en ms</td><td><code>900</code></td></tr>
+        <tr><td><code>data-grid-grow</code></td><td>Cuánto crece la celda: columna, fila</td><td><code>2.9,2.3</code></td></tr>
+        <tr><td><code>data-grid-neighbor</code></td><td>Cuánto crecen las vecinas</td><td><code>1.5</code></td></tr>
+        <tr><td><code>data-grid-ease</code></td><td>Suavidad del movimiento (más alto, más rápido)</td><td><code>0.045</code></td></tr>
+        <tr><td><code>data-grid-radius</code></td><td>Radio de las esquinas en px</td><td><code>6</code></td></tr>
+        <tr><td><code>data-grid-gap</code></td><td>Separación entre celdas en px</td><td><code>2</code></td></tr>
+        <tr><td><code>data-grid-mask</code></td><td>Desvanecido: <code>radial</code>, <code>bottom</code>, <code>edges</code></td><td>sin desvanecido</td></tr>
+        <tr><td><code>data-grid-interactive</code></td><td><code>true</code>: la celda bajo el cursor también crece</td><td><code>false</code></td></tr>
+        <tr><td><code>data-grid-autoplay</code></td><td><code>false</code>: solo crece con el cursor o con <code>next()</code></td><td><code>true</code></td></tr>
+        <tr><td><code>data-grid-avoid</code></td><td>En el componente: selector propio de lo que no se debe tapar</td><td><code>[data-grid-avoid]</code></td></tr>
+        <tr><td><code>data-grid-avoid-pad</code></td><td>Margen alrededor de lo que no se debe tapar, en px</td><td><code>30</code></td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="estilos">Colores</h2>
+    <p>Se definen con variables CSS en el componente. El tema oscuro se aplica solo con <code>data-theme="dark"</code> en <code>&lt;html&gt;</code> o con la preferencia del sistema.</p>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Variable</th><th>Qué colorea</th><th>Claro</th></tr></thead>
+      <tbody>
+        <tr><td><code>--eui-grid-cell</code></td><td>Las celdas. Ponle el color de fondo de tu página</td><td><code>#fbfafd</code></td></tr>
+        <tr><td><code>--eui-grid-line</code></td><td>Las líneas entre celdas</td><td><code>rgba(23,24,26,.07)</code></td></tr>
+        <tr><td><code>--eui-grid-accent</code></td><td>El fondo de las celdas con texto</td><td><code>#dd6330</code></td></tr>
+        <tr><td><code>--eui-grid-label</code></td><td>El texto dentro de las celdas</td><td><code>#15152a</code></td></tr>
+        <tr><td><code>--eui-grid-font</code></td><td>La tipografía del texto</td><td>la del componente</td></tr>
+      </tbody>
+    </table></div>
+    <p>La clase <code>eui-grid-halo</code> añade un halo del color de las celdas detrás de un bloque de texto para que se lea mejor.</p>
+
+    <h2 id="api">JavaScript</h2>
+    <div class="code code-solo"><pre id="api-code" data-hl="js">const grid = ElementUI.Grid.get(document.querySelector('[data-element-grid]'));
+
+grid.next();     // hace crecer otra celda ahora
+grid.pause();    // detiene el ciclo automático
+grid.resume();
+grid.update({ cell: 72, interval: 2000, grow: [3, 2.4] });
+grid.update({ items: true });  // vuelve a leer la plantilla tras cambiarla
+grid.set({ gap: 8, radius: 12 }); // separación y radio al instante, ideal para animarlos
+grid.destroy();
+
+ElementUI.Grid.mount(el);      // para grillas añadidas después de cargar la página</pre><button class="copy" type="button" data-copy="#api-code">Copiar</button></div>
+
+    <h2 id="accesibilidad">Accesibilidad y rendimiento</h2>
+    <p>El canvas es decorativo (<code>aria-hidden</code>): las imágenes de la plantilla no se anuncian, así que no pongas ahí información que no esté también en la página. Con <code>prefers-reduced-motion</code> la retícula queda quieta. Solo dibuja mientras algo se mueve y se detiene cuando sale de la pantalla o la pestaña no está visible.</p>
+
+    <h2 id="ejemplos">Ejemplos</h2>
+    <div class="examples">
+      <a href="../examples/hero.html"><b>Hero con portadas</b><span>Proyectos que aparecen detrás del título.</span></a>
+      <a href="../examples/preguntas.html"><b>Hero con preguntas</b><span>Textos sobre el color de acento.</span></a>
+    </div>
+  </main>
+</div>
+
+<script type="application/json" id="pg">
+{
+  "id": "grid", "api": "Grid", "selector": "[data-element-grid]",
+  "files": ["element-grid.css", "element-grid.js"],
+  "liveAssets": "../assets/", "displayAssets": "img/", "indent": 9,
+  "controls": [
+    { "attr": "data-grid-cell", "label": "Tamaño de celda", "type": "range", "min": 40, "max": 160, "step": 4, "value": 80, "def": 96, "unit": " px" },
+    { "attr": "data-grid-interval", "label": "Intervalo", "type": "range", "min": 1000, "max": 6000, "step": 100, "value": 2200, "def": 3000, "unit": " ms" },
+    { "attr": "data-grid-grow", "label": "Crecimiento", "type": "select", "options": [["2.2,1.9", "Suave"], ["2.9,2.3", "Normal"], ["3.8,3", "Intenso"]], "value": "2.9,2.3", "def": "2.9,2.3" },
+    { "attr": "data-grid-ease", "label": "Velocidad", "type": "select", "options": [["0.025", "Lenta"], ["0.045", "Normal"], ["0.09", "Rápida"]], "value": "0.045", "def": "0.045" },
+    { "attr": "data-grid-radius", "label": "Esquinas", "type": "range", "min": 0, "max": 24, "step": 1, "value": 6, "def": 6, "unit": " px" },
+    { "attr": "data-grid-gap", "label": "Separación", "type": "range", "min": 0, "max": 12, "step": 1, "value": 2, "def": 2, "unit": " px" },
+    { "attr": "data-grid-mask", "label": "Desvanecido", "type": "select", "options": [["none", "No"], ["radial", "Radial"], ["bottom", "Abajo"], ["edges", "Lados"]], "value": "radial", "def": "none" },
+    { "attr": "data-grid-interactive", "label": "Reaccionar al cursor", "type": "toggle", "value": true, "def": false },
+    { "key": "items", "label": "Contenido", "type": "variant", "options": [["pg-items-mixed", "Mixto"], ["pg-items-images", "Imágenes"], ["pg-items-text", "Textos"]], "value": "pg-items-mixed" }
+  ]
+}
+</script>
+<script type="text/plain" id="pg-markup">
+<section class="eui-grid" data-element-grid{{attrs}}>
+  <template data-grid-items>
+{{variant}}
+  </template>
+  <h2 class="eui-grid-halo" data-grid-avoid>Tu contenido</h2>
+</section>
+</script>
+<script type="text/plain" id="pg-items-mixed">
+    <img src="{{asset}}photos/arquitectura.webp" alt="">
+    <span>¿Cuándo vence la tarea 2?</span>
+    <img src="{{asset}}photos/orbita.webp" alt="">
+    <span>Resúmeme la clase de ayer</span>
+    <img src="{{asset}}photos/dalia.webp" alt="">
+</script>
+<script type="text/plain" id="pg-items-images">
+    <img src="{{asset}}photos/arquitectura.webp" alt="">
+    <img src="{{asset}}photos/orbita.webp" alt="">
+    <img src="{{asset}}photos/dalia.webp" alt="">
+    <img src="{{asset}}photos/canon.webp" alt="">
+</script>
+<script type="text/plain" id="pg-items-text">
+    <span>¿Cuándo vence la tarea 2?</span>
+    <span>Resúmeme la clase de ayer</span>
+    <span>No entendí el ejercicio 4</span>
+    <span>¿Qué entra en el examen?</span>
+    <span>Hazme 5 preguntas de repaso</span>
+</script>
+<script type="text/plain" id="pg-js">
+const grid = ElementUI.Grid.get(document.querySelector('[data-element-grid]'));
+grid.next();
+grid.pause();
+grid.resume();
+grid.update({ cell: 72, interval: 2000 });
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+/* ELEMENT AVATARS · paleta independiente del sitio principal.
+   Grafito mineral neutro, acento cálido de Element Systems. */
+:root[data-theme="dark"]{
+  --bg:#08090b;--surface:#111215;--surface-2:#1a1c20;
+  --ink:#f1f2f3;--muted:#b9bfc6;--faint:#929ba5;
+  --rule:rgba(235,240,245,.66);--line:rgba(219,228,237,.105);--line-2:rgba(219,228,237,.20);
+  --accent:#ed925f;--accent-ink:#17191b;--brasa:#f2a377;--arcilla:#ed925f;
+  --code-bg:#0c0d10;--code-ink:#e2e7ed;--code-com:#9ba5b2;
+  --shadow:0 30px 70px -30px rgba(0,0,0,.65);--grain-op:.12;
+  --sb-thumb:rgba(168,178,190,.38);--sb-thumb-hover:#a8b2be;
+  --av-halo:#17181c;--av-halo-soft:rgba(23,24,28,.45);
+}
+
+/* Barra superior de Element Avatars: solo el logo, sin el nombre ni la búsqueda (también en la documentación) */
+.top .wordmark,.top .search-btn,[data-open-search]{display:none!important}
+
+/* Luz de estudio neutral: solo el entorno, sin teñir el avatar. */
+:root[data-theme="dark"] .av-orb-wrap::before{background:radial-gradient(ellipse at 50% 46%,var(--av-halo) 0%,var(--av-halo-soft) 37%,transparent 72%)}
+:root[data-theme="dark"] .ascii-scene .av-orb-wrap::before{background:radial-gradient(ellipse at 50% 48%,#17181c 0%,rgba(23,24,28,.45) 37%,transparent 72%)}
+:root[data-theme="dark"] .ascii-panel select{color-scheme:dark}
+
+/* Fondo de las portadas en modo oscuro: negro profundo y neutro, sin tinte de color ni gris, para que los colores
+   del avatar se vean con toda su fuerza. Una luz muy suave detrás del avatar le da volumen sin teñirlo. La barra
+   superior toma el mismo negro (usa --bg). El modo claro no cambia. */
+:root[data-theme="dark"] body.avatars-home{--bg:#08090b;--av-halo:#17181c;--av-halo-soft:#17181c66;
+  background:radial-gradient(64vw 60vh at 50% 36%,#131418 0%,rgba(19,20,24,.4) 46%,transparent 72%) fixed,#08090b}
+:root[data-theme="dark"] body.avatars-home header.top{background:color-mix(in srgb,#08090b 80%,transparent);border-color:rgba(255,255,255,.09);box-shadow:0 14px 40px -24px rgba(0,0,0,.8)}
+:root[data-theme="dark"] body.avatars-home .av-orb-wrap::before{background:radial-gradient(ellipse at 50% 46%,var(--av-halo) 0%,var(--av-halo-soft) 37%,transparent 72%)}
+
+/* Acceso directo a las demos, también en móvil. */
+.av-hero a.av-hint{display:flex;pointer-events:auto;text-decoration:none}
+.av-hero a.av-hint:hover{color:var(--ink)}
+
+/* Galerías: que ninguna tarjeta (ni las anchas) empuje el ancho de la página en tablets */
+.av-bento > .fx, .av-bento .fx-info, .av-bento .fx-info > div { min-width: 0; }
+.av-bento .fx-frame, .av-bento .fx-shot { max-width: 100%; }
+/* Las tarjetas entran con una pequeña escala (animación de aparición): sin esto, en tablets ensanchan la página */
+html, body { overflow-x: clip; }

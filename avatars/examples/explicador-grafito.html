@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>De la URL a la página · lección dibujada con Grafito · Element Avatars</title>
+<link rel="icon" href="../../assets/favicon.svg">
+<script>
+  (function () {
+    var d = document.documentElement, t;
+    try { t = localStorage.getItem('eui-theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    d.dataset.theme = t;
+    addEventListener('message', function (e) { if (e.data && (e.data.euiTheme === 'light' || e.data.euiTheme === 'dark')) d.dataset.theme = e.data.euiTheme; });
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../components/grafito/element-grafito.css">
+<style>
+/* Lección interactiva: qué pasa entre escribir una dirección y ver la página. Grafito dibuja el diagrama a mano,
+   viaja con cada paquete convertido en flecha, busca con la lupa, piensa en el servidor y celebra al final.
+   El diagrama es SVG propio con trazo de lápiz; Grafito es el componente original con flechas registradas en su motor. */
+:root{--font:"Hanken Grotesk",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;
+  --bg:#f7f6f2;--paper:#fffefb;--ink:#1d1e22;--muted:#5f6168;--faint:#9a9ca3;--line:rgba(29,30,34,.1);--line-2:rgba(29,30,34,.18);
+  --c1:#2E5A87;--c2:#A9772A;--c3:#3C7352;--c4:#A23F4E;--c5:#62508C;--grid:rgba(29,30,34,.045);color-scheme:light}
+:root[data-theme="dark"]{--bg:#111214;--paper:#17181b;--ink:#eeeff1;--muted:#a6a9b0;--faint:#6f727a;--line:rgba(238,239,241,.08);--line-2:rgba(238,239,241,.15);
+  --c1:#86AEDB;--c2:#E3B565;--c3:#82C69E;--c4:#E88C9A;--c5:#AD9BDA;--grid:rgba(238,239,241,.035);color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}[hidden]{display:none!important}
+body{font:400 14px/1.55 var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:2px solid var(--c1);outline-offset:2px}
+.top{display:flex;align-items:center;gap:14px;padding:14px 24px;border-bottom:1px solid var(--line)}
+.top b{font-weight:600;letter-spacing:-.01em}.top span{color:var(--muted)}
+.top .grow{flex:1}
+.ib{border:0;background:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:var(--muted)}
+.ib:hover{background:var(--line)}.ib svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 24px 40px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px}
+.board{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+.board svg.d{display:block;width:100%;height:auto}
+.d .st{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.d text{fill:var(--ink);font:500 15px var(--font)}
+.d text.s{fill:var(--muted);font:400 12.5px var(--mono)}
+.d text.k{font:600 11px var(--mono);letter-spacing:.06em}
+.gw{position:absolute;left:0;top:0;width:96px;height:96px;z-index:3;pointer-events:none}
+.gw>div{width:100%;height:100%}
+.side{display:grid;gap:14px;align-content:start}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px}
+.step{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--c1)}
+.card h2{margin:4px 0 8px;font:500 22px/1.2 var(--font);letter-spacing:-.02em}
+.card p{margin:0 0 10px;color:var(--ink);opacity:.88}
+.card p:last-child{margin:0}
+.key{border-left:3px solid var(--c2);padding:6px 0 6px 12px;color:var(--muted);font-size:13px}
+.key b{color:var(--ink)}
+.ctl{display:flex;gap:8px;align-items:center}
+.btn{border:1px solid var(--line-2);background:var(--paper);border-radius:999px;padding:8px 16px;font-weight:500;display:inline-flex;align-items:center;gap:8px}
+.btn.p{background:var(--ink);color:var(--paper);border-color:transparent}
+.btn[disabled]{opacity:.4;cursor:default}
+.ctl .grow{flex:1}
+.ctl small{color:var(--muted);font:500 12px var(--mono)}
+.tl{grid-column:1/-1;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px 18px}
+.tl-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.tl-h b{font-weight:500}.tl-h span{color:var(--muted);font:500 12px var(--mono)}
+.bar{display:flex;height:38px;border-radius:10px;overflow:hidden;gap:3px}
+.seg{all:unset;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center;font:500 11px var(--mono);color:#fff;background:var(--c);opacity:.28;transition:opacity .3s,filter .3s;white-space:nowrap;overflow:hidden;min-width:44px}
+.seg.done{opacity:.85}.seg.cur{opacity:1;filter:saturate(1.2)}
+.seg:hover{opacity:1}
+:root[data-theme="dark"] .seg{color:#111}
+.quiz{display:grid;gap:8px}
+.quiz button.o{all:unset;cursor:pointer;border:1px solid var(--line-2);border-radius:12px;padding:10px 12px}
+.quiz button.o:hover{border-color:var(--faint)}
+.quiz button.o.ok{border-color:var(--c3);background:color-mix(in srgb,var(--c3) 12%,transparent)}
+.quiz button.o.no{border-color:var(--c4);background:color-mix(in srgb,var(--c4) 10%,transparent)}
+@media (max-width:980px){.wrap{grid-template-columns:1fr}}
+</style>
+<script defer src="../components/grafito/element-grafito.js"></script>
+</head>
+<body>
+<header class="top"><b>Aprende con Grafito</b><span>· De la URL a la página</span><span class="grow"></span>
+  <button class="ib" id="theme" type="button" aria-label="Cambiar tema"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+  <a class="ib" href="../grafito.html#ejemplos" aria-label="Volver a Grafito"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a></header>
+<div class="wrap">
+  <section class="board" id="board" aria-label="Diagrama dibujado">
+    <svg class="d" id="d" viewBox="0 0 1000 600" role="img" aria-labelledby="stTitle"></svg>
+    <div class="gw" id="gw"><div id="gr" data-element-grafito data-grafito-role="ejecutor" data-grafito-thickness="9" aria-label="Grafito"></div></div>
+  </section>
+  <aside class="side">
+    <div class="card" aria-live="polite"><span class="step" id="stN">Lección · 6 pasos</span><h2 id="stTitle">¿Qué pasa cuando escribes una dirección?</h2><div id="stBody"><p>Escribes <b>aldea.co</b>, pulsas Enter y en medio segundo ves la página. Entre una cosa y otra pasan seis cosas. Te las dibujo.</p></div></div>
+    <div class="ctl"><button class="btn" id="prev" type="button" disabled>← Anterior</button><button class="btn p" id="next" type="button">Empezar</button><span class="grow"></span><small id="ms">0 ms</small></div>
+    <label class="ctl" style="color:var(--muted);font-size:13px"><input type="checkbox" id="auto"> Avanzar solo</label>
+  </aside>
+  <section class="tl" aria-label="Tiempo de cada paso">
+    <div class="tl-h"><b>Dónde se va el tiempo</b><span id="total">~ 440 ms en una conexión típica</span></div>
+    <div class="bar" id="bar"></div>
+  </section>
+</div>
+<script>
+addEventListener('DOMContentLoaded', () => {
+  'use strict';
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const NS = 'http://www.w3.org/2000/svg';
+  const G = ElementUI.Grafito, gr = G.get($('#gr')), M = G.engine;
+  const d = $('#d'), gw = $('#gw');
+  $('#theme').onclick = () => { const h = document.documentElement; h.dataset.theme = h.dataset.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('eui-theme', h.dataset.theme); } catch (e) {} };
+
+  /* ---------- flechas en el motor de Grafito ---------- */
+  function arrow(deg) {
+    deg = ((Math.round(deg / 15) * 15) % 360 + 360) % 360; const name = 'leccion' + deg;
+    if (!M.formas[name]) { const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), R = (x, y) => [50 + (x - 50) * c - (y - 50) * s, 50 + (x - 50) * s + (y - 50) * c];
+      const p = [R(14, 50), R(84, 50), R(66, 32), R(84, 50), R(66, 68)]; M.registrarForma(name, { cerrada: false, ojos: R(38, 50), escalaOjos: .8, trazo: () => M.ayudas.poligono(p, false) }); }
+    return name;
+  }
+
+  /* ---------- trazo de lápiz ---------- */
+  const rnd = (a) => (Math.random() - .5) * a;
+  function rough(pts, amp = 2) { return pts.map(([x, y]) => [x + rnd(amp), y + rnd(amp)]); }
+  function smooth(pts) { let s = `M${pts[0][0]} ${pts[0][1]}`; for (let i = 1; i < pts.length - 1; i++) s += ` Q${pts[i][0]} ${pts[i][1]} ${(pts[i][0] + pts[i + 1][0]) / 2} ${(pts[i][1] + pts[i + 1][1]) / 2}`; const l = pts[pts.length - 1]; return s + ` L${l[0]} ${l[1]}`; }
+  function draw(dpath, { color = 'var(--ink)', w = 3, dur = 700, dash, delay = 0 } = {}) {
+    const p = document.createElementNS(NS, 'path'); p.setAttribute('d', dpath); p.setAttribute('class', 'st'); p.style.stroke = color; p.style.strokeWidth = w;
+    d.appendChild(p); const L = p.getTotalLength();
+    p.style.strokeDasharray = dash ? dash : L; p.style.strokeDashoffset = dash ? 0 : L;
+    if (!dash) p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: dur, delay, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'forwards' });
+    else p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay, fill: 'both' });
+    return wait(dur + delay);
+  }
+  function box(x, y, w, h, color) {
+    const pts = []; const n = 10;
+    for (let i = 0; i <= n; i++) pts.push([x + w * i / n, y]); for (let i = 1; i <= n; i++) pts.push([x + w, y + h * i / n]);
+    for (let i = 1; i <= n; i++) pts.push([x + w - w * i / n, y + h]); for (let i = 1; i <= n + 1; i++) pts.push([x, y + h - h * Math.min(i, n) / n - (i > n ? 4 : 0)]);
+    return draw(smooth(rough(pts, 2.2)), { color, w: 3.2, dur: 900 });
+  }
+  function line(a, b, { color = 'var(--faint)', curve = 0, w = 2.6, head = true, dur = 700, delay = 0 } = {}) {
+    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2 + curve, pts = [];
+    for (let i = 0; i <= 16; i++) { const t = i / 16; pts.push([(1 - t) ** 2 * a[0] + 2 * (1 - t) * t * mx + t * t * b[0], (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * my + t * t * b[1]]); }
+    const r = rough(pts, 1.4); const p = draw(smooth(r), { color, w, dur, delay });
+    if (head) { const [x1, y1] = pts[14], ang = Math.atan2(b[1] - y1, b[0] - x1), h = 13;
+      draw(`M${b[0] - h * Math.cos(ang - .45)} ${b[1] - h * Math.sin(ang - .45)} L${b[0]} ${b[1]} L${b[0] - h * Math.cos(ang + .45)} ${b[1] - h * Math.sin(ang + .45)}`, { color, w, dur: 260, delay: delay + dur }); }
+    return { pts, done: p };
+  }
+  function text(x, y, s, cls = '', color, anchor = 'middle') {
+    const t = document.createElementNS(NS, 'text'); t.setAttribute('x', x); t.setAttribute('y', y); t.setAttribute('text-anchor', anchor); if (cls) t.setAttribute('class', cls); if (color) t.style.fill = color; t.textContent = s;
+    d.appendChild(t); t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, fill: 'both' }); return t;
+  }
+
+  /* ---------- Grafito sobre el diagrama (coordenadas del viewBox) ---------- */
+  const scale = () => d.getBoundingClientRect().width / 1000;
+  let gpos = [880, 470];
+  function gTo([x, y], ms = 800) {
+    gpos = [x, y]; const k = scale();
+    gw.style.transition = ms ? `transform ${ms}ms cubic-bezier(.35,.05,.2,1)` : 'none';
+    gw.style.transform = `translate(${x * k - 48}px,${y * k - 48}px)`;
+    return wait(ms);
+  }
+  addEventListener('resize', () => gTo(gpos, 0));
+  /* viaja por una curva convertido en flecha que mira hacia donde va */
+  async function travel(pts, ms = 1400, label) {
+    const k0 = performance.now(); let lastDeg = null, tag;
+    if (label) { tag = text(pts[0][0], pts[0][1] - 40, label, 'k', 'var(--c1)'); }
+    gw.style.transition = 'none';
+    await new Promise(res => {
+      const step = now => {
+        const t = Math.min(1, (now - k0) / ms), e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2, f = e * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(f)), u = f - i;
+        const x = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * u, y = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * u, k = scale();
+        gw.style.transform = `translate(${x * k - 48}px,${y * k - 48}px)`; gpos = [x, y];
+        if (tag) { tag.setAttribute('x', x); tag.setAttribute('y', y - 44); }
+        const deg = Math.round(Math.atan2(pts[i + 1][1] - pts[i][1], pts[i + 1][0] - pts[i][0]) * 180 / Math.PI / 15) * 15;
+        if (deg !== lastDeg && (lastDeg === null || t < .85)) { gr._m.forma(arrow(deg)); lastDeg = deg; }
+        t < 1 ? requestAnimationFrame(step) : res();
+      };
+      requestAnimationFrame(step);
+    });
+    if (tag) tag.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
+  }
+
+  /* ---------- el diagrama ---------- */
+  const N = { nav: [60, 220, 220, 150], dns: [400, 40, 200, 100], srv: [740, 220, 210, 150], cdn: [400, 440, 200, 100] };
+  const C = k => [N[k][0] + N[k][2] / 2, N[k][1] + N[k][3] / 2];
+  const edge = (k, side) => { const [x, y, w, h] = N[k]; return { l: [x - 6, y + h / 2], r: [x + w + 6, y + h / 2], t: [x + w / 2, y - 6], b: [x + w / 2, y + h + 6] }[side]; };
+  const STEPS = [
+    { t: 'El navegador', ms: 0, c: '--c1', p: '<p>Todo empieza en tu navegador. Antes de pedir nada, revisa si ya sabe adónde ir: su caché de DNS y las páginas guardadas.</p><p class="key"><b>Clave:</b> la dirección <b>aldea.co</b> es para personas; las máquinas hablan con números (IP).</p>' },
+    { t: 'DNS: buscar la dirección', ms: 20, c: '--c2', p: '<p>El navegador pregunta a un servidor DNS: «¿qué IP tiene aldea.co?». El DNS responde <b>203.0.113.24</b>. Es como buscar un nombre en la agenda.</p><p class="key"><b>Clave:</b> la respuesta se guarda en caché unos minutos (TTL), así la próxima visita se salta este paso.</p>' },
+    { t: 'TCP y TLS: un canal seguro', ms: 70, c: '--c3', p: '<p>Con la IP, el navegador abre una conexión TCP (un saludo de tres mensajes) y luego negocia TLS: comprueba el certificado y acuerdan una clave.</p><p class="key"><b>Clave:</b> desde aquí todo viaja cifrado. Es el candado de la barra de direcciones.</p>' },
+    { t: 'La petición HTTP', ms: 120, c: '--c4', p: '<p>Ahora sí: <b>GET /</b>. El servidor recibe la petición, consulta su base de datos y arma el HTML. Ese tiempo de espera se llama <b>TTFB</b> (tiempo hasta el primer byte).</p><p class="key"><b>Clave:</b> casi siempre es el paso más lento, y el que más depende de tu código.</p>' },
+    { t: 'Los recursos, desde la CDN', ms: 80, c: '--c5', p: '<p>El HTML pide más archivos: CSS, JavaScript e imágenes. Llegan en paralelo desde una CDN, un servidor cercano a ti que guarda copias.</p><p class="key"><b>Clave:</b> cuantos menos y más pequeños sean estos archivos, antes se ve la página.</p>' },
+    { t: 'Pintar la página', ms: 150, c: '--c1', p: '<p>El navegador arma la estructura (DOM), aplica los estilos, calcula dónde va cada cosa y la pinta. Primero lo que ves arriba; el resto después.</p><p class="key"><b>Clave:</b> si el CSS o el JS bloquean, la pantalla se queda en blanco aunque ya llegó todo.</p>' }
+  ];
+  const total = STEPS.reduce((a, s) => a + s.ms, 0);
+  $('#bar').innerHTML = STEPS.map((s, i) => `<button class="seg" data-i="${i}" style="--c:var(${s.c});flex:${Math.max(s.ms, 30)}" title="${s.t} · ${s.ms} ms">${s.ms ? s.ms + ' ms' : 'inicio'}</button>`).join('');
+  $('#total').textContent = `~ ${total} ms en una conexión típica`;
+
+  let cur = -1, busy = false;
+  async function show(i) {
+    if (busy || i < 0 || i >= STEPS.length + 1) return;
+    busy = true; $('#next').disabled = $('#prev').disabled = true;
+    if (i < cur) { d.innerHTML = ''; for (let k = 0; k <= i; k++) await scene(k, true); }
+    else for (let k = cur + 1; k <= i; k++) await scene(k, k < i);
+    cur = i; busy = false;
+    $('#prev').disabled = cur <= 0; $('#next').disabled = false; $('#next').textContent = cur >= STEPS.length - 1 ? (cur === STEPS.length ? 'Repetir' : 'Ponte a prueba') : 'Siguiente →';
+    if ($('#auto').checked && cur < STEPS.length - 1) setTimeout(() => $('#auto').checked && !busy && show(cur + 1), 2600);
+  }
+  function card(i) {
+    const s = STEPS[i]; $('#stN').textContent = `Paso ${i + 1} de ${STEPS.length}`; $('#stTitle').textContent = s.t; $('#stBody').innerHTML = s.p;
+    $$('.seg').forEach((b, k) => { b.classList.toggle('done', k < i); b.classList.toggle('cur', k === i); });
+    $('#ms').textContent = STEPS.slice(0, i + 1).reduce((a, s) => a + s.ms, 0) + ' ms';
+  }
+  /* fast = redibujar sin ceremonia (al volver atrás) */
+  async function scene(i, fast) {
+    if (i >= STEPS.length) return quiz();
+    card(i);
+    const F = fast ? .25 : 1, W = ms => wait(ms * F);
+    const col = c => `var(${c})`;
+    if (i === 0) {
+      gr.setState('idle'); await gTo([140, 420], 600 * F);
+      const [x, y, w, h] = N.nav; await box(x, y, w, h, col('--c1'));
+      draw(smooth(rough([[x + 14, y + 34], [x + w - 14, y + 34]], 1)), { color: col('--c1'), w: 2, dur: 300 });
+      text(x + w / 2, y + 26, '● ● ●   aldea.co', 's'); text(x + w / 2, y + 90, 'Navegador').classList.add('navl'); text(x + w / 2, y + 112, 'caché · historial', 's').classList.add('navl');
+      if (!fast) { await gTo([x + w / 2 + 10, y + h + 70], 700); gr._m.forma(arrow(-90)); await W(1300); gr._m.forma(null); }
+    }
+    if (i === 1) {
+      const [x, y, w, h] = N.dns; await box(x, y, w, h, col('--c2')); text(x + w / 2, y + 48, 'Servidor DNS'); text(x + w / 2, y + 72, '¿aldea.co?', 's');
+      const q = line(edge('nav', 't'), edge('dns', 'l'), { color: col('--c2'), curve: -40, dur: 700 * F });
+      if (!fast) { await travel(q.pts, 1300, '¿IP de aldea.co?'); gr._m.forma(null); gr.setState('reviewing'); await gTo([x + w / 2, y + h + 60], 500); await W(1600); }
+      else await q.done;
+      const a = line(edge('dns', 'b'), [N.nav[0] + N.nav[2] - 30, N.nav[1] - 8], { color: col('--c2'), curve: 30, dur: 700 * F });
+      text(330, 200, '203.0.113.24', 's', col('--c2'));
+      if (!fast) { gr.setState('idle'); await travel(a.pts, 1100, '203.0.113.24'); gr._m.forma(null); }
+      else await a.done;
+    }
+    if (i === 2) {
+      const [x, y, w, h] = N.srv; await box(x, y, w, h, col('--c3')); text(x + w / 2, y + 66, 'Servidor'); text(x + w / 2, y + 90, '203.0.113.24', 's');
+      const y0 = 240, lab = ['SYN', 'SYN-ACK', 'ACK', 'TLS · certificado ✓'];
+      for (let k = 0; k < 4; k++) {
+        const rtl = k % 2 === 1, yy = y0 + k * 21, a = rtl ? [732, yy] : [292, yy], b = rtl ? [292, yy] : [732, yy];
+        const l = line(a, b, { color: col('--c3'), w: 2, dur: 420 * F }); text(512, yy - 5, lab[k], 'k', col('--c3'));
+        if (!fast && k < 3) { gr.setState('working'); await travel(l.pts, 650); } else await l.done;
+      }
+      // candado
+      draw(smooth(rough([[600, 196], [600, 180], [612, 172], [624, 180], [624, 196]], .8)), { color: col('--c3'), w: 2.6, dur: 300 * F });
+      await box(594, 194, 36, 26, col('--c3'));
+      if (!fast) { gr._m.forma(null); gr.setState('idle'); await gTo([660, 120], 600); gr.express('guino', 900); await W(900); }
+    }
+    if (i === 3) {
+      const l = line([292, 336], [732, 336], { color: col('--c4'), curve: 0, dur: 700 * F }); text(512, 328, 'GET /  ·  Host: aldea.co', 's', col('--c4'));
+      if (!fast) { gr.setState('delivering'); await travel(l.pts, 1300); gr._m.forma(null); }
+      else await l.done;
+      // el servidor «piensa»: base de datos
+      draw(smooth(rough([[905, 395], [905, 440]], .6)), { color: col('--c4'), w: 2.4, dur: 260 * F });
+      await box(870, 440, 70, 44, col('--c4')); text(905, 467, 'BD', 'k', col('--c4'));
+      if (!fast) { await gTo([800, 470], 600); gr.setState('thinking'); await W(2200); gr.setState('idle'); }
+      const r = line([745, 378], [282, 378], { color: col('--c4'), curve: 56, dur: 600 * F }); text(640, 402, '200 OK · HTML', 'k', col('--c4'));
+      if (!fast) { await travel(r.pts, 1100); gr._m.forma(null); } else await r.done;
+    }
+    if (i === 4) {
+      const [x, y, w, h] = N.cdn; await box(x, y, w, h, col('--c5')); text(x + w / 2, y + 46, 'CDN'); text(x + w / 2, y + 70, 'copia cercana', 's');
+      const files = ['styles.css', 'app.js', 'foto.webp'];
+      const ls = files.map((f, k) => { const l = line(edge('cdn', 'l'), [N.nav[0] + 40 + k * 70, N.nav[1] + N.nav[2] - 74], { color: col('--c5'), curve: 30 + k * 18, w: 2.2, dur: 600 * F, delay: k * 160 * F }); text(N.cdn[0] + 20 + k * 80, N.cdn[1] + N.cdn[3] + 26, f, 's', col('--c5')); return l; });
+      if (!fast) { gr.setState('working'); await travel(ls[1].pts, 1200); gr._m.forma(null); gr.setState('idle'); }
+      await Promise.all(ls.map(l => l.done));
+    }
+    if (i === 5) {
+      $$('.navl').forEach(t => t.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }));
+      const [x, y, w] = N.nav, bx = x + 16;
+      const blocks = [[bx, y + 46, w - 32, 16], [bx, y + 72, (w - 40) * .6, 34], [bx + (w - 40) * .6 + 8, y + 72, (w - 40) * .4, 34], [bx, y + 114, w - 32, 10]];
+      for (const [bx2, by, bw, bh] of blocks) { const pts = []; for (let k = 0; k <= 8; k++) pts.push([bx2 + bw * k / 8, by + bh / 2 + Math.sin(k) * (bh / 3)]); await draw(smooth(rough(pts, 1)), { color: col('--c1'), w: Math.max(3, bh * .45), dur: 380 * F }); }
+      if (!fast) { await gTo([110, 140], 600); gr.succeed(2600); await W(1800); }
+    }
+  }
+
+  /* ---------- ponerse a prueba ---------- */
+  const Q = [
+    { q: '¿Qué paso suele tardar más y depende de tu código?', o: ['La búsqueda DNS', 'El tiempo hasta el primer byte (TTFB)', 'El saludo TCP'], a: 1, why: 'El servidor tiene que consultar datos y armar el HTML antes de responder.' },
+    { q: 'Visitas aldea.co por segunda vez en dos minutos. ¿Qué paso probablemente se salta?', o: ['El DNS, porque la IP está en caché', 'El pintado de la página', 'La petición HTTP'], a: 0, why: 'La respuesta del DNS se guarda durante su TTL.' }
+  ];
+  let qi = 0, score = 0;
+  function quiz() {
+    $('#stN').textContent = 'Ponte a prueba'; $$('.seg').forEach(b => { b.classList.add('done'); b.classList.remove('cur'); });
+    const s = Q[qi]; if (!s) { $('#stTitle').textContent = `${score} de ${Q.length}`; $('#stBody').innerHTML = `<p>${score === Q.length ? 'Perfecto: ya sabes dónde se va el tiempo de una página.' : 'Repasa los pasos que fallaste en la barra de tiempo: cada bloque te lleva a su explicación.'}</p>`; score === Q.length ? gr.succeed(3000) : gr.express('duda', 1600); qi = 0; score = 0; return; }
+    $('#stTitle').textContent = s.q;
+    $('#stBody').innerHTML = `<div class="quiz">${s.o.map((o, k) => `<button class="o" data-k="${k}">${o}</button>`).join('')}</div>`;
+    gr.setState('waiting'); gr._m.forma(null);
+    $$('.quiz .o').forEach(b => b.onclick = async () => {
+      const ok = +b.dataset.k === s.a; b.classList.add(ok ? 'ok' : 'no'); $$('.quiz .o')[s.a].classList.add('ok');
+      if (ok) { score++; gr.setState('idle'); gr.express('feliz', 1400); } else { gr.setState('idle'); gr.express('triste', 1400); }
+      $('#stBody').insertAdjacentHTML('beforeend', `<p class="key" style="margin-top:10px">${s.why}</p>`);
+      $$('.quiz .o').forEach(x => x.disabled = true); await wait(2200); qi++; quiz();
+    });
+  }
+
+  $('#next').onclick = () => { if (cur === STEPS.length) { d.innerHTML = ''; cur = -1; show(0); } else show(cur + 1); };
+  $('#prev').onclick = () => show(cur - 1);
+  $('#bar').addEventListener('click', e => { const b = e.target.closest('.seg'); if (b) show(+b.dataset.i); });
+  $('#auto').onchange = () => { if ($('#auto').checked && !busy && cur < STEPS.length - 1) show(cur + 1); };
+  gTo(gpos, 0); gr.express('feliz', 1200);
+});
+</script>
+</body>
+</html>

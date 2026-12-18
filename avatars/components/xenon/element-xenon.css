@@ -1,0 +1,64 @@
+/* ELEMENT UI · AVATARS / Xenón. El avatar ocupa toda la caja del componente: dale ancho al contenedor
+   (sin alto propio queda cuadrado). Los subagentes se dibujan en una capa fija sobre toda la página.
+   Variables con :where() (especificidad 0): cualquier clase tuya las sobrescribe. */
+:where(.eui-xenon){
+  --eui-xenon-bg:transparent;
+}
+.eui-xenon{
+  position:relative;
+  aspect-ratio:1;
+  background:var(--eui-xenon-bg);
+  touch-action:pan-y;              /* tocar aparta los cubos; el scroll vertical sigue funcionando */
+  -webkit-tap-highlight-color:transparent;
+}
+.eui-xenon>.eui-xenon-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.eui-xenon>.eui-xenon-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- Construir (avatar.build): lo que levantan los subagentes ----------
+   Plano: cada bloque conserva sus cajas reales y su contenido queda como bloques grises.
+   Activo: el contorno toma el color del agente y una línea de escaneo lo recorre mientras se pinta.
+   --eui-build-ghost cambia el gris de los planos. */
+:where(:root){--eui-build-ghost:rgba(128,128,140,.16);--eui-build-line:rgba(128,128,140,.38)}
+.eui-build-plan{outline:1px dashed var(--eui-build-line);outline-offset:3px}
+.eui-build-ghost{color:transparent!important;background:var(--eui-build-ghost)!important;border-color:transparent!important;
+  box-shadow:none!important;text-shadow:none!important;border-radius:6px;-webkit-text-fill-color:transparent}
+.eui-build-ghost *{color:transparent!important;background:transparent!important;border-color:transparent!important;-webkit-text-fill-color:transparent}
+.eui-build-ghost svg,.eui-build-ghost>img,img.eui-build-ghost,video.eui-build-ghost,iframe.eui-build-ghost,canvas.eui-build-ghost{opacity:0}
+img.eui-build-ghost,video.eui-build-ghost,iframe.eui-build-ghost{opacity:1;object-position:-9999px 0}
+.eui-build-shell{min-height:3.2em;outline:1px dashed var(--eui-build-line);outline-offset:3px;
+  background:repeating-linear-gradient(180deg,var(--eui-build-ghost) 0 .7em,transparent .7em 1.4em) 0 .5em/70% 2.8em no-repeat}
+.eui-build-active{outline:1.5px solid var(--eui-build,currentColor);outline-offset:3px}
+.eui-build-scan{position:fixed;z-index:2147482000;pointer-events:none;overflow:hidden;border-radius:6px}
+.eui-build-scan::before{content:"";position:absolute;left:0;right:0;top:0;height:48px;
+  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--eui-build,currentColor) 16%,transparent) 55%,color-mix(in srgb,var(--eui-build,currentColor) 40%,transparent) 56%,transparent 58%);
+  animation:eui-build-scan 1.5s cubic-bezier(.45,0,.55,1) infinite}
+.eui-build-done{animation:eui-build-flash .9s ease-out}
+@keyframes eui-build-scan{from{transform:translateY(-48px)}to{transform:translateY(var(--eui-build-h,300px))}}
+@keyframes eui-build-flash{from{outline:1.5px solid var(--eui-build,currentColor);outline-offset:3px}to{outline:1.5px solid transparent;outline-offset:8px}}
+@media (prefers-reduced-motion:reduce){.eui-build-scan{display:none}.eui-build-done{animation:none}}
+
+/* ---------- Escanear (avatar.scan): la línea que recorre cada bloque y las marcas de lo encontrado ----------
+   Las marcas viven en una capa fija que sigue el scroll; --eui-scan es su color y --eui-scan-z su capa
+   (30: por encima del contenido y por debajo de tus diálogos). */
+.eui-scan-layer{position:fixed;inset:0;z-index:var(--eui-scan-z,30);pointer-events:none;overflow:hidden}
+.eui-scan-mark{position:fixed;left:0;top:0;border-radius:4px;box-sizing:border-box;
+  border:1.5px solid var(--eui-scan,currentColor);background:color-mix(in srgb,var(--eui-scan,currentColor) 16%,transparent);
+  animation:eui-scan-in .45s cubic-bezier(.2,.8,.2,1) both}
+.eui-scan-mark.is-region{border-width:1px;border-radius:2px;background:color-mix(in srgb,var(--eui-scan,currentColor) 12%,transparent)}
+.eui-scan-tag{position:absolute;left:-1.5px;bottom:100%;margin-bottom:3px;padding:1px 6px;border-radius:5px;white-space:nowrap;
+  font:600 10px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.02em;color:#fff;background:var(--eui-scan,#555)}
+.eui-scan-mark.is-region .eui-scan-tag{display:none}
+.eui-scan-tag{transition:opacity .5s,translate .5s}
+.eui-scan-tag.is-gone{opacity:0;translate:0 3px}
+.eui-scan-sweep{position:fixed;left:0;top:0;overflow:hidden;border-radius:6px;box-sizing:border-box;
+  outline:1.5px solid var(--eui-scan,currentColor);outline-offset:2px;transition:opacity .45s}
+.eui-scan-sweep>i{position:absolute;left:0;right:0;top:0;height:var(--y,0);background:color-mix(in srgb,var(--eui-scan,currentColor) 7%,transparent)}
+.eui-scan-sweep>b{position:absolute;left:-4%;right:-4%;top:var(--y,0);height:2px;margin-top:-1px;background:var(--eui-scan,currentColor);
+  box-shadow:0 0 14px 3px color-mix(in srgb,var(--eui-scan,currentColor) 55%,transparent),0 -18px 22px -6px color-mix(in srgb,var(--eui-scan,currentColor) 30%,transparent)}
+.eui-scan-sweep.is-done{opacity:0}
+@keyframes eui-scan-in{from{opacity:0;transform-origin:center;scale:1.25}to{opacity:1;scale:1}}
+@media (prefers-reduced-motion:reduce){.eui-scan-mark{animation:none}.eui-scan-sweep>b{box-shadow:none}}
+
+/* ---------- Subagentes: el elemento que reciben un clic se hunde un instante ---------- */
+.eui-xenon-press{transform:scale(.97)!important;transition:transform .12s ease-out!important}
+@media (prefers-reduced-motion:reduce){.eui-xenon-press{transform:none!important}}

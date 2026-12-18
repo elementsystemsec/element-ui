@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Element’s · anuncio</title>
+<!-- Anuncio de Element’s con los componentes reales de la librería, en tema claro.
+     Formatos: 9:16, 16:9, 1:1 y 4:5 (?format=16x9). El audio lo pones tú: un archivo o el audio compartido.
+     «Exportar» graba el cuadro con su audio y descarga el video (Chrome o Edge de escritorio).
+     Atajos: espacio (pausa), R (reiniciar), H (ocultar controles), F (pantalla completa). -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&family=Libre+Caslon+Text&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../components/bismuto/element-bismuto.css">
+<link rel="stylesheet" href="../components/xenon/element-xenon.css">
+<link rel="stylesheet" href="../components/mercurio/element-mercurio.css">
+<style id="eui-fonts">
+  @font-face{font-family:"Schibsted Grotesk";font-style:normal;font-weight:400;font-display:block;src:url(fonts/schibsted-grotesk-latin-400-normal.woff2) format("woff2")}
+  @font-face{font-family:"Schibsted Grotesk";font-style:normal;font-weight:500;font-display:block;src:url(fonts/schibsted-grotesk-latin-500-normal.woff2) format("woff2")}
+  @font-face{font-family:"Schibsted Grotesk";font-style:italic;font-weight:400;font-display:block;src:url(fonts/schibsted-grotesk-latin-400-italic.woff2) format("woff2")}
+</style>
+<style>
+  /* Schibsted Grotesk: sans editorial, minimalista, con aire clásico (OFL) */
+  :root{--u:.5px;--W:1080;--H:1920;--font:"Schibsted Grotesk",-apple-system,"Helvetica Neue",Arial,sans-serif;--accent:#ff7a01;--ink:#16161c}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#0b0b0e;overflow:hidden;-webkit-font-smoothing:antialiased}
+  body.rec,body.rec *{cursor:none!important}
+
+  /* ---------- El cuadro (W × H; --u = 1 px del video; el lado corto mide 1080) ---------- */
+  #stage{--bg:#f2f1ee;--muted:rgba(22,22,28,.5);
+    position:absolute;left:50%;top:50%;width:calc(var(--u)*var(--W));height:calc(var(--u)*var(--H));transform:translate(-50%,-50%);
+    overflow:hidden;background:var(--bg);color:var(--ink);perspective:calc(var(--u)*1400);perspective-origin:50% 50%;isolation:isolate;font-family:var(--font)}
+
+  /* el mundo 3D: un punto en el centro del cuadro; la cámara lo mueve, lo gira y lo acerca */
+  #world{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;z-index:2;will-change:transform}
+  .host{position:absolute;left:0;top:0}
+  .host .av{position:absolute;inset:0}
+  .sh{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(closest-side,rgba(30,28,40,.32),rgba(30,28,40,.1) 55%,rgba(30,28,40,0));pointer-events:none}
+  /* las piezas del logo: cápsulas con grosor (tres capas) */
+  .mod{position:absolute;left:0;top:0;transform-style:preserve-3d}
+  .mod i{position:absolute;inset:0;background:var(--c);clip-path:polygon(25.7% 0,74.3% 0,74.3% 13.4%,100% 13.4%,100% 86.6%,74.3% 86.6%,74.3% 100%,25.7% 100%,25.7% 86.6%,0 86.6%,0 13.6%,25.7% 13.6%)}
+
+  /* tipografía cinética: frases cortas al centro, palabra por palabra */
+  #type{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;pointer-events:none;
+    font-weight:500;font-size:calc(var(--u)*78);letter-spacing:-.035em;line-height:1;white-space:nowrap;color:var(--tc,var(--ink))}
+  #type .w{display:inline-block;margin:0 .13em}
+  #type .hl{color:var(--accent)}
+  #type .slot{display:inline-block;position:relative;width:0;height:1.5em;vertical-align:middle;margin:0}
+  #type .slot .host{left:50%;top:50%}
+  #type .big{font-size:calc(var(--u)*300);letter-spacing:-.06em}
+
+  /* textos chicos */
+  .hud{position:absolute;z-index:5;pointer-events:none;color:var(--ink)}
+  .name{font-weight:500;font-size:calc(var(--u)*64);line-height:.95;letter-spacing:-.035em;white-space:nowrap}
+  .tag{font-size:calc(var(--u)*19);font-weight:500;letter-spacing:.26em;text-transform:uppercase;color:var(--muted);margin-bottom:calc(var(--u)*16)}
+  .note{font-style:italic;font-weight:400;font-size:calc(var(--u)*40);line-height:1;letter-spacing:-.02em;white-space:nowrap}
+  /* la firma: logo + nombre */
+  .lock{position:absolute;z-index:5;display:flex;align-items:center;gap:calc(var(--u)*26);pointer-events:none;opacity:0}
+  .lock svg{height:calc(var(--u)*84);width:auto;overflow:visible}
+  .lock .c{fill:var(--ink)} .lock .b{fill:var(--accent)}
+  .lock b{display:block;font-weight:500;font-size:calc(var(--u)*46);letter-spacing:-.03em;line-height:1}
+  .lock small{display:block;margin-top:calc(var(--u)*10);font-size:calc(var(--u)*17);letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+
+  /* ---------- productos con los avatares dentro (planos, en 3D) ---------- */
+  .dev{position:absolute;left:0;top:0;background:#fff;overflow:hidden;font-family:var(--font);color:var(--ink);
+    box-shadow:0 calc(var(--u)*60) calc(var(--u)*120) rgba(28,26,48,.16),0 calc(var(--u)*6) calc(var(--u)*18) rgba(28,26,48,.08)}
+  .scr{position:absolute;left:0;top:0;overflow:hidden;border-radius:calc(var(--u)*26);background:#fff;
+    box-shadow:0 calc(var(--u)*60) calc(var(--u)*130) rgba(28,26,48,.16),0 calc(var(--u)*8) calc(var(--u)*22) rgba(28,26,48,.08)}
+  .scr.is-flat{border-radius:0}
+  /* el vidrio de la pantalla cuando sale como producto: un brillo suave que se desliza con la cámara */
+  .scr::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:1;transition:opacity .8s;
+    background:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.16) 46%,rgba(255,255,255,0) 60%);background-size:220% 100%;background-position:calc(50% + var(--sheen,0) * 4%) 0}
+  .scr.is-flat::after{opacity:0}
+  .scr iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none;background:#fff}
+
+  /* profundidad de campo: arriba y abajo del cuadro se desenfocan (planos dentro de las aplicaciones) */
+  #dof{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0}
+  #dof i{position:absolute;left:0;right:0;height:20%;backdrop-filter:blur(calc(var(--u)*5));-webkit-backdrop-filter:blur(calc(var(--u)*5))}
+  #dof i:first-child{top:0;-webkit-mask-image:linear-gradient(#000 20%,transparent);mask-image:linear-gradient(#000 20%,transparent)}
+  #dof i:last-child{bottom:0;-webkit-mask-image:linear-gradient(transparent,#000 80%);mask-image:linear-gradient(transparent,#000 80%)}
+  /* piezas de la interfaz que se despegan de la pantalla y flotan delante (con la estética de los ejemplos) */
+  #pops{position:absolute;inset:0;z-index:3;pointer-events:none;perspective:calc(var(--u)*1200);transform-style:preserve-3d}
+  .pop{--pp:#fcfcfa;--pi:#17181a;--pg:#5c5f66;--pr:rgba(23,24,26,.13);--prs:rgba(23,24,26,.32);--pa:#dd6330;
+    position:absolute;left:0;top:0;transform-origin:50% 50%;font-family:"Hanken Grotesk",var(--font);color:var(--pi);
+    background:#fff;border:calc(var(--u)*2) solid var(--prs);border-radius:calc(var(--u)*44);
+    box-shadow:0 calc(var(--u)*50) calc(var(--u)*110) rgba(20,16,40,.22),0 calc(var(--u)*6) calc(var(--u)*16) rgba(20,16,40,.08)}
+  .pop.cmp{padding:calc(var(--u)*24) calc(var(--u)*28) calc(var(--u)*18)}
+  .pop.cmp .row{display:flex;align-items:flex-end;gap:calc(var(--u)*16)}
+  .pop.cmp .ta{flex:1;min-height:calc(var(--u)*104);border:calc(var(--u)*3) solid var(--pi);border-radius:calc(var(--u)*12);padding:calc(var(--u)*20) calc(var(--u)*24);
+    font-size:calc(var(--u)*34);line-height:1.4;white-space:nowrap;overflow:hidden}
+  .pop.cmp .ta:empty::before{content:"Escribe tu pregunta…";color:#8d9097}
+  .pop.cmp .ta.typing::after{content:"";display:inline-block;width:calc(var(--u)*3);height:1.1em;background:var(--pi);vertical-align:-.2em;margin-left:2px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .pop.cmp .rb{width:calc(var(--u)*84);height:calc(var(--u)*84);border-radius:50%;background:var(--pi);display:grid;place-items:center;flex:none}
+  .pop.cmp .rb svg{width:calc(var(--u)*38);height:calc(var(--u)*38);fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .pop.cmp small{display:block;margin-top:calc(var(--u)*14);text-align:center;font-size:calc(var(--u)*18);letter-spacing:.14em;text-transform:uppercase;color:var(--pg)}
+  .pop.prop{padding:calc(var(--u)*30) calc(var(--u)*34);border-radius:calc(var(--u)*34)}
+  .pop.prop small{display:block;font-size:calc(var(--u)*24);color:var(--pg)}
+  .pop.prop b{display:block;margin:calc(var(--u)*6) 0 calc(var(--u)*22);font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-size:calc(var(--u)*44);letter-spacing:-.01em}
+  .pop.prop .bt{display:flex;gap:calc(var(--u)*12)}
+  .pop.prop .bt span{height:calc(var(--u)*70);padding:0 calc(var(--u)*30);border-radius:99px;display:grid;place-items:center;font-size:calc(var(--u)*26);font-weight:500;border:calc(var(--u)*2) solid var(--prs)}
+  .pop.prop .bt span:first-child{background:var(--pi);color:#fff;border-color:var(--pi)}
+  .pop.plan,.pop.fields{padding:calc(var(--u)*30) calc(var(--u)*34);border-radius:calc(var(--u)*30);font-size:calc(var(--u)*26)}
+  .pop .hd{display:flex;justify-content:space-between;align-items:baseline;gap:calc(var(--u)*20);margin-bottom:calc(var(--u)*20)}
+  .pop .hd b{font-weight:600;font-size:calc(var(--u)*28)}
+  .pop .hd span{color:var(--pg);font-size:calc(var(--u)*22)}
+  .pop .it{display:grid;grid-template-columns:calc(var(--u)*20) 1fr auto;align-items:center;gap:calc(var(--u)*16);padding:calc(var(--u)*16) 0;border-top:calc(var(--u)*2) solid var(--pr)}
+  .pop .it i{width:calc(var(--u)*20);height:calc(var(--u)*20);border-radius:calc(var(--u)*6);background:var(--c)}
+  .pop .it b{font-weight:600} .pop .it small{display:block;color:var(--pg);font-size:calc(var(--u)*22)}
+  .pop .it em{font-style:normal;color:var(--pg);font-size:calc(var(--u)*22)}
+  .pop .it .bar{grid-column:2/4;height:calc(var(--u)*6);border-radius:99px;background:var(--pr);overflow:hidden}
+  .pop .it .bar u{display:block;height:100%;width:0;background:var(--c)}
+  .pop.fields .fd{padding:calc(var(--u)*14) 0;border-top:calc(var(--u)*2) solid var(--pr)}
+  .pop.fields .fd small{display:block;color:var(--pg);font-size:calc(var(--u)*21)}
+  .pop.fields .fd b{display:block;margin-top:calc(var(--u)*6);min-height:1.3em;padding:calc(var(--u)*8) calc(var(--u)*14);border-radius:calc(var(--u)*10);background:#f4f3f6;font-weight:500;
+    box-shadow:inset calc(var(--u)*5) 0 0 var(--c,transparent)}
+  .av-slot{position:relative;flex:none}
+  .av-slot>.host{left:50%;top:50%}
+  .phone{border-radius:calc(var(--u)*56);display:flex;flex-direction:column}
+  .ph-bar{display:flex;justify-content:space-between;padding:calc(var(--u)*26) calc(var(--u)*44) 0;font-size:calc(var(--u)*24);font-weight:500}
+  .ph-head{display:flex;align-items:center;gap:calc(var(--u)*18);padding:calc(var(--u)*22) calc(var(--u)*30);border-bottom:calc(var(--u)*2) solid #efeef3}
+  .ph-head b{display:block;font-size:calc(var(--u)*32);font-weight:500;letter-spacing:-.02em}
+  .ph-head small{display:block;font-size:calc(var(--u)*21);color:rgba(22,22,28,.5);margin-top:calc(var(--u)*4)}
+  .ph-chat{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:calc(var(--u)*16);padding:calc(var(--u)*30)}
+  .bub{max-width:78%;padding:calc(var(--u)*20) calc(var(--u)*26);border-radius:calc(var(--u)*30);font-size:calc(var(--u)*27);line-height:1.3;letter-spacing:-.01em;opacity:0}
+  .bub.me{align-self:flex-end;background:#16161c;color:#fff;border-bottom-right-radius:calc(var(--u)*8)}
+  .bub.ai{align-self:flex-start;background:#efeef4;border-bottom-left-radius:calc(var(--u)*8)}
+  .bub .wd{display:inline-block;opacity:0}
+  .dots{display:flex;gap:calc(var(--u)*8)} .dots i{width:calc(var(--u)*12);height:calc(var(--u)*12);border-radius:50%;background:rgba(22,22,28,.35)}
+  .ph-in{margin:0 calc(var(--u)*26) calc(var(--u)*30);height:calc(var(--u)*76);border-radius:calc(var(--u)*38);background:#f4f3f7;display:flex;align-items:center;padding:0 calc(var(--u)*30);font-size:calc(var(--u)*24);color:rgba(22,22,28,.4)}
+  .win{border-radius:calc(var(--u)*30);display:flex;flex-direction:column}
+  .win-bar{display:flex;gap:calc(var(--u)*12);padding:calc(var(--u)*24) calc(var(--u)*28);border-bottom:calc(var(--u)*2) solid #f0eff3}
+  .win-bar i{width:calc(var(--u)*18);height:calc(var(--u)*18);border-radius:50%;background:#e3e2e8}
+  .mu{flex:1;display:flex;align-items:center;gap:calc(var(--u)*56);padding:calc(var(--u)*50) calc(var(--u)*64)}
+  .mu-art{width:calc(var(--u)*540);height:calc(var(--u)*540);border-radius:calc(var(--u)*34);background:#f4ede6;display:grid;place-items:center;overflow:hidden;flex:none}
+  .mu-info{flex:1;min-width:0}
+  .mu-tag{font-size:calc(var(--u)*19);letter-spacing:.24em;text-transform:uppercase;color:rgba(22,22,28,.45)}
+  .mu-t{font-size:calc(var(--u)*70);font-weight:500;letter-spacing:-.04em;margin-top:calc(var(--u)*14)}
+  .mu-a{font-size:calc(var(--u)*28);color:rgba(22,22,28,.5);margin-top:calc(var(--u)*8)}
+  .mu-pg{height:calc(var(--u)*8);border-radius:99px;background:#ecebf0;margin-top:calc(var(--u)*56);overflow:hidden}
+  .mu-pg i{display:block;height:100%;width:20%;background:#16161c;border-radius:99px}
+  .mu-tm{display:flex;justify-content:space-between;font-size:calc(var(--u)*19);color:rgba(22,22,28,.45);margin-top:calc(var(--u)*12)}
+  .mu-ct{display:flex;align-items:center;gap:calc(var(--u)*40);margin-top:calc(var(--u)*40)}
+  .mu-ct .s{width:calc(var(--u)*58);height:calc(var(--u)*58);border-radius:50%;background:#efeef3}
+  .mu-ct .p{width:calc(var(--u)*104);height:calc(var(--u)*104);border-radius:50%;background:#16161c;display:grid;place-items:center}
+  .mu-ct .p::after{content:"";width:calc(var(--u)*28);height:calc(var(--u)*34);background:linear-gradient(90deg,#fff 0 34%,transparent 34% 66%,#fff 66%)}
+  .lap{border-radius:calc(var(--u)*30);display:flex;flex-direction:column}
+  .doc{flex:1;position:relative;padding:calc(var(--u)*56) calc(var(--u)*80)}
+  .doc h4{margin:0 0 calc(var(--u)*30);font-size:calc(var(--u)*46);font-weight:500;letter-spacing:-.03em}
+  .doc .ln{height:calc(var(--u)*16);border-radius:99px;background:#efeef3;margin:calc(var(--u)*20) 0}
+  .asst{position:absolute;right:calc(var(--u)*44);bottom:calc(var(--u)*40);display:flex;align-items:flex-end;gap:calc(var(--u)*10);opacity:0}
+  .asst .bub{opacity:1;max-width:calc(var(--u)*420);margin-bottom:calc(var(--u)*40)}
+  .fade{position:absolute;inset:0;z-index:7;background:var(--bg);opacity:0;pointer-events:none}
+
+  /* ---------- Controles (fuera del cuadro) ---------- */
+  .ui{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-family:var(--font);color:#fff}
+  .ui[hidden]{display:none}
+  .panel{width:min(440px,92vw);padding:28px;border-radius:24px;background:#111219;border:1px solid rgba(255,255,255,.12);display:grid;gap:14px}
+  .panel h1{margin:0;font-weight:500;font-size:28px;letter-spacing:-.03em}
+  .panel p{margin:0;font-size:14px;line-height:1.45;color:rgba(255,255,255,.6)}
+  .panel .lbl{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-top:4px}
+  .panel .src{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .panel .fmt{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .panel button{height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font:500 14px/1 var(--font);cursor:pointer}
+  .panel .fmt button{height:52px;display:grid;place-items:center;gap:2px;font-size:13px}
+  .panel .fmt button span{font-size:10.5px;color:inherit;opacity:.55}
+  .panel button[aria-pressed="true"]{background:#fff;color:#0a0a10}
+  .panel .go{height:54px;background:#fff;color:#0a0a10;font-weight:600;font-size:16px}
+  .panel .rec{height:50px;background:var(--accent);border-color:var(--accent);color:#16161c;font-weight:600}
+  .panel .go:disabled,.panel .rec:disabled{opacity:.35;cursor:default}
+  .panel .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .panel small{font-size:12.5px;color:rgba(255,255,255,.45);line-height:1.45}
+  .msg{min-height:1.2em}
+  .bar{position:fixed;left:50%;bottom:18px;z-index:90;transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:16px;background:rgba(16,18,26,.86);border:1px solid rgba(255,255,255,.12);
+    opacity:0;transition:opacity .3s;pointer-events:none;font-family:var(--font)}
+  .bar.on{opacity:1;pointer-events:auto}
+  .bar button{height:38px;padding:0 14px;border-radius:11px;border:0;background:rgba(255,255,255,.08);color:#fff;font:500 13px/1 var(--font);cursor:pointer}
+  .bar output{align-self:center;font:500 12px/1 ui-monospace,monospace;color:rgba(255,255,255,.6);padding:0 8px;min-width:64px;text-align:center}
+</style>
+<script defer src="vendor/gsap.min.js"></script>
+<script defer src="../examples/pista-demo.js"></script>
+<script defer src="../components/bismuto/element-bismuto.js?v=1.5.7"></script>
+<script defer src="../components/xenon/element-xenon.js"></script>
+<script defer src="../components/mercurio/element-mercurio.js"></script>
+<script defer src="apps.js"></script>
+<script defer src="anuncio.js"></script>
+</head>
+<body>
+<div id="stage" aria-label="Anuncio de Element’s">
+  <div id="world"></div>
+  <div id="dof"><i></i><i></i></div>
+  <div id="pops"></div>
+  <div id="type"></div>
+  <div class="hud" id="hud-a"><div class="tag" id="tag"></div><div class="name" id="name"></div></div>
+  <div class="hud" id="hud-b"><div class="note" id="note"></div></div>
+  <div class="lock" id="lock"><svg viewBox="132.92 87 120.84 96" aria-hidden="true"><path class="c" d="M136.32,87h6.42v2.83h3.39v15.49h-3.39v2.83h-6.42v-2.83h-3.4V89.87h3.4Zm107.62,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V89.87h3.4Zm-107.62,23h6.42v2.83h3.39v15.48h-3.39v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm21.52,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm43,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm21.53,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83H219V112.91h3.4Zm21.52,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm-107.62,23h6.42v2.83h3.39v15.49h-3.39v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm21.53,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83H176V135.94h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm43.05,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm-64.57,28.7h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83H176V164.64h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83h-3.4V164.64h3.4Zm21.53,0h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83H219V164.64h3.4Z"/><path class="b" d="M222.42,133.11h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83H219V135.94h3.4Z"/></svg><div><b>Element’s</b><small id="lock-sub">Avatares para agentes de IA</small></div></div>
+  <div class="fade" id="fade"></div>
+</div>
+
+<div class="ui" id="ui">
+  <div class="panel">
+    <h1>Element’s</h1>
+    <p>Elige el formato y el audio. Reproduce para verlo, o exporta: se graba el cuadro con su audio y se descarga el video.</p>
+    <div class="lbl">Formato</div>
+    <div class="fmt">
+      <button type="button" data-fmt="9x16" aria-pressed="true">9:16<span>TikTok · Reels</span></button>
+      <button type="button" data-fmt="16x9" aria-pressed="false">16:9<span>YouTube</span></button>
+      <button type="button" data-fmt="1x1" aria-pressed="false">1:1<span>Cuadrado</span></button>
+      <button type="button" data-fmt="4x5" aria-pressed="false">4:5<span>Feed</span></button>
+    </div>
+    <div class="lbl">Audio</div>
+    <div class="src">
+      <button type="button" data-src="file" aria-pressed="false">Tu archivo</button>
+      <button type="button" data-src="share" aria-pressed="false">Compartir audio</button>
+      <button type="button" data-src="demo" aria-pressed="false">Pista de prueba</button>
+      <button type="button" data-src="none" aria-pressed="false">Sin audio</button>
+    </div>
+    <input type="file" id="file" accept="audio/*,video/*" hidden>
+    <p class="msg" id="msg"></p>
+    <div class="acts">
+      <button class="go" id="go" type="button" disabled>Reproducir</button>
+      <button class="rec" id="rec" type="button" disabled>Exportar video</button>
+    </div>
+    <small>Exportar pide compartir esta pestaña (elígela y acepta): graba solo el cuadro, con el audio elegido, y descarga MP4 (o WebM si tu navegador no graba MP4). Para la mejor calidad pon la ventana en pantalla completa antes: el video sale al tamaño en que se ve el cuadro. Espacio: pausa · R: reiniciar · H: ocultar controles · F: pantalla completa.</small>
+  </div>
+</div>
+<div class="bar" id="bar">
+  <button type="button" id="b-pp">Pausa</button>
+  <button type="button" id="b-re">Reiniciar</button>
+  <output id="b-t">0:00</output>
+  <button type="button" id="b-src">Ajustes</button>
+  <button type="button" id="b-fs">Pantalla completa</button>
+</div>
+</body>
+</html>

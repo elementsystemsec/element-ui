@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Orquestador de agentes · Xenón · Element Avatars</title>
+<link rel="icon" href="../../assets/favicon.svg">
+<script>
+  (function () {
+    var d = document.documentElement, t;
+    try { t = localStorage.getItem('eui-theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    d.dataset.theme = t;
+    addEventListener('message', function (e) { if (e.data && (e.data.euiTheme === 'light' || e.data.euiTheme === 'dark')) d.dataset.theme = e.data.euiTheme; });
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&family=Libre+Caslon+Text&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../components/xenon/element-xenon.css">
+<link rel="stylesheet" href="xenon-app.css">
+<style>
+  /* Orquestador: le pides un cambio a un sitio, Xenón arma un plan y lo reparte entre agentes (Contenido,
+     Diseño, Revisión). Sus subagentes reescriben y rediseñan la página de la derecha en vivo; Revisión encuentra
+     un problema, Diseño lo corrige y para publicar te pide aprobación. */
+  .orq{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,300px);gap:16px;min-height:0}
+  .side-agents{flex:1}
+  .plan{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:p}
+  .plan li{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;font-size:.82rem;color:var(--graphite);counter-increment:p}
+  .plan li::before{content:counter(p);display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--fill-2);font-size:.72rem;color:var(--ink);font-weight:600}
+  .plan li b{color:var(--ink);font-weight:600}
+  .plan li i{font-style:normal;display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;background:var(--c)}
+  .plan li.is-done{opacity:.55}
+  .plan li.empty{display:block;counter-increment:none}.plan li.empty::before{display:none}
+  .plan li.is-done::before{content:"✓"}
+  .reply{margin:0;padding:10px 12px;border-radius:12px;background:var(--fill);font-size:.84rem;line-height:1.45;animation:xe-in .4s}
+  .reply:empty{display:none}
+
+  /* El sitio que editan los agentes */
+  .site-wrap{display:flex;flex-direction:column;min-height:0}
+  .browser{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--rule);font-size:.78rem;color:var(--graphite)}
+  .browser .dots{display:flex;gap:5px}.browser .dots i{width:9px;height:9px;border-radius:50%;background:var(--fill-2)}
+  .browser .url{flex:1;max-width:360px;margin:0 auto;padding:4px 12px;border-radius:999px;background:var(--fill);text-align:center;font-family:var(--mono);font-size:.74rem}
+  .ver{padding:3px 9px;border-radius:999px;background:var(--fill-2);font-size:.72rem;white-space:nowrap}
+  .ver.live{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+  .site{--brand:#3c3a35;--brand-ink:#fff;--hero-a:#d8cfc2;--hero-b:#b9ab97;--rad:8px;--font:Georgia,serif;
+    flex:1;min-height:0;overflow:auto;padding:22px clamp(16px,3vw,34px) 28px;background:var(--solid);color:#26241f;display:grid;gap:18px;align-content:start;transition:background .6s}
+  :root[data-theme="dark"] .site{color:#e9e6df;--brand:#e6dfd0;--brand-ink:#1d1b17;--hero-a:#5b5246;--hero-b:#2f2a24}
+  .site nav{display:flex;align-items:center;gap:18px;font-size:.8rem;border-radius:8px;padding:4px 6px}
+  .site nav strong{font:600 1.05rem/1 var(--font);margin-right:auto;transition:font .4s}
+  .site nav span{opacity:.7}
+  .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:center}
+  .hero h1{margin:0;font:400 clamp(1.5rem,2.6vw,2.3rem)/1.1 var(--font);letter-spacing:-.01em;border-radius:8px;transition:font .4s}
+  .hero p{margin:10px 0 16px;font-size:.92rem;line-height:1.5;opacity:.8;border-radius:8px}
+  .cta{display:inline-flex;padding:10px 18px;border-radius:var(--rad);background:var(--brand);color:var(--brand-ink);font-size:.86rem;font-weight:600;transition:background .6s,border-radius .6s,color .6s}
+  .hero-img{aspect-ratio:4/3;border-radius:calc(var(--rad) + 6px);background:radial-gradient(120% 90% at 20% 15%,var(--hero-a),var(--hero-b));position:relative;overflow:hidden;transition:border-radius .6s,background .8s}
+  .hero-img::after{content:"";position:absolute;inset:auto 12% 14% 12%;height:36%;border-radius:999px 999px 6px 6px;background:rgba(255,255,255,.25)}
+  .feats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .feat{padding:14px;border-radius:var(--rad);background:color-mix(in srgb,var(--brand) 7%,transparent);transition:background .6s,border-radius .6s}
+  .feat h3{margin:0 0 4px;font:600 .9rem/1.3 var(--body)}
+  .feat p{margin:0;font-size:.8rem;line-height:1.45;opacity:.75}
+  .price{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:var(--rad);border:1px solid color-mix(in srgb,var(--brand) 25%,transparent);transition:border-radius .6s}
+  .price b{font:400 1.1rem/1.2 var(--font)}
+  .price span{font-size:.8rem;opacity:.75}
+  .quote{margin:0;padding:4px 0 0;font:italic 400 .95rem/1.5 var(--font);opacity:.85;border-radius:8px}
+  .ev-sec{display:grid;gap:12px}
+  .ev-h{margin:0;font:400 1.3rem/1.2 var(--font)}
+  .ev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .ev{display:grid;gap:4px;padding:14px;border-radius:var(--rad);border:1px solid color-mix(in srgb,var(--brand) 20%,transparent)}
+  .ev-d{font-size:.72rem;opacity:.65;text-transform:uppercase;letter-spacing:.04em}
+  .ev h3{margin:0;font:600 .9rem/1.3 var(--body)}
+  .ev p{margin:0;font-size:.8rem;line-height:1.45;opacity:.75}
+  .ev-img{width:100%;aspect-ratio:16/5;object-fit:cover;object-position:top;border-radius:var(--rad)}
+  .checks{display:flex;gap:6px;flex-wrap:wrap}
+  .check{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:.74rem;background:var(--fill);color:var(--graphite)}
+  .check.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+  .check.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+  .site .t-done{box-shadow:none;outline:1.5px solid color-mix(in srgb,var(--ed) 70%,transparent);outline-offset:3px}
+  .site .t-fail{box-shadow:none;outline:1.5px solid var(--bad);outline-offset:3px}
+  .site.published .t-done{outline-color:transparent;transition:outline-color 1.2s}
+
+  @media (max-width:1250px){ .orq{grid-template-columns:1fr} .orq-log{max-height:260px} }
+  @media (max-width:900px){ .site{min-height:520px} }
+  @media (max-width:620px){ .hero{grid-template-columns:1fr} .feats,.ev-grid{grid-template-columns:1fr} .hero-img{display:none} }
+</style>
+<script defer src="../components/xenon/element-xenon.js?v=1.5.1"></script>
+<script defer src="xenon-app.js"></script>
+</head>
+<body>
+<div class="xe-mesh" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="xe-app">
+  <header class="xe-head">
+    <div class="xe-id"><span class="xe-mark" aria-hidden="true">Xe</span><div><span class="xe-name">Xenón</span><span class="xe-where">Estudio Norte · sitio de Aldea Coworking</span></div></div>
+    <nav class="xe-tabs" aria-label="Secciones">
+      <a href="orquestador.html" aria-current="page">Orquestador</a>
+      <a href="codigo.html">Código</a>
+      <a href="investigacion.html">Investigación</a>
+      <a href="reuniones.html">Reuniones</a>
+      <a href="escaner.html">Escáner</a>
+    </nav>
+    <div class="xe-tools">
+      <div class="xe-credits" id="credits"><span>Créditos</span><b>100</b><i><u></u></i><button type="button">Recargar</button></div>
+      <button class="xe-icon" type="button" id="net" aria-pressed="false" aria-label="Simular sin conexión" title="Simular sin conexión">
+        <svg viewBox="0 0 24 24"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.6a10 10 0 0 1 14 0M8.5 16.3a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r=".9"/></svg>
+      </button>
+      <button class="xe-icon" type="button" id="theme" aria-label="Cambiar tema" title="Cambiar tema">
+        <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="xe-work">
+    <aside class="xe-side">
+      <section class="xe-card xe-who" aria-label="Xenón">
+        <div id="xenon" data-element-xenon data-xenon-face="true" data-xenon-label="Xenón" data-xenon-task-cost="2" data-xenon-sleep="60"></div>
+        <div class="xe-state" id="state" aria-hidden="true">En reposo</div>
+        <div class="xe-restrict" id="restrict"><strong>Sin créditos</strong><span>Los agentes quedan en pausa hasta recargar por completo.</span><button class="btn primary sm" type="button" id="refill">Recargar</button></div>
+      </section>
+      <section class="xe-card xe-pane">
+        <div class="xe-pane-b" style="display:grid;gap:10px">
+          <p class="reply" id="reply" aria-live="polite"></p>
+          <form class="xe-ask-box" id="ask">
+            <textarea id="goal" rows="1" placeholder="¿Qué cambiamos en el sitio?" aria-label="Pídele algo a Xenón"></textarea>
+            <button class="btn primary" type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </form>
+          <div class="chips" id="chips">
+            <button class="chip" type="button" data-plan="relanzar">Relanza la landing para el plan nocturno</button>
+            <button class="chip" type="button" data-plan="ingles">Tradúcela al inglés</button>
+            <button class="chip" type="button" data-plan="eventos">Agrega una sección de eventos</button>
+            <button class="chip" type="button" data-plan="a11y">Revisa la accesibilidad</button>
+          </div>
+        </div>
+      </section>
+      <section class="xe-card xe-pane side-agents">
+        <div class="xe-pane-h"><strong>Agentes</strong><span class="sp" id="agentCount">0 activos</span></div>
+        <div class="xe-pane-b"><div class="agents" id="agents"></div></div>
+      </section>
+    </aside>
+
+    <div class="orq">
+      <section class="xe-card xe-pane site-wrap" aria-label="Vista del sitio">
+        <div class="browser">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="url">aldea.co</span>
+          <span class="ver" id="ver">v1 · publicada</span>
+          <button class="btn sm ghost" type="button" id="reset">Restablecer</button>
+        </div>
+        <div class="site" id="site">
+          <nav data-k="nav"><strong data-k="logo">Aldea</strong><span data-k="n1">Espacios</span><span data-k="n2">Planes</span><span data-k="n3">Contacto</span></nav>
+          <div class="hero">
+            <div>
+              <h1 data-k="h1">Un lugar tranquilo para trabajar en Medellín</h1>
+              <p data-k="sub">Escritorios, salas y café de origen en Laureles. Ven un día o quédate el mes.</p>
+              <span class="cta" data-k="cta">Reserva tu escritorio</span>
+            </div>
+            <div class="hero-img" data-k="img" role="img" aria-label="Foto del espacio de trabajo"></div>
+          </div>
+          <div class="feats">
+            <div class="feat" data-k="f1"><h3>Internet de fibra</h3><p>500 megas simétricas en todo el edificio.</p></div>
+            <div class="feat" data-k="f2"><h3>Salas por hora</h3><p>Seis salas con pantalla para tus reuniones.</p></div>
+            <div class="feat" data-k="f3"><h3>Café incluido</h3><p>Café de Jardín, Antioquia, todo el día.</p></div>
+          </div>
+          <div class="price" data-k="price"><div><b data-k="pt">Plan mensual</b><br><span data-k="pd">Acceso de lunes a viernes, 7 a. m. a 7 p. m.</span></div><span class="cta" data-k="cta2">Ver planes</span></div>
+          <p class="quote" data-k="quote">«Llegué por una semana y ya llevo un año aquí.» — Camila, diseñadora</p>
+          <div class="checks" id="checks" aria-label="Revisión"></div>
+        </div>
+      </section>
+      <div class="xe-side" style="min-height:0">
+        <section class="xe-card xe-pane">
+          <div class="xe-pane-h"><strong>Plan</strong><span class="sp" id="planName">—</span></div>
+          <div class="xe-pane-b"><ol class="plan" id="plan"><li style="list-style:none;display:block" class="empty">Pídele un cambio a Xenón y aquí verás cómo lo reparte.</li></ol></div>
+        </section>
+        <section class="xe-card xe-pane orq-log" style="flex:1">
+          <div class="xe-pane-h"><strong>Actividad</strong></div>
+          <div class="xe-pane-b"><ul class="log" id="log"></ul></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="xe-approve" id="approve" role="dialog" aria-label="Aprobación">
+  <span class="sw"></span><p><span></span><small></small></p>
+  <div class="acts"><button class="btn sm" type="button" data-no>Ahora no</button><button class="btn sm primary" type="button" data-yes>Aprobar</button></div>
+</div>
+
+<script>
+addEventListener('DOMContentLoaded', () => {
+  const { $, wait, rgb, type } = IrApp;
+  const avatar = ElementUI.Xenon.get($('#xenon'));
+  const site = $('#site'), K = k => site.querySelector(`[data-k="${k}"]`);
+  const ORIGINAL = site.innerHTML, ORIG_STYLE = site.getAttribute('style') || '';
+  const list = IrApp.agentList($('#agents')), log = IrApp.log($('#log')), ask = IrApp.approval($('#approve'));
+  const say = IrApp.stateLine(avatar, $('#state'));
+  IrApp.themeButton($('#theme')); IrApp.credits(avatar, $('#credits')); IrApp.marks(avatar); IrApp.autosize($('#goal'));
+  avatar.targets = '#site [data-k]';     // si un subagente no tiene destino propio, trabaja en cualquier parte del sitio
+
+  let busy = false, version = 1;
+  const reply = t => { $('#reply').textContent = t; };
+  const setBusy = v => { busy = v; document.querySelectorAll('#chips .chip').forEach(b => b.disabled = v); $('#ask').classList.toggle('is-off', v); };
+  avatar.on('agents', d => { $('#agentCount').textContent = `${d.agents.length} activo${d.agents.length === 1 ? '' : 's'}`; });
+  avatar.on('restricted', () => { $('#restrict').classList.add('show'); log('Sin créditos: el plan queda en pausa.', { kind: 'bad' }); });
+  avatar.on('restored', () => { $('#restrict').classList.remove('show'); log('Créditos completos. Xenón vuelve a estar disponible.', { kind: 'ok' }); });
+  $('#refill').onclick = () => avatar.animateCredits(100, 1.6);
+  $('#net').onclick = e => { const on = !avatar.offline; avatar.setOffline(on); e.currentTarget.setAttribute('aria-pressed', on); log(on ? 'Sin conexión: los agentes vuelven a Xenón.' : 'Conexión recuperada.', { kind: on ? 'bad' : 'ok' }); };
+
+  /* ---------- lo que hace cada subagente sobre la página ---------- */
+  const brand = (vars) => Object.entries(vars).forEach(([k, v]) => site.style.setProperty(k, v));
+  const write = (k, text) => async ({ agent }) => { const el = K(k); if (el) await type(el, text, { color: agent.color }); };
+  const feat = (k, h, p) => async ({ agent }) => { const el = K(k); await type(el.querySelector('h3'), h, { color: agent.color }); await type(el.querySelector('p'), p, { color: agent.color }); };
+  const check = (name, okFn) => async () => {
+    await wait(500);
+    const chip = document.createElement('span'); chip.className = 'check'; chip.textContent = name;
+    $('#checks').appendChild(chip);
+    const ok = okFn();
+    chip.classList.add(ok ? 'ok' : 'bad'); chip.textContent = (ok ? '✓ ' : '✕ ') + name;
+    if (!ok) throw new Error(name);
+  };
+  const contrastOK = () => getComputedStyle(site).getPropertyValue('--brand-ink').trim() !== '#f7d9a8';
+
+  // AQUÍ VA TU AGENTE: cada plan sería la respuesta de tu modelo (pasos, agentes y herramientas)
+  const PLANS = {
+    relanzar: {
+      name: 'Relanzamiento · plan nocturno',
+      intro: 'Lo reparto en tres: Contenido reescribe los textos, Diseño lleva la página a una paleta de noche y Revisión comprueba todo antes de publicar.',
+      agents: [
+        { label: 'Contenido', color: 'coral', steps: [
+          { label: 'Titular y bajada', tasks: [
+            ['h1', write('h1', 'Ahora Aldea abre de noche: trabaja hasta las 2 a. m.')],
+            ['sub', write('sub', 'El mismo café y la misma calma, con luz cálida y salas libres para quienes rinden tarde.')],
+            ['cta', write('cta', 'Prueba una noche gratis')] ] },
+          { label: 'Beneficios y precio', tasks: [
+            ['f1', feat('f1', 'Abierto hasta las 2 a. m.', 'Seguridad en recepción y acceso con tu código.')],
+            ['pt', write('pt', 'Plan nocturno')],
+            ['pd', write('pd', 'De 6 p. m. a 2 a. m., lunes a sábado. Café y cena ligera.')] ] } ] },
+        { label: 'Diseño', color: 'azul', steps: [
+          { label: 'Paleta de noche', tasks: [
+            ['img', async () => { await wait(300); brand({ '--hero-a': '#2c3a66', '--hero-b': '#0e1430' }); }],
+            ['cta', async () => { await wait(300); brand({ '--brand': '#e2a24b', '--brand-ink': '#f7d9a8' }); }],
+            ['logo', async () => { await wait(250); brand({ '--rad': '14px', '--font': '"Libre Caslon Text",Georgia,serif' }); }] ] } ] },
+      ],
+      review: { label: 'Revisión', color: 'verde', checks: [['Textos', () => true, 'h1'], ['Contraste del botón', contrastOK, 'cta'], ['Enlaces', () => true, 'nav']],
+        fix: { agent: 'Diseño', label: 'Corregir contraste', target: 'cta', run: async () => { await wait(400); brand({ '--brand-ink': '#1a1408' }); } } },
+      publish: 'Publicar el relanzamiento en aldea.co',
+      done: 'Listo: la landing anuncia el plan nocturno, con paleta de noche y el contraste corregido.',
+    },
+    ingles: {
+      name: 'Traducción · inglés',
+      intro: 'Contenido traduce con dos subagentes en paralelo y Revisión comprueba que nada se quede en español.',
+      agents: [
+        { label: 'Contenido', color: 'violeta', steps: [
+          { label: 'Arriba de la página', tasks: [
+            ['n1', write('n1', 'Spaces')], ['n2', write('n2', 'Plans')], ['n3', write('n3', 'Contact')],
+            ['h1', write('h1', 'A quiet place to work in Medellín')],
+            ['sub', write('sub', 'Desks, rooms and single-origin coffee in Laureles. Come for a day or stay the month.')],
+            ['cta', write('cta', 'Book your desk')] ] },
+          { label: 'Resto de la página', tasks: [
+            ['f1', feat('f1', 'Fiber internet', '500 Mbps symmetric across the building.')],
+            ['f2', feat('f2', 'Rooms by the hour', 'Six rooms with screens for your meetings.')],
+            ['f3', feat('f3', 'Coffee included', 'Coffee from Jardín, Antioquia, all day.')],
+            ['pt', write('pt', 'Monthly plan')], ['pd', write('pd', 'Monday to Friday, 7 a.m. to 7 p.m.')], ['cta2', write('cta2', 'See plans')],
+            ['quote', write('quote', '“I came for a week and I’ve been here a year.” — Camila, designer')] ] } ] },
+      ],
+      review: { label: 'Revisión', color: 'verde', checks: [['Sin textos en español', () => !/[¿áéíóúñ]|Plan mensual/.test(site.innerText.replace(/Medellín|Jardín/g, '')), 'sub'], ['Longitud de botones', () => true, 'cta2']] },
+      publish: 'Publicar la versión en inglés en aldea.co/en',
+      done: 'Hecho: la página está en inglés y lista en aldea.co/en.',
+    },
+    eventos: {
+      name: 'Nueva sección · eventos',
+      intro: 'Contenido construye la sección nueva en vivo a partir del HTML que voy generando; Revisión la comprueba antes de publicar.',
+      agents: [],
+      build: { label: 'Contenido', color: 'rosa', step: 'Construir «Eventos» desde HTML',
+        // AQUÍ VA TU AGENTE: este HTML sería la respuesta de tu modelo, llegando en trozos
+        html: `<h2 class="ev-h">Noches en Aldea</h2>
+<div class="ev-grid">
+<article class="ev"><span class="ev-d">Jue 4 dic · 8 p. m.</span><h3>Jazz en la terraza</h3><p>Trío en vivo mientras trabajas. Entrada libre para miembros.</p></article>
+<article class="ev"><span class="ev-d">Mar 9 dic · 7 p. m.</span><h3>Charla: trabajar con Europa</h3><p>Cómo organizar tu día con equipos a seis horas de distancia.</p></article>
+<article class="ev"><span class="ev-d">Vie 12 dic · 9 p. m.</span><h3>Noche de lanzamientos</h3><p>Cinco miembros muestran lo que construyeron este mes.</p></article>
+</div>
+<img class="ev-img" src="thumbs/reuniones.webp" alt="La comunidad de Aldea en una reunión">` },
+      review: { label: 'Revisión', color: 'verde', checks: [['Fechas con día y hora', () => site.querySelectorAll('.ev-d').length === 3, 'h1'], ['Imagen con texto alternativo', () => !!site.querySelector('.ev-img')?.alt, 'img']] },
+      publish: 'Publicar la sección de eventos en aldea.co',
+      done: 'Listo: la sección de eventos quedó construida y revisada.',
+    },
+    a11y: {
+      name: 'Accesibilidad',
+      intro: 'Revisión recorre la página con tres pruebas. Si algo falla, Diseño lo corrige y Revisión vuelve a comprobar.',
+      agents: [],
+      review: { label: 'Revisión', color: 'verde', checks: [['Texto alternativo', () => !!K('img').getAttribute('aria-label'), 'img'], ['Contraste del botón', contrastOK, 'cta'], ['Tamaño de los enlaces', () => site.dataset.links === 'ok', 'nav']],
+        fix: { agent: 'Diseño', color: 'azul', label: 'Corregir lo que falló', target: 'nav', run: async () => { await wait(400); site.dataset.links = 'ok'; K('nav').style.fontSize = '.9rem'; brand({ '--brand-ink': '#1a1408' }); } } },
+      publish: 'Publicar las correcciones de accesibilidad',
+      done: 'Revisado: la página pasa las tres pruebas.',
+    },
+  };
+
+  /* ---------- plan visible ---------- */
+  function showPlan(plan) {
+    $('#planName').textContent = plan.name;
+    const steps = [];
+    plan.agents.forEach(a => a.steps.forEach(s => steps.push({ a, s: s.label })));
+    if (plan.build) steps.push({ a: plan.build, s: plan.build.step });
+    if (plan.review) steps.push({ a: plan.review, s: plan.review.checks.map(c => c[0]).join(' · ') });
+    if (plan.publish) steps.push({ a: { label: 'Tú', color: null }, s: 'Apruebas la publicación' });
+    $('#plan').innerHTML = steps.map((x, i) => `<li data-i="${i}"><span><b>${x.a.label}</b> · ${x.s}</span></li>`).join('');
+    return steps;
+  }
+  const doneStep = i => $(`#plan li[data-i="${i}"]`)?.classList.add('is-done');
+
+  /* ---------- ejecutar un plan ---------- */
+  async function run(key) {
+    if (busy || avatar.restricted || avatar.offline) { if (avatar.restricted) reply('No tengo créditos: recarga para seguir.'); else if (avatar.offline) reply('Estoy sin conexión. Vuelve a conectarte y lo intento.'); return; }
+    const plan = PLANS[key]; setBusy(true);
+    list.clear(); $('#checks').innerHTML = '';
+    log(`Pedido: ${plan.name}`);
+    avatar.setState('thinking'); reply(''); say('Armando el plan');
+    await wait(1600);
+    say(); avatar.setState('idle');
+    showPlan(plan); reply(plan.intro);
+    const byLabel = {}; let stepIdx = 0;
+
+    // Contenido, Diseño… trabajan a la vez; cada paso es un subagente con su lista de destinos
+    await Promise.all(plan.agents.map(async (def, ai) => {
+      await wait(ai * 500);
+      const ag = avatar.spawnAgent({ label: def.label, color: def.color }); if (!ag) return;
+      byLabel[def.label] = ag;
+      const total = def.steps.reduce((n, s) => n + s.tasks.length, 0);
+      list.add(ag, { task: 'Preparando…', total }); log(`${def.label} entra al plan`, { agent: ag });
+      const mine = def.steps.map(() => stepIdx++);
+      await Promise.all(def.steps.map(async (st, si) => {
+        await wait(si * 900);
+        list.set(ag, { task: st.label });
+        await ag.spawnSubagent({ label: st.label.toLowerCase(), targets: st.tasks.map(t => K(t[0])),
+          work: async info => { await st.tasks[info.index][1](info); list.step(ag); log(`${def.label}: ${st.label.toLowerCase()} (${info.index + 1}/${st.tasks.length})`, { agent: ag }); } });
+        doneStep(mine[si]);
+      }));
+      list.set(ag, { task: 'Terminó su parte', finished: true });
+    }));
+    if (avatar.restricted || avatar.offline) return stop('El plan quedó a medias.');
+
+    // Construir: la sección nace en el DOM nodo por nodo mientras llega el HTML
+    if (plan.build) {
+      const bd = plan.build, ag = avatar.spawnAgent({ label: bd.label, color: bd.color }); if (!ag) return stop('No pude empezar.');
+      list.add(ag, { task: 'Esperando el HTML', total: 1 }); log(`${bd.label} construye la sección`, { agent: ag });
+      const sec = document.createElement('section'); sec.className = 'ev-sec'; site.insertBefore(sec, $('#checks'));
+      sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const r = await avatar.build(sec, chunks(bd.html, 28, 40), { agent: ag, workers: 3,
+        onBlock: (b, { done, total }) => { list.set(ag, { done, total, task: `Bloque ${done} de ${total}` }); log(`${bd.label}: bloque ${done} construido`, { agent: ag }); } });
+      list.set(ag, { finished: true, task: `${r.built} bloques en ${(r.ms / 1000).toFixed(1)} s` });
+      doneStep(stepIdx++);
+      if (avatar.restricted || avatar.offline) return stop('La sección quedó sin revisar.');
+    }
+
+    // Revisión: comprueba, y si algo falla pide la corrección y vuelve a comprobar
+    const rv = plan.review, reviewer = avatar.spawnAgent({ label: rv.label, color: rv.color });
+    list.add(reviewer, { task: 'Comprobando', total: rv.checks.length }); log('Revisión empieza', { agent: reviewer });
+    let failed = [];
+    const res = await reviewer.spawnSubagent({ label: 'pruebas', targets: rv.checks.map(c => K(c[2])), tasks: rv.checks.length,
+      work: async info => { const [name, fn] = rv.checks[info.index]; try { await check(name, fn)(); list.step(reviewer, name); log(`✓ ${name}`, { agent: reviewer, kind: 'ok' }); } catch (e) { failed.push(name); throw e; } } });
+    if (res.failed || failed.length) {
+      log(`Falló: ${failed.join(', ')}`, { agent: reviewer, kind: 'bad' });
+      avatar.fail(); list.set(reviewer, { task: `Falló: ${failed[0]}`, failed: true }); reply(`Revisión encontró un problema: ${failed[0].toLowerCase()}. Se lo paso a Diseño.`);
+      await wait(1400);
+      if (avatar.restricted || avatar.offline) return stop('El plan quedó a medias.');
+      avatar.setState('idle');
+      const fx = rv.fix;
+      const fixer = byLabel[fx.agent] && avatar.agents.includes(byLabel[fx.agent]) ? byLabel[fx.agent] : avatar.spawnAgent({ label: fx.agent, color: fx.color || 'azul' });
+      if (!list.has(fixer)) list.add(fixer, { task: fx.label, total: 1 });
+      list.set(fixer, { task: fx.label, finished: false, done: 0, total: 1 });
+      await fixer.spawnSubagent({ label: 'corrección', targets: [K(fx.target)], work: async () => { await fx.run(); list.step(fixer, 'Corregido'); log(`${fx.agent}: ${fx.label.toLowerCase()}`, { agent: fixer }); } });
+      list.set(fixer, { finished: true, task: 'Corregido' });
+      $('#checks').innerHTML = ''; failed = [];
+      list.set(reviewer, { task: 'Comprobando otra vez', failed: false, done: 0 });
+      await reviewer.spawnSubagent({ label: 'pruebas', targets: rv.checks.map(c => K(c[2])), tasks: rv.checks.length,
+        work: async info => { const [name, fn] = rv.checks[info.index]; await check(name, fn)(); list.step(reviewer, name); } });
+    }
+    doneStep(stepIdx++);
+    list.set(reviewer, { task: 'Todo en orden', finished: true }); log('Revisión: todo en orden', { agent: reviewer, kind: 'ok' });
+    if (avatar.restricted || avatar.offline) return stop('El plan quedó a medias.');
+
+    // Publicar: decide la persona
+    reply('Todo listo. ¿Lo publico?');
+    list.set(reviewer, { waiting: true, task: 'Espera tu aprobación' });
+    const ok = await ask(reviewer, { text: plan.publish, detail: 'Revisión terminó sin problemas. Puedes publicar ahora o dejarlo como borrador.', yesText: 'Publicar', noText: 'Dejar en borrador' });
+    list.set(reviewer, { waiting: false, finished: true, task: ok ? 'Publicado' : 'En borrador' });
+    doneStep(stepIdx++);
+    if (ok) { version++; $('#ver').textContent = `v${version} · publicada`; $('#ver').classList.add('live'); site.classList.add('published'); log(`Publicada la v${version}`, { kind: 'ok' }); }
+    else { $('#ver').textContent = `v${version + 1} · borrador`; $('#ver').classList.remove('live'); log('Quedó como borrador'); }
+    for (const a of avatar.agents) a.release();
+    avatar.setState('speaking'); reply(ok ? plan.done : 'De acuerdo, lo dejo como borrador para que lo revises.');
+    await wait(2600); avatar.setState('idle'); setBusy(false);
+  }
+  // trozos de texto con pausas, como llega la respuesta de un modelo
+  async function* chunks(text, size, ms) { for (let i = 0; i < text.length; i += size) { await wait(ms); yield text.slice(i, i + size); } }
+  function stop(text) { reply(text + (avatar.restricted ? ' Recarga créditos para continuar.' : '')); for (const a of avatar.agents) a.release(); setBusy(false); }
+
+  // Al abrir: Xenón construye la vista del sitio (sus imágenes cargan de verdad antes de pintarse)
+  (async () => {
+    setBusy(true); log('Xenón construye la vista de aldea.co');
+    const ag = avatar.spawnAgent({ label: 'Carga', color: 'turquesa' });
+    if (ag) list.add(ag, { task: 'Construyendo la vista del sitio', total: 5 });
+    const r = await avatar.build(site, { agent: ag, blocks: ':scope > :not(.checks)', workers: 3, speed: 1.4,
+      onBlock: (b, { done, total }) => ag && list.set(ag, { done, total }) });
+    ag?.release(); list.clear();
+    site.querySelectorAll('.t-done').forEach(el => el.classList.remove('t-done'));   // cargar no es editar: sin marcas
+    log(`Vista lista: ${r.built} bloques en ${(r.ms / 1000).toFixed(1)} s`, { kind: 'ok' }); setBusy(false);
+  })();
+
+  $('#chips').addEventListener('click', e => { const b = e.target.closest('[data-plan]'); if (b) { const g = $('#goal'); g.value = b.textContent; g.dispatchEvent(new Event('input')); run(b.dataset.plan); } });
+  $('#ask').addEventListener('submit', e => {
+    e.preventDefault();
+    const t = $('#goal').value.trim().toLowerCase(); if (!t) return;
+    run(/ingl|english|tradu/.test(t) ? 'ingles' : /accesib|contraste|revis/.test(t) ? 'a11y' : 'relanzar');
+  });
+  $('#goal').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#ask').requestSubmit(); } });
+  $('#reset').onclick = () => { if (busy) return; site.innerHTML = ORIGINAL; site.setAttribute('style', ORIG_STYLE); delete site.dataset.links; site.classList.remove('published'); $('#ver').textContent = 'v1 · publicada'; $('#ver').classList.remove('live'); version = 1; log('Sitio restablecido'); };
+});
+</script>
+</body>
+</html>

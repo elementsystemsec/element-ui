@@ -1,0 +1,69 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<!--EUI:fonts--><!--EUI:base--><!--EUI:css:components/bismuto/element-bismuto.css-->
+<style>
+  /* Bismuto como asistente personal por voz: el avatar al centro, lo que dices y lo que responde, y lo que deja hecho */
+  body{background:#f6f5f2}
+  .hd{position:absolute;left:0;right:0;top:54px;display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+  .hd .b{width:34px;height:34px;border-radius:50%;background:rgba(120,120,128,.12);display:grid;place-items:center}
+  .hd .b svg{width:16px;height:16px;fill:none;stroke:#3c3c43;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .hd .t{text-align:center}.hd .t b{display:block;font-size:15px;font-weight:600}.hd .t small{font-size:12px;color:var(--gray)}
+  .stage{position:absolute;left:0;right:0;top:96px;height:46%;display:flex;align-items:center;justify-content:center;transition:transform .9s cubic-bezier(.32,.72,0,1)}
+  .stage .av{width:min(84vw,340px);aspect-ratio:1;position:relative}
+  .stage .av>div{position:absolute;inset:0}
+  .cap{position:absolute;left:28px;right:28px;top:calc(96px + 46%);text-align:center;transition:transform .9s cubic-bezier(.32,.72,0,1)}
+  .cap small{display:block;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--gray);margin-bottom:10px}
+  .cap p{margin:0;font-size:25px;line-height:1.22;font-weight:600;letter-spacing:-.02em;color:#1c1c1e;min-height:3.66em}
+  .cap p span{transition:color .4s}.cap p span.f{color:#c7c7cc}
+  .res{position:absolute;left:16px;right:16px;bottom:118px;display:grid;gap:10px}
+  .rc{background:#fff;border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:14px;box-shadow:0 1px 0 rgba(0,0,0,.03),0 12px 30px -18px rgba(0,0,0,.25);visibility:hidden}
+  .rc .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none}
+  .rc .ic svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .rc .tx{flex:1;min-width:0}.rc small{display:block;font-size:12px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--gray)}
+  .rc b{display:block;font-size:17px;font-weight:600;margin-top:2px}.rc em{font-style:normal;font-size:14px;color:#3c3c43}
+  .rc .ok{width:26px;height:26px;border-radius:50%;background:var(--green);display:grid;place-items:center;flex:none;transform:scale(0)}
+  .rc .ok svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  .bar{position:absolute;left:0;right:0;bottom:34px;display:flex;align-items:center;justify-content:center;gap:34px}
+  .bar .s{width:52px;height:52px;border-radius:50%;background:rgba(120,120,128,.12);display:grid;place-items:center}
+  .bar .s svg{width:22px;height:22px;fill:none;stroke:#1c1c1e;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .mic{width:72px;height:72px;border-radius:50%;background:#1c1c1e;display:flex;align-items:center;justify-content:center;gap:4px}
+  .mic i{width:4px;border-radius:2px;background:#fff;height:10px}
+  .shift .stage{transform:translateY(-12%) scale(.72)}
+  .shift .cap{transform:translateY(-118%)}
+  @media (min-width:900px){
+    .hd{top:36px;padding:0 30px}
+    .stage{top:60px;left:0;right:48%;height:auto;bottom:120px}.stage .av{width:min(40vw,520px)}
+    .cap{left:auto;right:7%;width:40%;top:22%;text-align:left}.cap p{font-size:40px}
+    .res{left:auto;right:7%;width:40%;bottom:auto;top:56%}
+    .shift .stage{transform:none}.shift .cap{transform:translateY(-30%)}
+  }
+</style></head><body>
+<div id="app">
+  <div class="hd"><span class="b"><svg viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg></span><span class="t"><b>Bismuto</b><small>Asistente personal</small></span><span class="b"><svg viewBox="0 0 16 16"><circle cx="3" cy="8" r=".8"/><circle cx="8" cy="8" r=".8"/><circle cx="13" cy="8" r=".8"/></svg></span></div>
+  <div class="stage"><div class="av"><div data-element-bismuto data-bismuto-state="equalizer" data-bismuto-preset="fiesta" data-bismuto-face="eyes" data-bismuto-theme="light" data-bismuto-pointer="false" data-bismuto-glass="css" style="--eui-bismuto-glass:#f6f5f2"></div></div></div>
+  <div class="cap"><small id="who">Te escucho</small><p id="cap"></p></div>
+  <div class="res">
+    <div class="rc" id="r1"><span class="ic" style="background:#ff9500"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></span><span class="tx"><small>Recordatorio</small><b>Llamar a mamá</b><em>Mañana · 8:00</em></span><span class="ok"><svg viewBox="0 0 14 14"><path d="m3 7.5 2.6 2.6L11 4.5"/></svg></span></div>
+    <div class="rc" id="r2"><span class="ic" style="background:#ff2d55"><svg viewBox="0 0 24 24"><path d="M7 3v8a3 3 0 0 0 3 3v7M10 3v6M13 3v8M17 21V3c2 1.5 3 4 3 7s-1 4-3 4"/></svg></span><span class="tx"><small>Reserva</small><b>Zazu · La Mariscal</b><em>Viernes · 20:30 · 2 personas</em></span><span class="ok"><svg viewBox="0 0 14 14"><path d="m3 7.5 2.6 2.6L11 4.5"/></svg></span></div>
+    <div class="rc" id="r3"><span class="ic" style="background:#007aff"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="tx"><small>Calendario</small><b>Cena con Ana</b><em>Viernes · 20:30</em></span><span class="ok"><svg viewBox="0 0 14 14"><path d="m3 7.5 2.6 2.6L11 4.5"/></svg></span></div>
+  </div>
+  <div class="bar"><span class="s"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg></span><span class="mic" id="mic"><i></i><i></i><i></i><i></i><i></i></span><span class="s"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></span></div>
+</div>
+<!--EUI:js:components/bismuto/element-bismuto.js--><!--EUI:lib-->
+<script>
+  const bars = D.$$('#mic i'); (function w() { requestAnimationFrame(w); bars.forEach((b, i) => { b.style.height = (8 + D.level(i * 2) * 26) + 'px'; }); })();
+  const cap = D.$('#cap');
+  async function say(text, gap, final) { cap.innerHTML = ''; const ws = text.split(' ').map(w => { const s = document.createElement('span'); s.textContent = w + ' '; s.className = 'f'; cap.appendChild(s); s.style.opacity = 0; return s; });
+    for (const s of ws) { s.style.opacity = 1; s.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 }); await D.W8(gap); }
+    for (const s of ws) { if (final) s.classList.remove('f'); } }
+  window.demo = { async start() {
+    await D.W8(900);
+    await say('Recuérdame llamar a mamá mañana a las 8 y reserva una mesa para dos el viernes', 150, true);
+    await D.W8(700);
+    D.$('#who').textContent = 'Bismuto';
+    cap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }); await D.W8(260); cap.getAnimations().forEach(a => a.cancel());
+    await say('Listo. Ya quedó todo agendado.', 120, true);
+    await D.W8(500); document.getElementById('app').classList.add('shift');
+    await D.W8(450);
+    for (const id of ['r1', 'r2', 'r3']) { const r = D.$('#' + id); D.show(r, 0, 26); setTimeout(() => r.querySelector('.ok').animate([{ transform: 'scale(0)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }], { duration: 500, easing: D.SPRING, fill: 'forwards' }), 450); await D.W8(380); }
+  } };
+</script></body></html>

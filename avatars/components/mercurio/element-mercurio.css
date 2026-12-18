@@ -1,0 +1,20 @@
+/* ELEMENT UI · AVATARS / Mercurio. El avatar ocupa toda la caja del componente: dale ancho al contenedor
+   (sin alto propio queda cuadrado). El metal se pinta plano, en tres tonos, dentro del canvas.
+   --eui-mercurio-color pone un color propio (cualquier color de CSS) si no eliges data-mercurio-tone.
+   Variables con :where() (especificidad 0): cualquier clase tuya las sobrescribe. */
+:where(.eui-mercurio){
+  --eui-mercurio-bg:transparent;
+  --eui-mercurio-color:auto;
+}
+.eui-mercurio{
+  position:relative;
+  aspect-ratio:1;
+  background:var(--eui-mercurio-bg);
+  touch-action:pan-y;              /* el dedo arrastra la gota; el scroll vertical sigue funcionando */
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.eui-mercurio>.eui-mercurio-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.eui-mercurio>.eui-mercurio-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Lo que pongas dentro (un texto, un botón) queda encima del avatar */
+.eui-mercurio>:not(.eui-mercurio-canvas):not(.eui-mercurio-live){position:relative;z-index:1}

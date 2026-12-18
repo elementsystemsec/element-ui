@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bismuto · Element Avatars</title>
+<meta name="description" content="El avatar 4D de Bismuto para asistentes de IA y reproductores: escucha, piensa, habla y se mueve con la música. Sin dependencias.">
+<meta name="theme-color" content="#f4f3f6">
+<link rel="icon" href="../../assets/favicon.svg">
+<script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem('eui-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('motion');setTimeout(function(){if(!window.EUImotion)d.classList.remove('motion')},2600)}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200;300;400;500&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../components/bismuto/element-bismuto.css?v=20261218">
+<link rel="stylesheet" href="../../site/site.css?v=20261218b">
+<link rel="stylesheet" href="../theme.css?v=20261217">
+<!-- El catálogo de Element Avatars en lugar del de Element UI: menú, búsqueda y rutas del CDN -->
+<script defer src="../registry.js"></script>
+<script defer src="../components/bismuto/element-bismuto.js?v=1.5.7"></script>
+<script defer src="../examples/pista-demo.js"></script>
+<script defer src="../../site/site.js?v=20261218b"></script>
+<script defer src="../../site/smooth.js"></script>
+<script defer src="../../site/docs.js"></script>
+<!-- GSAP solo anima el sitio. Los componentes siguen sin dependencias. -->
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrambleTextPlugin.min.js"></script>
+<script defer src="../../site/motion.js"></script>
+</head>
+<body data-base="../" data-page="bismuto">
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="logo" href="../index.html" aria-label="Element Avatars, inicio"><svg aria-hidden="true" focusable="false" viewBox="132.92 87 120.84 96"><path class="c" d="M136.32,87h6.42v2.83h3.39v15.49h-3.39v2.83h-6.42v-2.83h-3.4V89.87h3.4Zm107.62,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V89.87h3.4Zm-107.62,23h6.42v2.83h3.39v15.48h-3.39v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm21.52,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm43,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm21.53,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83H219V112.91h3.4Zm21.52,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm-107.62,23h6.42v2.83h3.39v15.49h-3.39v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm21.53,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83H176V135.94h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm43.05,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm-64.57,28.7h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83H176V164.64h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83h-3.4V164.64h3.4Zm21.53,0h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83H219V164.64h3.4Z"></path><path class="b" d="M222.42,133.11h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83H219V135.94h3.4Z"></path></svg></a>
+    <span class="ver" data-version>v2</span>
+    <nav class="top-nav" aria-label="Principal">
+      <a href="../index.html#componentes">Avatares</a>
+      <a href="../index.html#uso">Instalación</a>
+      <a href="../docs/bismuto.html" aria-current="page">Docs</a>
+      <a href="../../index.html">Element UI ↗</a>
+    </nav>
+    <div class="top-tools">
+      <a class="gh-btn" data-gh href="https://github.com/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg><span>GitHub</span></a>
+      <button class="icon-btn" id="theme" type="button" aria-label="Cambiar entre tema claro y oscuro"><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap docs">
+  <aside class="side" id="side" aria-label="Documentación"></aside>
+
+  <main class="doc">
+    <header class="doc-head">
+      <h1>Bismuto</h1>
+      <p>El avatar de la app Bismuto para cualquier web: un tesseracto con un core telescópico que escucha, piensa, habla y se mueve con la música. Para asistentes de IA, reproductores y cualquier interfaz con voz.</p>
+      <div class="meta" id="doc-meta"></div>
+    </header>
+
+    <div class="play">
+      <div class="stage-wrap">
+        <div class="stage" id="stage"></div>
+        <div class="stage-bar" id="pg-audio">
+          <button type="button" data-src="pista" aria-pressed="false">Pista de prueba</button>
+          <button type="button" data-src="mic" aria-pressed="false">Micrófono</button>
+          <button type="button" data-src="voz" aria-pressed="false">Leer un texto</button>
+          <button type="button" id="pg-full">Pantalla completa</button>
+        </div>
+      </div>
+      <div class="controls" id="controls"></div>
+    </div>
+    <div class="code play-code">
+      <div class="code-bar" role="tablist">
+        <button class="code-tab" role="tab" data-tab="html" aria-selected="true">HTML</button>
+        <button class="code-tab" role="tab" data-tab="cdn" aria-selected="false">HTML con CDN</button>
+        <button class="code-tab" role="tab" data-tab="js" aria-selected="false">JavaScript</button>
+        <button class="copy" type="button" data-copy="#pg-code">Copiar</button>
+      </div>
+      <pre id="pg-code"></pre>
+    </div>
+
+    <h2 id="estados">Estados</h2>
+    <p>El estado dice qué está haciendo el asistente. Se elige con <code>data-bismuto-state</code> o con <code>setState()</code>, y el componente lo refleja en ese mismo atributo, así que también puedes usarlo en tu CSS.</p>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Estado</th><th>Cómo se ve</th><th>Reacciona a</th></tr></thead>
+      <tbody>
+        <tr><td><code>off</code></td><td>En reposo: gris, gira despacio</td><td>—</td></tr>
+        <tr><td><code>listening</code></td><td>Escucha al usuario</td><td>el audio, en rango de voz</td></tr>
+        <tr><td><code>conversing</code></td><td>Igual que <code>listening</code>; sirve para distinguir en tu interfaz un dictado de una conversación</td><td>el audio, en rango de voz</td></tr>
+        <tr><td><code>thinking</code></td><td>Se pone de frente y sus brazos salen y entran mientras espera la respuesta</td><td>—</td></tr>
+        <tr><td><code>speaking</code></td><td>Habla. Si no hay audio que analizar, sigue un pulso de voz</td><td>el audio o <code>setSpeech()</code></td></tr>
+        <tr><td><code>equalizer</code></td><td>Se mueve con la música</td><td>el audio, rango completo</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="audio">Audio</h2>
+    <p>Bismuto lee el audio en 24 bandas, de graves a agudos (una por sección de sus brazos), además de un canal de graves para los vértices y los golpes: el ataque de una batería o el comienzo de una sílaba. Con un <code>&lt;audio&gt;</code> o un <code>&lt;video&gt;</code> el sonido sigue saliendo por los parlantes; el micrófono no se escucha.</p>
+    <div class="code code-solo"><pre id="audio-code" data-hl="js">const avatar = ElementUI.Bismuto.get(document.querySelector('[data-element-bismuto]'));
+
+avatar.connect(document.querySelector('audio'));   // música: rango completo
+await avatar.connectMicrophone();                   // voz: de 80 Hz a 4 kHz
+avatar.connect(stream, { range: 'voz' });           // un MediaStream o un AudioNode
+avatar.disconnect();
+
+// Pistas calculadas en otro lado (un servidor, la app de escritorio)
+avatar.setSignal({ levels: niveles24, bass: 0.4, beat: 0 });</pre><button class="copy" type="button" data-copy="#audio-code">Copiar</button></div>
+    <p>El navegador no deja empezar el audio hasta que la persona toca la página: conecta o reproduce desde un clic. Para audio de otro dominio, el servidor tiene que permitir CORS y el <code>&lt;audio&gt;</code> llevar <code>crossorigin="anonymous"</code>; si no, Bismuto recibe silencio.</p>
+
+    <h2 id="hablar">Hablar</h2>
+    <p><code>say()</code> lee un texto con la voz del sistema. El navegador no deja analizar esa voz, así que Bismuto sigue el mismo pulso que en la app, con un golpe por palabra. <code>speakAudio()</code> habla con un audio (la respuesta de un servicio de voz) y ahí sí sigue la voz real. Las dos devuelven una promesa y, al terminar, vuelven al estado anterior o al que indiques.</p>
+    <div class="code code-solo"><pre id="say-code" data-hl="js">async function responder(pregunta) {
+  avatar.setState('thinking');
+  const texto = await tuIA(pregunta);
+  await avatar.say(texto, { lang: 'es', then: 'off' });
+}
+
+await avatar.speakAudio('/voz/respuesta.mp3', { then: 'listening' });</pre><button class="copy" type="button" data-copy="#say-code">Copiar</button></div>
+
+    <h2 id="atributos">Atributos</h2>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Atributo</th><th>Qué hace</th><th>Por defecto</th></tr></thead>
+      <tbody>
+        <tr><td><code>data-bismuto-state</code></td><td>El estado (ver arriba)</td><td><code>off</code></td></tr>
+        <tr><td><code>data-bismuto-preset</code></td><td>Ajuste de sensibilidad: <code>equilibrado</code>, <code>suave</code>, <code>energico</code>, <code>fiesta</code> o <code>voz</code></td><td><code>equilibrado</code></td></tr>
+        <tr><td><code>data-bismuto-pointer</code></td><td>Se inclina hacia el cursor en toda la ventana (<code>window</code>), solo encima del avatar (<code>element</code>) o nunca (<code>false</code>)</td><td><code>window</code></td></tr>
+        <tr><td><code>data-bismuto-glass</code></td><td>La viñeta de cristal: <code>false</code> la quita. Más opciones en <a href="#cristal">Cristal</a></td><td><code>auto</code></td></tr>
+        <tr><td><code>data-bismuto-hue</code></td><td>Gira la paleta, en grados, mientras reacciona al audio</td><td><code>0</code></td></tr>
+        <tr><td><code>data-bismuto-speed</code> · <code>data-bismuto-scale</code></td><td>Velocidad de la animación y tamaño general dentro de su caja</td><td><code>1</code> · <code>1</code></td></tr>
+        <tr><td><code>data-bismuto-core-size</code></td><td>Tamaño del núcleo, de 0.3 a 3, en todos los estados. Viene un poco más grande que en la app; <code>1</code> es el tamaño de la app</td><td><code>1.15</code></td></tr>
+        <tr><td><code>data-bismuto-tesseract-size</code></td><td>Tamaño del teseracto, de 0.3 a 3, en todos los estados</td><td><code>1</code></td></tr>
+        <tr><td><code>data-bismuto-face-core-size</code><br><code>data-bismuto-face-tesseract-size</code></td><td>Medidas con rostro: reemplazan a las de arriba mientras tiene ojos, con una transición suave</td><td><code>1.75</code> y <code>0.75</code></td></tr>
+        <tr><td><code>data-bismuto-face-opacity</code></td><td>Opacidad de los ojos, de 0 a 1. Algo transparentes dejan ver el avatar detrás</td><td><code>0.85</code></td></tr>
+        <tr><td><code>data-bismuto-tint</code></td><td>Un color (cualquier color de CSS): el avatar toma ese tono en todas sus caras. <code>none</code> vuelve a los colores de la app</td><td><code>none</code></td></tr>
+        <tr><td><code>data-bismuto-tesseract-style</code></td><td>Cómo se dibuja el teseracto exterior: <code>panels</code> (paneles de color translúcidos), <code>lines</code> (solo aristas finas y sin color, como la primera versión de Bismuto) o <code>color-lines</code> (solo aristas, con el color de los paneles)</td><td><code>panels</code></td></tr>
+        <tr><td><code>data-bismuto-tesseract-lines</code></td><td>Con <code>lines</code> o <code>color-lines</code>: <code>front</code> (las aristas de adelante pasan por encima del núcleo) o <code>behind</code> (todas detrás del núcleo, como la primera versión)</td><td><code>front</code></td></tr>
+        <tr><td><code>data-bismuto-face</code></td><td>Rostro (activado por defecto; <code>false</code> lo quita): <code>eyes</code> le pone dos ojos sobre todo el avatar (teseracto y núcleo). Quedan fijos aunque gire, parpadean, siguen al cursor y cambian con el estado. <code>false</code> lo quita</td><td><code>eyes</code> (con rostro)</td></tr>
+        <tr><td><code>data-bismuto-temperature</code></td><td>Modo Clima: la paleta sigue la temperatura, en °C</td><td>sin clima</td></tr>
+        <tr><td><code>data-bismuto-theme</code> · <code>data-bismuto-colors</code></td><td>Fuerzan la mezcla de colores clara u oscura (<code>light</code>, <code>dark</code>); si no, sigue a <code>data-theme</code></td><td>el tema de la página</td></tr>
+        <tr><td><code>data-bismuto-paused</code></td><td><code>true</code>: empieza quieto</td><td><code>false</code></td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="ajustes">Ajustes preestablecidos</h2>
+    <p>Son los mismos de la app (Ajustes → Ecualizador → Sensibilidad). <b>Equilibrado</b> es el predeterminado (sigue la música sin deformar el avatar) y <b>De fábrica</b> (<code>fabrica</code>) son los valores originales de la app; <b>Suave</b> y <b>Voz clara</b> van bien con un asistente; <b>Enérgico</b> y <b>Fiesta</b>, con música. Para afinar cada valor, pasa las opciones en JavaScript:</p>
+    <div class="code code-solo"><pre id="opts-code" data-hl="js">const avatar = ElementUI.Bismuto.create(el, {
+  preset: 'energico',
+  sensitivity: { voiceMatch: true, voiceGain: 1.1, tesseract: 0.6, nodes: 0.35, core: 0.8,
+                 beats: 0.9, colorTesseract: 0.6, colorCore: 0.5 },
+  appearance:  { tesseract: 1, core: 1 },
+  animation:   { expand: 0.28, contract: 0.15, nodeRange: 0.13, coreScale: 0.8, centerScale: 1, global: 1 },
+  modes:       { color: 'eq', pieces: 'eq', tesseract: 'eq' },   // 'eq' · 'default' · 'static'
+  visual:      { intensity: 1, outer: 1 },
+  glass:       { enabled: true, radius: 24, alpha: 11, blur: 44, fade: true }
+});
+
+ElementUI.Bismuto.registerPreset('cine', { name: 'Cine', sensitivity: { core: 0.6, beats: 0.3 } });
+avatar.applyPreset('cine');</pre><button class="copy" type="button" data-copy="#opts-code">Copiar</button></div>
+    <p>Cada opción corresponde a un ajuste de la app: <code>sensitivity</code> es Sensibilidad, <code>appearance</code> es Apariencia, <code>animation</code> es Animación y <code>modes</code> es Modo. <code>getSettings()</code> devuelve los valores actuales para guardarlos.</p>
+
+    <h2 id="estilos">Colores</h2>
+    <p>La paleta es la del avatar y se mezcla según el tema: en oscuro, la capa exterior se suma a lo de atrás; en claro, se pinta en tonos pastel. Bismuto sigue a <code>data-theme</code> en <code>&lt;html&gt;</code> o en el componente, o a la preferencia del sistema.</p>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Variable</th><th>Qué colorea</th><th>Por defecto</th></tr></thead>
+      <tbody>
+        <tr><td><code>--eui-bismuto-glass</code></td><td>El tinte de la viñeta de cristal. Con <code>auto</code>, el fondo del contenedor (o del primer padre con fondo), para que el borde se funda con la página</td><td><code>auto</code></td></tr>
+        <tr><td><code>--eui-bismuto-bg</code></td><td>El fondo del componente. La clase <code>eui-bismuto-stage</code> le pone el de la app</td><td><code>transparent</code></td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="cristal">Cristal</h2>
+    <p>El cristal de la app tiene dos partes que se ajustan juntas, como en sus Ajustes:</p>
+    <ul>
+      <li><b>La máscara de vidrio</b> (la del widget flotante): deja nítido un círculo en el centro, el iris, y alrededor cuatro anillos que desenfocan cada vez más hacia el borde (2, 5, 9 y 14 px a la intensidad de fábrica), con un tinte encima. El iris se abre según el estado: poco en reposo, más al escuchar o pensar y del todo al hablar o con música.</li>
+      <li><b>La viñeta</b>: un desenfoque grande que funde el borde del avatar con el fondo de tu página, y el desvanecido de la caja.</li>
+    </ul>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Atributo</th><th>Qué hace</th><th>Por defecto</th></tr></thead>
+      <tbody>
+        <tr><td><code>data-bismuto-glass</code></td><td><code>false</code> quita el cristal y el desvanecido. <code>css</code> lo dibuja con <code>backdrop-filter</code> (idéntico a la app), <code>canvas</code> dentro del canvas (más liviano para avatares grandes) y <code>auto</code> empieza en CSS y pasa a canvas si el equipo no llega a unos 38 cuadros por segundo</td><td><code>auto</code></td></tr>
+        <tr><td><code>data-bismuto-glass-mask</code></td><td><code>false</code> quita la máscara de vidrio y deja solo la viñeta</td><td><code>true</code></td></tr>
+        <tr><td><code>data-bismuto-glass-radius</code></td><td>Dónde empieza el cristal, en %: mueve la viñeta y el tamaño del iris. Más bajo: cubre más del avatar. En la app era 55</td><td><code>24</code></td></tr>
+        <tr><td><code>data-bismuto-glass-blur</code></td><td>La intensidad de la máscara de vidrio, en px (0 a 50). 0: sin desenfoque, solo el tinte. En la app era 14</td><td><code>44</code></td></tr>
+        <tr><td><code>data-bismuto-glass-alpha</code></td><td>La opacidad del tinte del cristal (máscara y viñeta), de 0 a 100. En la app era 34</td><td><code>11</code></td></tr>
+        <tr><td><code>data-bismuto-glass-fade</code></td><td><code>false</code>: el borde de la caja no se desvanece (útil si el avatar va dentro de una tarjeta)</td><td><code>true</code></td></tr>
+      </tbody>
+    </table></div>
+    <div class="code code-solo"><pre id="glass-code" data-hl="js">// Lo mismo desde JavaScript, en cualquier momento
+avatar.update({ glass: { radius: 40, blur: 20, alpha: 50, mask: true, fade: true, mode: 'auto' } });
+avatar.update({ glass: { mask: false } });      // solo la viñeta
+avatar.update({ glass: { enabled: false } });   // sin cristal
+avatar.on('glass', ({ mode }) =&gt; {});           // pasó a canvas por rendimiento</pre><button class="copy" type="button" data-copy="#glass-code">Copiar</button></div>
+    <p>El tinte sale de <code>--eui-bismuto-glass</code> (ver Colores). Para probarlo en vivo, usa los controles de arriba o el paso «Cristal» de la portada.</p>
+
+    <h2 id="api">JavaScript</h2>
+    <div class="code code-solo"><pre id="api-code" data-hl="js">const avatar = ElementUI.Bismuto.get(document.querySelector('[data-element-bismuto]'));
+
+avatar.setState('thinking');
+avatar.getState();
+avatar.setSpeech(0.7);      // nivel de la voz cuando hablas sin audio que analizar
+avatar.update({ preset: 'fiesta', hue: 40 });
+avatar.update({ tint: '#dd6330' });   // el color de tu marca (null: los de la app)
+avatar.update({ size: { core: 1.3, tesseract: 0.9 } });   // núcleo y teseracto por separado
+avatar.update({ face: true });      // rostro: ojos sobre todo el avatar
+avatar.express('feliz');    // 'feliz' | 'sorpresa' | 'duda' | 'guino' | 'triste' | 'enojo' | 'sueno'
+avatar.blink();
+avatar.focus(true);         // modo enfoque: vidrio empañado alrededor del avatar
+avatar.focus(false);
+avatar.on('beat', ({ strength }) =&gt; {});   // con cada golpe: sincroniza tu interfaz
+avatar.on('state', ({ state, previous }) =&gt; {});
+avatar.pause();  avatar.resume();
+avatar.destroy();
+
+ElementUI.Bismuto.create(el, opciones);   // con opciones en JavaScript
+ElementUI.Bismuto.mount(el);              // para avatares añadidos después de cargar la página</pre><button class="copy" type="button" data-copy="#api-code">Copiar</button></div>
+    <p>Los eventos también llegan al elemento como <code>eui-bismuto:state</code>, <code>eui-bismuto:beat</code> y <code>eui-bismuto:update</code>. <code>signal</code> trae cada lectura del audio conectado (<code>levels</code>, <code>bass</code>, <code>beat</code>, <code>energy</code>) para dibujar tu propio medidor. El analizador está disponible por separado como <code>ElementUI.Bismuto.SignalAnalyzer</code>.</p>
+    <p>El rostro viene activado; se quita con <code>data-bismuto-face="false"</code> o <code>update({ face: false })</code>. Los ojos van sobre el centro de todo el avatar y no giran con el teseracto ni con el núcleo. Cada estado tiene su expresión: medio dormidos en reposo, atentos al escuchar, buscando al pensar, rebotando con la voz al hablar y achinados con la música. <code>express(nombre, ms)</code> pone una expresión por un momento (1,6 s por defecto). La lista está en <code>ElementUI.Bismuto.expressions</code>.</p>
+    <p><code>focus()</code> es el vidrio empañado de la app: cubre la página con un desenfoque y deja nítido un círculo alrededor del avatar, que se agranda mientras habla. Acepta <code>{ blur, radius, speakingRadius, feather }</code> en píxeles, y su capa se ubica con <code>--eui-bismuto-frost-z</code> (por defecto <code>60</code>). En equipos lentos solo tiñe, sin desenfoque.</p>
+
+    <h2 id="app">Igual que en la app</h2>
+    <p>El motor es el de la app Bismuto: geometría, paleta, tiempos y la forma en que los colores responden al sonido. El componente solo agrega lo necesario para vivir en una página: varias instancias, el tema y la caja. <code>tests/bismuto/fidelidad.mjs</code> abre la app y el componente con el mismo reloj y las mismas entradas y compara los dibujos píxel por píxel en todos los estados; hoy no difieren en ninguno. La prueba usa el núcleo al tamaño de la app (<code>data-bismuto-core-size="1"</code>): en el componente viene un poco más grande.</p>
+
+    <h2 id="accesibilidad">Accesibilidad y rendimiento</h2>
+    <p>El avatar se anuncia como imagen con su estado («Avatar de Bismuto, pensando»); si le pones tu propio <code>aria-label</code>, lo respeta. Con <code>prefers-reduced-motion</code> se mueve a la mitad de velocidad y sin golpes. Deja de dibujar fuera de la pantalla y con la pestaña oculta, y <code>destroy()</code> suelta el audio y los eventos.</p>
+
+    <h2 id="ejemplos">Ejemplos</h2>
+    <div class="examples">
+      <a href="../examples/asistente.html"><b>Bismuto para escritorio</b><span>Un sistema operativo simulado con Bismuto en una muesca dinámica: comandos, voz con subtítulos, procesos en segundo plano y notificaciones.</span></a>
+      <a href="../examples/reproductor.html"><b>Reproductor de música</b><span>Pista de prueba, tus canciones o el audio de otra pestaña: Bismuto sigue el ritmo de lo que suena.</span></a>
+      <a href="../examples/incidentes.html"><b>Copiloto de incidentes</b><span>Consola de observabilidad: Bismuto detecta una caída, la explica con evidencias y propone revertir.</span></a>
+    </div>
+  </main>
+</div>
+
+<!-- Playground: cada control cambia un atributo del componente. "def" es el valor por defecto
+     del componente: si el control lo tiene, el atributo no aparece en el código generado. -->
+<script type="application/json" id="pg">
+{
+  "id": "bismuto", "api": "Bismuto", "selector": "[data-element-bismuto]",
+  "files": ["element-bismuto.css?v=20261218", "element-bismuto.js"], "indent": 5,
+  "controls": [
+    { "attr": "data-bismuto-state", "label": "Estado", "type": "select", "options": [["off", "Reposo"], ["listening", "Escucha"], ["thinking", "Piensa"], ["speaking", "Habla"], ["equalizer", "Música"]], "value": "speaking", "def": "off" },
+    { "attr": "data-bismuto-preset", "label": "Sensibilidad", "type": "select", "options": [["suave", "Suave"], ["equilibrado", "Equilibrada"], ["energico", "Enérgica"], ["fiesta", "Fiesta"]], "value": "equilibrado", "def": "equilibrado" },
+    { "attr": "data-bismuto-tesseract-style", "label": "Teseracto", "type": "select", "options": [["panels", "Paneles de color"], ["lines", "Solo líneas"], ["color-lines", "Líneas de color"]], "value": "panels", "def": "panels" },
+    { "attr": "data-bismuto-tesseract-lines", "label": "Líneas del teseracto", "type": "select", "options": [["front", "Delante del núcleo"], ["behind", "Detrás del núcleo"]], "value": "front", "def": "front" },
+    { "attr": "data-bismuto-pointer", "label": "Sigue al cursor", "type": "select", "options": [["window", "Ventana"], ["element", "Encima"], ["false", "No"]], "value": "window", "def": "window" },
+    { "attr": "data-bismuto-hue", "label": "Girar la paleta", "type": "range", "min": 0, "max": 360, "step": 5, "value": 0, "def": 0, "unit": "°" },
+    { "attr": "data-bismuto-speed", "label": "Velocidad", "type": "range", "min": 0.3, "max": 2, "step": 0.05, "value": 1, "def": 1, "unit": "×" },
+    { "attr": "data-bismuto-scale", "label": "Tamaño", "type": "range", "min": 0.5, "max": 1.4, "step": 0.05, "value": 1, "def": 1, "unit": "×" },
+    { "attr": "data-bismuto-core-size", "label": "Tamaño del núcleo", "type": "range", "min": 0.3, "max": 3, "step": 0.05, "value": 1.15, "def": 1.15, "unit": "×" },
+    { "attr": "data-bismuto-tesseract-size", "label": "Tamaño del teseracto", "type": "range", "min": 0.3, "max": 3, "step": 0.05, "value": 1, "def": 1, "unit": "×" },
+    { "attr": "data-bismuto-face", "label": "Rostro (ojos)", "type": "toggle", "value": true, "def": true },
+    { "attr": "data-bismuto-face-opacity", "label": "Opacidad de los ojos", "type": "range", "min": 0.2, "max": 1, "step": 0.05, "value": 0.85, "def": 0.85 },
+    { "attr": "data-bismuto-glass", "label": "Cristal en el borde", "type": "toggle", "value": true, "def": true },
+    { "attr": "data-bismuto-glass-mask", "label": "Máscara de vidrio", "type": "toggle", "value": true, "def": true },
+    { "attr": "data-bismuto-glass-radius", "label": "Dónde empieza el cristal", "type": "range", "min": 20, "max": 90, "step": 1, "value": 24, "def": 24, "unit": " %" },
+    { "attr": "data-bismuto-glass-blur", "label": "Intensidad de la máscara", "type": "range", "min": 0, "max": 50, "step": 1, "value": 44, "def": 44, "unit": " px" },
+    { "attr": "data-bismuto-glass-alpha", "label": "Opacidad del cristal", "type": "range", "min": 0, "max": 100, "step": 1, "value": 11, "def": 11, "unit": " %" },
+    { "attr": "data-bismuto-glass-fade", "label": "Desvanecer el borde", "type": "toggle", "value": true, "def": true }
+  ]
+}
+</script>
+<script type="text/plain" id="pg-markup">
+<div class="eui-bismuto" data-element-bismuto{{attrs}}></div>
+</script>
+<script type="text/plain" id="pg-js">
+const avatar = ElementUI.Bismuto.get(document.querySelector('[data-element-bismuto]'));
+avatar.connect(document.querySelector('audio'));
+avatar.setState('equalizer');
+await avatar.say('Hola, soy Bismuto.', { lang: 'es' });
+</script>
+<script>
+  /* Fuentes de audio del playground. docs.js vuelve a montar el avatar con cada ajuste: aquí se reconecta
+     el audio activo al avatar nuevo y el estado se elige con el mismo control del panel. */
+  addEventListener('DOMContentLoaded', () => {
+    const stage = document.getElementById('stage'), bar = document.getElementById('pg-audio');
+    const avatar = () => ElementUI.Bismuto.get(stage.querySelector('[data-element-bismuto]'));
+    const pickState = s => document.querySelector(`#controls .seg button[data-k="data-bismuto-state"][data-v="${s}"]`)?.click();
+    let src = null, audio = null, stream = null;
+    const attach = () => { const a = avatar(); if (!a) return; if (src === 'pista' && audio) a.connect(audio); if (src === 'mic' && stream) a.connect(stream, { range: 'voz' }); };
+    new MutationObserver(attach).observe(stage, { childList: true });
+    const mark = () => bar.querySelectorAll('[data-src]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.src === src)));
+    const stop = () => { avatar()?.disconnect(); audio?.pause(); stream?.getTracks().forEach(t => t.stop()); stream = null; speechSynthesis?.cancel(); };
+    bar.addEventListener('click', async e => {
+      const b = e.target.closest('[data-src]'); if (!b) return;
+      const next = b.dataset.src === src ? null : b.dataset.src;
+      stop(); src = next; mark();
+      if (src === 'pista') {
+        if (!audio) { audio = new Audio(crearPistaDemo()); audio.loop = true; }
+        audio.currentTime = 0; audio.play(); pickState('equalizer');
+      } else if (src === 'mic') {
+        try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); pickState('listening'); }
+        catch (err) { src = null; mark(); }
+      } else if (src === 'voz') {
+        pickState('off');
+        avatar()?.say('Hola, soy Bismuto. Puedo escuchar, pensar y hablar en cualquier página.', { lang: 'es' })
+          .catch(() => {}).finally(() => { if (src === 'voz') { src = null; mark(); } });
+      } else pickState('off');
+    });
+  });
+</script>
+</body>
+</html>

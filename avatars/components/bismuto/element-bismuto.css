@@ -1,0 +1,65 @@
+/* ELEMENT UI · AVATARS / Bismuto. El avatar ocupa toda la caja del componente: dale ancho (o alto) al contenedor.
+   El cristal se tiñe con --eui-bismuto-glass; con «auto» toma el fondo del contenedor (o del primer padre con fondo).
+   Variables con :where() (especificidad 0): cualquier clase tuya las sobrescribe. */
+:where(.eui-bismuto){
+  --eui-bismuto-glass:auto;
+  --eui-bismuto-bg:transparent;
+}
+.eui-bismuto{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  aspect-ratio:1;            /* sin alto propio, queda cuadrado */
+  background:var(--eui-bismuto-bg);
+  -webkit-tap-highlight-color:transparent;
+}
+.eui-bismuto>.eui-bismuto-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;touch-action:pan-y}   /* el dedo sobre el avatar sigue desplazando la página */
+.eui-bismuto>.eui-bismuto-glass,.eui-bismuto>.eui-bismuto-edge,.eui-bismuto>.eui-bismuto-mask{position:absolute;inset:0;pointer-events:none}
+.eui-bismuto>.eui-bismuto-glass{z-index:1}
+.eui-bismuto>.eui-bismuto-edge{z-index:2}
+.eui-bismuto>[hidden]{display:none}
+
+/* Máscara de vidrio (la del widget flotante de la app, «Thermo Iris»): un círculo nítido en el centro (el iris) y cuatro
+   anillos que desenfocan cada vez más hacia afuera, más un tinte. El iris se abre según el estado, en 1 s.
+   Todo es proporcional al avatar: --eui-bismuto-size lo pone el JS. Radio, desenfoque y tinte salen de las opciones. */
+@property --eui-bismuto-iris{syntax:'<length>';inherits:true;initial-value:30px}
+.eui-bismuto>.eui-bismuto-mask{z-index:1;overflow:hidden;border-radius:inherit;
+  --eui-bismuto-mask-step:calc(var(--eui-bismuto-size,220px) * .07);
+  --eui-bismuto-iris:calc(var(--eui-bismuto-size,220px) * .15 * var(--eui-bismuto-mask-radius,1));
+  transition:--eui-bismuto-iris 1s cubic-bezier(.16,1,.3,1)}
+.eui-bismuto:is([data-bismuto-state="listening"],[data-bismuto-state="thinking"])>.eui-bismuto-mask{--eui-bismuto-iris:calc(var(--eui-bismuto-size,220px) * .24 * var(--eui-bismuto-mask-radius,1))}
+.eui-bismuto:is([data-bismuto-state="speaking"],[data-bismuto-state="conversing"],[data-bismuto-state="equalizer"])>.eui-bismuto-mask{--eui-bismuto-iris:calc(var(--eui-bismuto-size,220px) * .34 * var(--eui-bismuto-mask-radius,1))}
+.eui-bismuto-mask>i{position:absolute;inset:0;--r:calc(var(--eui-bismuto-iris) + var(--k) * var(--eui-bismuto-mask-step));
+  -webkit-mask-image:radial-gradient(circle at 50% 50%,transparent var(--r),#000 calc(var(--r) + var(--eui-bismuto-mask-step) * 1.4));
+          mask-image:radial-gradient(circle at 50% 50%,transparent var(--r),#000 calc(var(--r) + var(--eui-bismuto-mask-step) * 1.4))}
+.eui-bismuto-mask>.k0{--k:0;-webkit-backdrop-filter:blur(calc(2px * var(--eui-bismuto-mask-blur,1)));backdrop-filter:blur(calc(2px * var(--eui-bismuto-mask-blur,1)))}
+.eui-bismuto-mask>.k1{--k:1;-webkit-backdrop-filter:blur(calc(5px * var(--eui-bismuto-mask-blur,1)));backdrop-filter:blur(calc(5px * var(--eui-bismuto-mask-blur,1)))}
+.eui-bismuto-mask>.k2{--k:2;-webkit-backdrop-filter:blur(calc(9px * var(--eui-bismuto-mask-blur,1)));backdrop-filter:blur(calc(9px * var(--eui-bismuto-mask-blur,1)))}
+.eui-bismuto-mask>.k3{--k:3;-webkit-backdrop-filter:blur(calc(14px * var(--eui-bismuto-mask-blur,1)));backdrop-filter:blur(calc(14px * var(--eui-bismuto-mask-blur,1)))}
+.eui-bismuto-mask>.tint{--k:1;background:var(--eui-bismuto-mask-tint,rgba(12,14,19,.34))}
+.eui-bismuto-light>.eui-bismuto-mask>.tint{background:var(--eui-bismuto-mask-tint,rgba(255,255,255,.4))}
+@media (prefers-reduced-motion:reduce){.eui-bismuto>.eui-bismuto-mask{transition:none}}
+/* Lo que pongas dentro (un texto, un botón) queda encima del avatar */
+.eui-bismuto>:not(.eui-bismuto-canvas):not(.eui-bismuto-glass):not(.eui-bismuto-edge):not(.eui-bismuto-mask){position:relative;z-index:3}
+
+/* El fondo de la app Bismuto, opcional: clase eui-bismuto-stage */
+.eui-bismuto-stage{--eui-bismuto-bg:radial-gradient(circle at 50% 50%,#11141c 0%,transparent 70%),#0e111a}
+.eui-bismuto-stage.eui-bismuto-light{--eui-bismuto-bg:radial-gradient(circle at 50% 50%,#ffffff 0%,transparent 70%),#e2e5eb}
+
+/* Modo enfoque (avatar.focus()): el vidrio empañado de la app. Cubre la página, deja nítido un círculo alrededor
+   del avatar y lo agranda mientras habla. Lo crea el JS dentro de <body>; aquí solo su aspecto. */
+@property --eui-bismuto-clear{syntax:'<length>';inherits:false;initial-value:60px}
+.eui-bismuto-frost{
+  position:fixed;inset:0;z-index:var(--eui-bismuto-frost-z,60);pointer-events:none;opacity:0;
+  background:var(--eui-bismuto-frost-tint,rgba(0,0,0,.12));
+  -webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px);
+  -webkit-mask-image:radial-gradient(circle at var(--eui-bismuto-frost-x,50%) var(--eui-bismuto-frost-y,50%),transparent 0,transparent var(--eui-bismuto-clear),#000 calc(var(--eui-bismuto-clear) + var(--eui-bismuto-feather,55px)),#000 100%);
+          mask-image:radial-gradient(circle at var(--eui-bismuto-frost-x,50%) var(--eui-bismuto-frost-y,50%),transparent 0,transparent var(--eui-bismuto-clear),#000 calc(var(--eui-bismuto-clear) + var(--eui-bismuto-feather,55px)),#000 100%);
+  transition:opacity .6s ease,backdrop-filter .6s ease,-webkit-backdrop-filter .6s ease,--eui-bismuto-clear .9s cubic-bezier(.16,1,.3,1);
+}
+.eui-bismuto-frost.eui-bismuto-light{--eui-bismuto-frost-tint:rgba(255,255,255,.35)}
+.eui-bismuto-frost.is-on{opacity:1;-webkit-backdrop-filter:blur(var(--eui-bismuto-frost-blur,18px));backdrop-filter:blur(var(--eui-bismuto-frost-blur,18px))}
+.eui-bismuto-frost.is-lite.is-on{-webkit-backdrop-filter:none;backdrop-filter:none;--eui-bismuto-frost-tint:rgba(8,8,20,.55)}
+.eui-bismuto-frost.is-lite.eui-bismuto-light.is-on{--eui-bismuto-frost-tint:rgba(244,243,246,.72)}
+.eui-bismuto-frost[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.eui-bismuto-frost{transition:opacity .3s ease}}

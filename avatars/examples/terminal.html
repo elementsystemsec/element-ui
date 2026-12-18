@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>bit · agente de terminal con ASCII · Element Avatars</title>
+<link rel="icon" href="../../assets/favicon.svg">
+<script>
+  (function () {
+    var d = document.documentElement, t;
+    try { t = localStorage.getItem('eui-theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    d.dataset.theme = t;
+    addEventListener('message', function (e) { if (e.data && (e.data.euiTheme === 'light' || e.data.euiTheme === 'dark')) d.dataset.theme = e.data.euiTheme; });
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../components/ascii/element-ascii.css">
+<style>
+/* bit: un agente de programación que vive en la terminal. Su cuerpo es el avatar ASCII: cambia de figura según la
+   tarea (llaves al leer código, prisma al escribir, calavera cuando algo se rompe), se materializa al arrancar y se
+   deshace al salir, y con «bit beat» convierte tu tecleo en un ecualizador. Sube de nivel al completar tareas y
+   desbloquea figuras. La terminal es real (comandos sobre un sistema de archivos de ejemplo); el agente es simulado. */
+:root{--font:"Hanken Grotesk",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;
+  --bg:#e9ebee;--win:#fbfbfa;--ink:#1c1e22;--muted:#6a6e76;--faint:#9a9ea6;--line:rgba(28,30,34,.1);
+  --t-bg:#fbfbfa;--t-ink:#25272c;--t-dim:#8b8f97;--t-acc:#2d8f6f;--t-blue:#3466c2;--t-red:#c4473a;--t-yel:#a97b0f;--t-mag:#9b45b0;--sel:rgba(45,143,111,.15);color-scheme:light}
+:root[data-theme="dark"]{--bg:#07080a;--win:#0e1013;--ink:#e8eaed;--muted:#9097a1;--faint:#5d636c;--line:rgba(232,234,237,.08);
+  --t-bg:#0e1013;--t-ink:#d9dde3;--t-dim:#6b727c;--t-acc:#5fd3a5;--t-blue:#7aa7ff;--t-red:#ff7b6e;--t-yel:#f2c45a;--t-mag:#d49af0;--sel:rgba(95,211,165,.14);color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;height:100%}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:400 13px/1.5 var(--font);-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+.shell{position:fixed;inset:16px;display:grid;grid-template-rows:40px minmax(0,1fr) 30px;background:var(--win);border-radius:14px;box-shadow:0 30px 90px -30px rgba(0,0,0,.55),0 0 0 1px var(--line);overflow:hidden}
+.bar{display:flex;align-items:center;gap:12px;padding:0 14px;border-bottom:1px solid var(--line)}
+.dots{display:flex;gap:7px}.dots i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
+.tabs{display:flex;gap:4px;margin-left:10px}
+.tab{font:500 12px var(--mono);color:var(--muted);padding:5px 12px;border-radius:7px}
+.tab.on{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
+.bar .grow{flex:1}
+.bar a,.bar button.ib{border:0;background:none;color:var(--muted);text-decoration:none;font-size:12px;display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:7px}
+.bar a:hover,.bar button.ib:hover{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
+.body{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:0}
+.term{min-width:0;min-height:0;overflow:auto;padding:16px 20px 20px;font:400 13px/1.62 var(--mono);color:var(--t-ink);background:var(--t-bg);cursor:text;scrollbar-width:thin}
+.term .l{white-space:pre-wrap;word-break:break-word}
+.d{color:var(--t-dim)}.a{color:var(--t-acc)}.b{color:var(--t-blue)}.r{color:var(--t-red)}.y{color:var(--t-yel)}.m{color:var(--t-mag)}.bo{font-weight:500}
+.diff-a{color:var(--t-acc);background:color-mix(in srgb,var(--t-acc) 10%,transparent)}.diff-d{color:var(--t-red);background:color-mix(in srgb,var(--t-red) 10%,transparent)}
+.prompt{display:flex;gap:8px;align-items:baseline}
+.prompt input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;color:var(--t-ink);caret-color:var(--t-acc);padding:0}
+.box{border:1px solid color-mix(in srgb,var(--t-dim) 45%,transparent);border-radius:8px;padding:8px 12px;margin:6px 0;display:inline-block;min-width:min(560px,100%)}
+.spin::before{content:"⠋";display:inline-block;width:1.2em;color:var(--t-acc);animation:sp .8s steps(8) infinite}
+@keyframes sp{0%{content:"⠋"}12%{content:"⠙"}25%{content:"⠹"}37%{content:"⠸"}50%{content:"⠼"}62%{content:"⠴"}75%{content:"⠦"}87%{content:"⠧"}}
+.pbar{display:inline-block;width:220px;height:9px;border:1px solid var(--t-dim);border-radius:2px;vertical-align:-1px;position:relative;overflow:hidden}
+.pbar i{position:absolute;inset:0;width:var(--p,0%);background:repeating-linear-gradient(90deg,var(--t-acc) 0 6px,transparent 6px 8px);transition:width .2s}
+.btn-k{display:inline-block;border:1px solid var(--t-dim);border-radius:5px;padding:0 6px;margin:0 2px;cursor:pointer;color:var(--t-ink)}
+.btn-k:hover{border-color:var(--t-acc);color:var(--t-acc)}
+/* panel de bit */
+.pet{border-left:1px solid var(--line);display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;background:color-mix(in srgb,var(--t-bg) 70%,var(--bg))}
+.pet-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);font:500 12px var(--mono);color:var(--muted)}
+.pet-h b{color:var(--ink);font-weight:500}.pet-h .grow{flex:1}
+.lv{color:var(--t-acc)}
+.stage{position:relative;min-height:0;display:grid;place-items:center}
+.stage>[data-element-ascii]{width:100%;height:100%;max-height:440px}
+.mood{position:absolute;left:16px;right:16px;top:12px;display:flex;justify-content:space-between;font:500 11px var(--mono);color:var(--muted)}
+.say{position:absolute;left:18px;right:18px;bottom:14px;font:400 12.5px/1.45 var(--mono);color:var(--t-ink);text-align:center;min-height:2.9em}
+.pet-f{padding:12px 16px 14px;border-top:1px solid var(--line);display:grid;gap:10px}
+.xp{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font:500 11px var(--mono);color:var(--muted)}
+.xp u{height:8px;border-radius:2px;background:color-mix(in srgb,var(--t-dim) 25%,transparent);position:relative;overflow:hidden}
+.xp u::after{content:"";position:absolute;inset:0;width:var(--x,0%);background:var(--t-acc);transition:width .6s cubic-bezier(.2,.9,.3,1)}
+.forms{display:flex;gap:6px;flex-wrap:wrap}
+.f{font:500 11px var(--mono);border:1px solid var(--line);border-radius:6px;padding:3px 8px;color:var(--faint);background:none}
+.f.on{color:var(--ink);border-color:color-mix(in srgb,var(--t-acc) 60%,transparent)}
+.f.cur{background:var(--sel)}
+.f:disabled{cursor:default;opacity:.55}
+.status{display:flex;align-items:center;gap:16px;padding:0 14px;border-top:1px solid var(--line);font:500 11px var(--mono);color:var(--muted)}
+.status .grow{flex:1}.status b{color:var(--t-acc);font-weight:500}
+@media (max-width:980px){.body{grid-template-columns:1fr}.pet{display:none}.shell{inset:0;border-radius:0}}
+</style>
+<script defer src="../components/ascii/element-ascii.js"></script>
+</head>
+<body>
+<div class="shell">
+  <div class="bar"><span class="dots"><i></i><i></i><i></i></span>
+    <div class="tabs"><span class="tab on">bit — ~/aldea-api</span><span class="tab">zsh</span><span class="tab">pnpm dev</span></div>
+    <span class="grow"></span>
+    <button class="ib" id="theme" type="button">◐ tema</button>
+    <a href="../ascii.html#ejemplos">← ASCII</a>
+  </div>
+  <div class="body">
+    <section class="term" id="term" aria-label="Terminal" aria-live="polite">
+      <div id="out"></div>
+      <div class="prompt"><span><span class="a">~/aldea-api</span> <span class="m">main</span> <span class="d">❯</span></span><input id="in" autocomplete="off" spellcheck="false" aria-label="Comando"></div>
+    </section>
+    <aside class="pet" aria-label="bit">
+      <div class="pet-h"><b>bit</b><span class="lv" id="lvl">nv. 1</span><span class="grow"></span><span id="phase">en reposo</span></div>
+      <div class="stage">
+        <div id="bit" data-element-ascii data-ascii-form="brackets" aria-label="bit, el avatar ASCII"></div>
+        <div class="mood"><span id="task">—</span><span id="streak">racha 0</span></div>
+        <div class="say" id="say"></div>
+      </div>
+      <div class="pet-f">
+        <div class="xp"><span>XP</span><u id="xp"></u><span id="xpn">0/100</span></div>
+        <div class="forms" id="forms" aria-label="Figuras desbloqueadas"></div>
+      </div>
+    </aside>
+  </div>
+  <div class="status"><span><b>●</b> bit 0.9 · modelo simulado</span><span>node 22.4 · pnpm 9</span><span class="grow"></span><span id="keys">0 teclas</span><span>sin conexión externa</span></div>
+</div>
+<script>
+addEventListener('DOMContentLoaded', () => {
+  'use strict';
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const bit = ElementUI.ASCII.get($('#bit'));
+  const out = $('#out'), inp = $('#in'), term = $('#term');
+  const isDark = () => document.documentElement.dataset.theme === 'dark';
+  $('#theme').onclick = () => { const d = document.documentElement; d.dataset.theme = isDark() ? 'light' : 'dark'; try { localStorage.setItem('eui-theme', d.dataset.theme); } catch (e) {} paintBody(); };
+  term.addEventListener('mouseup', () => { if (!getSelection().toString()) inp.focus(); });
+
+  /* ---------- el cuerpo de bit: figura y material según lo que hace ---------- */
+  const LOOK = {
+    idle:    { form: 'brackets', material: 'pixel', state: 'idle' },
+    read:    { form: 'brackets', material: 'wire', state: 'searching' },
+    think:   { form: 'matrix', material: 'holo', state: 'thinking' },
+    write:   { form: 'split', material: 'pixel', state: 'writing' },
+    test:    { form: 'matrix', material: 'pixel', state: 'loading' },
+    broken:  { form: 'skull', material: 'pixel', state: 'error' },
+    ok:      { form: 'flower', material: 'iris', state: 'success' },
+    music:   { form: 'note', material: 'pixel', state: 'music' },
+    sleep:   { form: 'snail', material: 'pearl', state: 'off' }
+  };
+  const PHASE = { idle: 'en reposo', read: 'leyendo', think: 'pensando', write: 'escribiendo', test: 'probando', broken: 'algo se rompió', ok: 'listo', music: 'siguiendo tu tecleo', sleep: 'durmiendo' };
+  let look = 'idle', lockForm = null;
+  function paintBody() { bit.configure({ pixelPalette: 'custom', pixelColor: isDark() ? '#3f8f78' : '#2f6f5d', eyeColor: '#fef7ce', eqColor: isDark() ? '#5fd3a5' : '#2d8f6f' }); }
+  function be(k, { expression } = {}) {
+    look = k; const L = LOOK[k];
+    bit.configure({ form: lockForm && k === 'idle' ? lockForm : L.form, material: L.material });
+    bit.setState(L.state); if (expression) bit.setExpression(expression);
+    $('#phase').textContent = PHASE[k];
+  }
+  paintBody(); be('idle');
+  function say(t) { $('#say').textContent = t; }
+
+  /* ---------- salida de la terminal ---------- */
+  const line = (html, cls = '') => { const d = document.createElement('div'); d.className = 'l ' + cls; d.innerHTML = html; out.appendChild(d); term.scrollTop = term.scrollHeight; return d; };
+  const echo = c => line(`<span class="a">~/aldea-api</span> <span class="m">main</span> <span class="d">❯</span> ${esc(c)}`);
+  async function typeOut(html, speed = 6) { const d = line(''); const tmp = document.createElement('div'); tmp.innerHTML = html; const txt = tmp.textContent; for (let i = 0; i <= txt.length; i += 3) { d.textContent = txt.slice(0, i); term.scrollTop = term.scrollHeight; await wait(speed); } d.innerHTML = html; }
+  function spinner(text) { const d = line(`<span class="spin"></span>${esc(text)}`); return { set: t => d.innerHTML = `<span class="spin"></span>${esc(t)}`, done: (t, cls = 'a') => d.innerHTML = `<span class="${cls}">${cls === 'r' ? '✗' : '✓'}</span> ${esc(t)}` }; }
+
+  /* ---------- sistema de archivos de ejemplo ---------- */
+  const FS = {
+    'package.json': '{\n  "name": "aldea-api",\n  "scripts": { "dev": "tsx watch src/server.ts", "test": "vitest run" }\n}',
+    'src/server.ts': "import Fastify from 'fastify';\nimport { reservas } from './routes/reservas';\n\nconst app = Fastify();\napp.register(reservas, { prefix: '/reservas' });\nawait app.listen({ port: 5173 });",
+    'src/services/reservas.ts': "export function seSolapan(a, b) {\n  return a.espacio === b.espacio && a.inicio < b.fin && b.inicio > a.fin;\n}",
+    'src/utils/fechas.ts': "export const minutos = (ms: number) => Math.round(ms / 60000);",
+    'tests/reservas.test.ts': "it('detecta reservas que se solapan', () => {\n  expect(seSolapan(r(9, 11), r(10, 12))).toBe(true);\n});",
+    'README.md': '# aldea-api\nAPI de reservas de Aldea Coworking.'
+  };
+  let fixed = false;
+
+  /* ---------- progreso: XP, niveles, racha y figuras desbloqueadas ---------- */
+  const UNLOCK = [['brackets', 'llaves', 1], ['matrix', 'hexágono', 1], ['snail', 'caracol', 2], ['split', 'prisma', 2], ['flower', 'roseta', 3], ['note', 'nota', 3], ['treble', 'clave de sol', 4], ['skull', 'calavera', 4], ['orion', 'orión', 5]];
+  let xp = 0, level = 1, streak = 0, keys = 0;
+  function paintXP() {
+    const need = level * 100; $('#xp').style.setProperty('--x', Math.min(100, xp / need * 100) + '%'); $('#xpn').textContent = `${xp}/${need}`; $('#lvl').textContent = 'nv. ' + level; $('#streak').textContent = 'racha ' + streak;
+    $('#forms').innerHTML = UNLOCK.map(([k, n, l]) => `<button class="f ${l <= level ? 'on' : ''} ${(lockForm || 'brackets') === k ? 'cur' : ''}" data-k="${k}" ${l <= level ? '' : 'disabled'} title="${l <= level ? 'Usar en reposo' : 'Nivel ' + l}">${l <= level ? n : '🔒 nv.' + l}</button>`).join('');
+  }
+  $('#forms').addEventListener('click', async e => { const b = e.target.closest('.f.on'); if (!b) return; lockForm = b.dataset.k; await materialize(); paintXP(); });
+  async function gain(n, why) {
+    xp += n; streak++; line(`<span class="y">+${n} XP</span> <span class="d">· ${esc(why)}</span>`);
+    if (xp >= level * 100) {
+      xp -= level * 100; level++;
+      const nw = UNLOCK.filter(u => u[2] === level).map(u => u[1]);
+      line(`<span class="a bo">▲ bit sube a nivel ${level}</span>${nw.length ? ` <span class="d">· desbloquea: ${nw.join(', ')}</span>` : ''}`);
+      bit.disperse(); await wait(900); lockForm = UNLOCK.find(u => u[2] === level)?.[0] || lockForm; be('idle'); bit.assemble(); bit.setExpression('feliz');
+      say(`¡Nivel ${level}! Mira mi nueva forma.`);
+    }
+    paintXP();
+  }
+  async function materialize() { bit.disperse(); await wait(800); be('idle'); bit.assemble(); }
+  paintXP();
+
+  /* ---------- comandos ---------- */
+  const HIST = []; let hi = 0, busy = false;
+  const CMDS = {
+    help: async () => {
+      line(`<div class="box"><span class="bo">bit</span> <span class="d">— agente de programación (simulado) · terminal real sobre archivos de ejemplo</span>
+<span class="a">bit fix</span>          encuentra y arregla las pruebas que fallan
+<span class="a">bit explain</span> <span class="d">&lt;archivo&gt;</span>  explica un archivo
+<span class="a">bit review</span>       revisa los cambios sin confirmar
+<span class="a">bit beat</span>         tu tecleo se vuelve un ecualizador · <span class="d">esc para salir</span>
+<span class="a">bit pet</span> · <span class="a">bit sleep</span> · <span class="a">bit wake</span>
+<span class="b">ls</span> · <span class="b">cat</span> <span class="d">&lt;archivo&gt;</span> · <span class="b">git status</span> · <span class="b">pnpm test</span> · <span class="b">clear</span></div>`);
+    },
+    ls: async () => line(Object.keys(FS).map(f => f.includes('/') ? `<span class="b">${esc(f)}</span>` : esc(f)).join('   ')),
+    cat: async a => { const f = FS[a] != null ? a : Object.keys(FS).find(k => k.endsWith(a || '')); if (!a || !f) return line(`<span class="r">cat: ${esc(a || '')}: no existe</span>`); line(`<span class="d">── ${esc(f)}</span>\n${esc(FS[f])}`); },
+    clear: async () => { out.innerHTML = ''; },
+    'git status': async () => line(fixed ? 'On branch main\nChanges not staged:\n  <span class="r">modified:   src/services/reservas.ts</span>' : 'On branch main\nnothing to commit, working tree clean'),
+    'pnpm test': async () => runTests(false),
+    'bit fix': async () => fix(),
+    'bit explain': async a => explain(a || 'src/services/reservas.ts'),
+    'bit review': async () => review(),
+    'bit beat': async () => beat(),
+    'bit pet': async () => { be('idle', { expression: 'feliz' }); say('(╯✧▽✧)╯ gracias'); line('<span class="d">bit está contento.</span>'); setTimeout(() => bit.setExpression('neutral'), 2000); },
+    'bit sleep': async () => { be('sleep'); say('zzz… escribe «bit wake» para despertarme'); line('<span class="d">bit duerme. Sus piezas se vuelven nácar.</span>'); },
+    'bit wake': async () => { await materialize(); say('¡Aquí estoy!'); bit.setExpression('sorpresa'); setTimeout(() => bit.setExpression('neutral'), 1200); },
+    exit: async () => { bit.disperse(); line('<span class="d">bit se desmaterializa. Escribe «bit» para volver.</span>'); $('#phase').textContent = 'fuera'; },
+    bit: async () => { line('<span class="d">Iniciando bit…</span>'); bit.disperse(); await wait(300); be('idle'); bit.assemble(); say('Hola. Escribe «help» o «bit fix».'); }
+  };
+  async function run(raw) {
+    const c = raw.trim(); if (!c) return; echo(c); HIST.push(c); hi = HIST.length;
+    const key = Object.keys(CMDS).sort((a, b) => b.length - a.length).find(k => c === k || c.startsWith(k + ' '));
+    if (!key) {
+      be('think'); await wait(500); be('idle', { expression: 'duda' }); setTimeout(() => bit.setExpression('neutral'), 1500);
+      return line(`<span class="r">zsh: comando no encontrado: ${esc(c.split(' ')[0])}</span> <span class="d">· prueba</span> <span class="btn-k" data-run="help">help</span>`);
+    }
+    busy = true; inp.disabled = true;
+    try { await CMDS[key](c.slice(key.length).trim()); } finally { busy = false; inp.disabled = false; inp.focus(); }
+  }
+  out.addEventListener('click', e => { const b = e.target.closest('[data-run]'); if (b && !busy) run(b.dataset.run); });
+  inp.addEventListener('keydown', e => {
+    if (beating) { e.preventDefault(); return; }
+    if (e.key === 'Enter') { const v = inp.value; inp.value = ''; run(v); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); if (hi > 0) inp.value = HIST[--hi]; }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); inp.value = hi < HIST.length - 1 ? HIST[++hi] : (hi = HIST.length, ''); }
+    else if (e.key === 'Tab') { e.preventDefault(); const v = inp.value, m = [...Object.keys(CMDS), ...Object.keys(FS).map(f => 'cat ' + f)].find(k => k.startsWith(v) && k !== v); if (m) inp.value = m; }
+  });
+
+  /* ---------- tareas del agente ---------- */
+  async function runTests(afterFix) {
+    be('test'); $('#task').textContent = 'vitest';
+    const d = line('<span class="d">RUN v2.1.4</span>  <span class="pbar"><i></i></span> <span class="d">0/12</span>'), pp = d.lastElementChild;
+    for (let i = 1; i <= 12; i++) { await wait(120); d.querySelector('i').style.setProperty('--p', i / 12 * 100 + '%'); pp.textContent = `${i}/12`; }
+    if (!fixed) {
+      line(`<span class="r">✗ reservas › detecta reservas que se solapan</span>\n  <span class="d">expected</span> false <span class="d">to be</span> true\n  <span class="d">❯ tests/reservas.test.ts:2</span>\n\n<span class="r bo">Tests  1 failed</span> | <span class="a">11 passed</span>`);
+      be('broken'); say('Una prueba falla. «bit fix» y lo miro.'); streak = 0; paintXP(); return false;
+    }
+    line('<span class="a bo">Tests  12 passed</span> <span class="d">(1.8s)</span>'); be('ok'); say('Todo verde ✓'); setTimeout(() => look === 'ok' && be('idle'), 2600); return true;
+  }
+  async function fix() {
+    $('#task').textContent = 'bit fix';
+    if (fixed) { line('<span class="d">No hay pruebas que fallen. Nada que arreglar.</span>'); be('idle', { expression: 'guino' }); return; }
+    be('read'); say('Leyendo el proyecto…');
+    let sp = spinner('Buscando pruebas que fallen'); await wait(900); sp.done('1 prueba falla: tests/reservas.test.ts');
+    sp = spinner('Leyendo src/services/reservas.ts'); await wait(900); sp.done('Leí 3 archivos relacionados');
+    be('think'); say('Pensando en la causa…'); sp = spinner('Analizando'); await wait(1400);
+    sp.done('Causa: seSolapan() compara b.inicio > a.fin; debería ser <');
+    be('write'); say('Escribo el arreglo.');
+    await typeOut('<span class="d">── src/services/reservas.ts</span>');
+    line('<span class="diff-d">-   return a.espacio === b.espacio &amp;&amp; a.inicio &lt; b.fin &amp;&amp; b.inicio &gt; a.fin;</span>');
+    await wait(300);
+    line('<span class="diff-a">+   return a.espacio === b.espacio &amp;&amp; a.inicio &lt; b.fin &amp;&amp; b.inicio &lt; a.fin;</span>');
+    FS['src/services/reservas.ts'] = FS['src/services/reservas.ts'].replace('b.inicio > a.fin', 'b.inicio < a.fin'); fixed = true;
+    await wait(500);
+    line('<span class="d">¿Aplicado. Corro las pruebas?</span> <span class="btn-k" data-run="pnpm test">pnpm test</span>');
+    sp = spinner('Verificando'); await wait(300); sp.done('Arreglo aplicado en 1 archivo');
+    const ok = await runTests(true); if (ok) await gain(60, 'arreglaste una prueba');
+  }
+  async function explain(a) {
+    const f = Object.keys(FS).find(k => k.endsWith(a)); if (!f) return line(`<span class="r">bit: no encuentro ${esc(a)}</span>`);
+    be('read'); $('#task').textContent = 'explain'; say('Leyendo ' + f.split('/').pop());
+    await wait(900); be('think'); await wait(900); be('idle');
+    const ex = {
+      'src/services/reservas.ts': 'Define <span class="a">seSolapan(a, b)</span>: dos reservas chocan si son del mismo espacio y cada una empieza antes de que la otra termine. Lo usa <span class="b">crearReserva()</span> para devolver 409.',
+      'src/server.ts': 'Arranca Fastify en el puerto 5173 y monta las rutas de reservas bajo <span class="b">/reservas</span>.',
+      'package.json': 'Dos scripts: <span class="a">dev</span> (recarga al guardar con tsx) y <span class="a">test</span> (vitest una vez).'
+    }[f] || 'Archivo pequeño de utilidades sin efectos secundarios.';
+    await typeOut(`<div class="box"><span class="d">${esc(f)}</span>\n${ex}</div>`, 4); await gain(15, 'aprendiste algo');
+  }
+  async function review() {
+    $('#task').textContent = 'review'; be('read'); say('Revisando cambios…'); await wait(1000);
+    if (!fixed) { be('idle'); return line('<span class="d">No hay cambios sin confirmar.</span>'); }
+    be('think'); await wait(900); be('ok');
+    line(`<div class="box"><span class="a">✓</span> 1 archivo · +1 −1\n<span class="a">✓</span> Las pruebas pasan\n<span class="y">!</span> Sugerencia: añade un caso para reservas contiguas (10–11 y 11–12)\n<span class="d">commit sugerido:</span> fix: detectar reservas que se solapan</div>`);
+    await gain(25, 'revisión completada');
+  }
+
+  /* ---------- bit beat: el tecleo como ecualizador (señal calculada aquí, enviada con setSignal) ---------- */
+  let beating = false, lv = new Array(24).fill(0), energy = 0, beatT = 0;
+  async function beat() {
+    beating = true; be('music'); $('#task').textContent = 'beat';
+    line('<span class="d">Teclea lo que quieras: cada tecla sube una banda (según la letra) y Enter es un golpe. </span><span class="btn-k" data-run="__stop">esc</span> <span class="d">para salir.</span>');
+    say('Teclea: cada letra es una banda.');
+    inp.placeholder = 'teclea para tocar…';
+  }
+  function stopBeat() { beating = false; inp.placeholder = ''; bit.setSignal(null); be('idle'); line('<span class="d">Fin del ritmo.</span>'); gain(10, 'sesión de ritmo'); }
+  CMDS.__stop = async () => stopBeat();
+  addEventListener('keydown', e => {
+    keys++; $('#keys').textContent = keys + ' teclas';
+    if (!beating) return;
+    if (e.key === 'Escape') return stopBeat();
+    if (e.key === 'Enter') { beatT = 1; energy = 1; return; }
+    const c = (e.key.length === 1 ? e.key.toLowerCase().charCodeAt(0) : 32) % 24;
+    for (let i = 0; i < 24; i++) lv[i] = Math.min(1, lv[i] + Math.max(0, 1 - Math.abs(i - c) / 3) * .5);
+    energy = Math.min(1, energy + .15);
+  }, true);
+  setInterval(() => {
+    if (!beating) return;
+    for (let i = 0; i < 24; i++) lv[i] *= .86; energy *= .9; beatT *= .7;
+    bit.setSignal({ levels: lv, bass: (lv[0] + lv[1] + lv[2]) / 3, beat: beatT > .5 ? 1 : 0, energy });
+  }, 50);
+
+  /* ---------- bienvenida ---------- */
+  (async () => {
+    line('<span class="d">Last login: hoy en ttys004</span>');
+    await wait(300); echo('bit');
+    bit.disperse(); await wait(500); be('idle'); bit.assemble();
+    await typeOut(`<span class="a bo">bit</span> <span class="d">0.9 · agente de programación · simulado, sin conexión</span>`);
+    line(`<span class="d">Prueba</span> <span class="btn-k" data-run="bit fix">bit fix</span> <span class="btn-k" data-run="bit explain src/services/reservas.ts">bit explain</span> <span class="btn-k" data-run="bit beat">bit beat</span> <span class="btn-k" data-run="help">help</span>`);
+    say('Hola, soy bit. Tengo una prueba rota para ti.'); inp.focus();
+  })();
+});
+</script>
+</body>
+</html>

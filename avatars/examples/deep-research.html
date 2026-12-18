@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Concepto: Xenón como avatar de Deep Research · Element Avatars</title>
+<link rel="icon" href="../../assets/favicon.svg">
+<script>
+  (function () {
+    var d = document.documentElement, t;
+    try { t = localStorage.getItem('eui-theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    d.dataset.theme = t;
+    addEventListener('message', function (e) { if (e.data && (e.data.euiTheme === 'light' || e.data.euiTheme === 'dark')) d.dataset.theme = e.data.euiTheme; });
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../components/xenon/element-xenon.css">
+<style>
+/* Concepto: Xenón como la cara de un agente de investigación profunda (Deep Research): propone un plan que apruebas,
+   lanza subagentes que leen sitios en paralelo (los cubos vuelan a cada fuente), piensa en voz alta y escribe un
+   informe con citas, gráfico y conclusión. El tema y las fuentes son inventados (dominios .ejemplo). */
+:root{--font:"Hanken Grotesk",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;
+  --bg:#f3f4f7;--panel:#fff;--ink:#16181d;--dim:#5f6672;--faint:#a3a9b3;--line:rgba(22,24,29,.09);--soft:#f5f6f9;
+  --acc:#3d6ee0;--acc-soft:rgba(61,110,224,.1);--ok:#2a9d63;--warn:#c48a12;color-scheme:light}
+:root[data-theme="dark"]{--bg:#0b0c0f;--panel:#14161b;--ink:#eceef2;--dim:#8f96a2;--faint:#5a616c;--line:rgba(236,238,242,.08);--soft:#1a1d23;
+  --acc:#7fa3ff;--acc-soft:rgba(127,163,255,.13);--ok:#6fd19c;--warn:#f0bd55;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;height:100%}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:400 14.5px/1.5 var(--font);-webkit-font-smoothing:antialiased;overflow:hidden}
+button,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.app{position:fixed;top:calc(var(--concept-h,30px) + 14px);left:14px;right:14px;bottom:14px;display:grid;grid-template-columns:480px minmax(0,1fr);gap:14px}
+.left{background:var(--panel);border-radius:20px;box-shadow:0 0 0 1px var(--line);display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+.top{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px;align-items:center;padding:8px 16px 8px 8px;border-bottom:1px solid var(--line)}
+.xe{width:150px;height:150px;position:relative}.xe>[data-element-xenon]{position:absolute;inset:0}
+.top b{display:block;font-size:17px}.top small{color:var(--dim);font-size:13px;display:block}
+.stages{display:flex;gap:4px;margin-top:10px}
+.stages span{flex:1;height:4px;border-radius:2px;background:var(--line)}.stages span.on{background:var(--acc);animation:pl 1.2s ease-in-out infinite}.stages span.done{background:var(--acc)}
+@keyframes pl{50%{opacity:.45}}
+.stl{display:flex;justify-content:space-between;font:500 10.5px var(--mono);color:var(--faint);margin-top:5px;letter-spacing:.04em}
+.ms{overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin}
+.u{align-self:flex-end;max-width:88%;background:var(--acc);color:#fff;border-radius:18px 18px 6px 18px;padding:9px 13px}
+.a{max-width:94%}
+.card{border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--panel)}
+.card h4{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:8px}
+.card h4 small{margin-left:auto;font:500 11px var(--mono);color:var(--dim)}
+.plan ol{margin:0;padding-left:20px;display:grid;gap:4px}
+.plan ol[contenteditable="true"]{outline:2px dashed var(--acc);outline-offset:6px;border-radius:4px}
+.row{display:flex;gap:8px;margin-top:12px}
+.row button{border:1px solid var(--line);background:none;border-radius:999px;padding:7px 14px;font-weight:600;font-size:13px}
+.row button.y{background:var(--acc);color:#fff;border-color:transparent}
+.row button:disabled{opacity:.45;cursor:default}
+.sites{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.site{border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-size:12px;position:relative;transition:border-color .2s,opacity .3s;opacity:.5}
+.site b{display:block;font-weight:600;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.site span{color:var(--dim);font:500 10.5px var(--mono)}
+.site.t-busy{opacity:1;border-color:var(--ed,var(--acc));box-shadow:0 0 0 2px color-mix(in srgb,var(--ed,var(--acc)) 25%,transparent)}
+.site.t-done{opacity:1}
+.site.no{opacity:.55;text-decoration:line-through;text-decoration-color:var(--faint)}
+.site i{position:absolute;right:8px;top:7px;font-style:normal;font-size:11px}
+.thoughts{font-size:13px;color:var(--dim);display:grid;gap:5px}
+.thoughts p{margin:0;padding-left:14px;position:relative;animation:in .35s ease both}
+.thoughts p::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--faint)}
+@keyframes in{from{opacity:0;transform:translateY(4px)}}
+.inp{border-top:1px solid var(--line);padding:10px 12px 12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chips button{border:1px solid var(--line);background:none;border-radius:999px;padding:5px 11px;font-size:12.5px;color:var(--dim);text-align:left}
+.chips button:hover{color:var(--ink);border-color:var(--faint)}
+.chips button:disabled{opacity:.4;cursor:default}
+.mode{display:inline-flex;align-items:center;gap:6px;font:500 11.5px var(--mono);color:var(--acc);background:var(--acc-soft);border-radius:999px;padding:4px 10px;margin-bottom:8px}
+/* informe */
+.doc{background:var(--panel);border-radius:20px;box-shadow:0 0 0 1px var(--line);display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+.dh{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);font-size:13px;color:var(--dim)}
+.dh b{color:var(--ink);font-size:14px}.dh .sp{flex:1}
+.dh button{border:1px solid var(--line);background:none;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600}
+.dh button:disabled{opacity:.4;cursor:default}
+.paper{overflow:auto;padding:34px 48px 60px;scrollbar-width:thin}
+.paper .empty{height:100%;display:grid;place-items:center;text-align:center;color:var(--dim)}
+.paper .empty b{display:block;color:var(--ink);font-size:17px}
+.paper h1{font-size:28px;line-height:1.15;letter-spacing:-.02em;margin:0 0 6px}
+.paper .meta{color:var(--dim);font-size:13px;margin-bottom:22px}
+.paper h2{font-size:17px;margin:24px 0 6px}
+.paper p{margin:0;max-width:68ch}
+.paper p.t-busy{background:color-mix(in srgb,var(--ed,var(--acc)) 8%,transparent);border-radius:6px}
+.paper sup{color:var(--acc);font-weight:700;font-size:11px;margin-left:1px}
+.typing::after{content:"";display:inline-block;width:2px;height:1em;background:var(--ed,var(--acc));margin-left:2px;vertical-align:-2px;animation:pl .7s steps(1) infinite}
+.chart{display:grid;gap:8px;max-width:520px;margin:10px 0 4px}
+.bar{display:grid;grid-template-columns:96px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:13px}
+.bar div{height:14px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar div i{display:block;height:100%;width:0;background:var(--acc);border-radius:4px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.bar.win div i{background:var(--ok)}
+.bar b{font:600 12px var(--mono);text-align:right}
+table{border-collapse:collapse;font-size:13px;margin:8px 0;min-width:420px}
+th,td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left}th{color:var(--dim);font-weight:600}
+.verdict{margin-top:20px;border-left:3px solid var(--ok);padding:10px 14px;background:color-mix(in srgb,var(--ok) 8%,transparent);border-radius:0 10px 10px 0;max-width:68ch}
+.refs{margin-top:22px;font-size:12.5px;color:var(--dim)}.refs ol{padding-left:22px;margin:4px 0}
+.theme{border:0!important}
+@media (max-width:1000px){.app{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 46%}}
+@media (max-width:600px){.top{grid-template-columns:104px minmax(0,1fr)}.xe{width:104px;height:104px}.top small{font-size:12px}.dh{flex-wrap:wrap;gap:6px;padding:10px 12px}.paper{padding:20px 16px 40px}.paper h1{font-size:22px}table{min-width:0;width:100%;font-size:12px}.sites{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-concept-product="Gemini Deep Research" data-concept-owner="Google" data-concept-back="../xenon.html#ejemplos">
+<div class="app">
+  <section class="left" aria-label="Investigación">
+    <div class="top">
+      <div class="xe"><div id="xenon" data-element-xenon data-xenon-face="true" data-xenon-label="Xenón" data-xenon-task-cost="0.4" data-xenon-sleep="120"></div></div>
+      <div><b>Investigación profunda</b><small id="stT">Escribe una pregunta difícil: arma un plan, lee decenas de fuentes y te entrega un informe.</small>
+        <div class="stages" id="stages"><span></span><span></span><span></span><span></span></div>
+        <div class="stl"><span>PLAN</span><span>BUSCAR</span><span>PENSAR</span><span>INFORME</span></div></div>
+    </div>
+    <div class="ms" id="ms" aria-live="polite"></div>
+    <div class="inp">
+      <span class="mode">✦ Investigación profunda</span>
+      <div class="chips" id="chips"><button type="button" data-go>¿Dónde abrimos la segunda sede de Aldea Coworking: Chapinero, Usaquén o El Poblado?</button></div>
+    </div>
+  </section>
+  <section class="doc" aria-label="Informe">
+    <div class="dh"><b>Informe</b><span id="docS">sin empezar</span><span class="sp"></span><button type="button" id="listen" disabled>Escuchar resumen</button><button type="button" id="export" disabled>Exportar .md</button><button type="button" class="theme" id="theme">◐</button></div>
+    <div class="paper" id="paper"><div class="empty"><div><b>El informe aparece aquí</b>con sus citas, mientras se escribe.</div></div></div>
+  </section>
+</div>
+<script defer src="../components/xenon/element-xenon.js?v=1.5.1"></script>
+<script>
+addEventListener('DOMContentLoaded', () => {
+  'use strict';
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const rgb = c => Array.isArray(c) ? `rgb(${c.join(',')})` : c;
+  const xe = ElementUI.Xenon.get($('#xenon'));
+  $('#theme').onclick = () => { const d = document.documentElement; d.dataset.theme = d.dataset.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('eui-theme', d.dataset.theme); } catch (e) {} };
+  // el destino en el que trabaja cada subagente se marca con su color
+  xe.on('task-start', d => { if (d.target instanceof Element) { d.target.style.setProperty('--ed', rgb(d.agent.color)); d.target.classList.add('t-busy'); } });
+  xe.on('task', d => { if (d.target instanceof Element) { d.target.classList.remove('t-busy'); d.target.classList.add('t-done'); } });
+
+  const ms = $('#ms');
+  const add = (cls, html) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; ms.appendChild(d); ms.scrollTop = 1e6; return d; };
+  const stage = i => $$('#stages span').forEach((s, k) => s.className = k < i ? 'done' : k === i ? 'on' : '');
+  const st = t => { $('#stT').textContent = t; };
+  async function typeIn(el, text, speed = 12) { el.classList.add('typing'); for (let i = 0; i <= text.length; i += 2) { el.textContent = text.slice(0, i); await wait(speed); } el.textContent = text; el.classList.remove('typing'); }
+
+  /* ---------- fuentes de ejemplo ---------- */
+  const SITES = [
+    { g: 0, t: 'Encuesta a 214 miembros de Aldea', d: 'interno.ejemplo', f: 'El 41 % usaría una sede en Chapinero, el 33 % en Usaquén y el 12 % en El Poblado.' },
+    { g: 0, t: 'Lista de espera · sede actual', d: 'interno.ejemplo', f: '86 personas en espera; 31 viven o trabajan en Usaquén.' },
+    { g: 0, t: 'Búsquedas de «coworking» por barrio', d: 'tendencias.ejemplo', f: 'Usaquén crece 22 % en un año; Chapinero se mantiene estable.' },
+    { g: 0, t: 'Blog: los 10 mejores barrios para emprender', d: 'blog.ejemplo', no: 'sin datos verificables' },
+    { g: 1, t: 'Arriendos de oficinas 2026 · Bogotá', d: 'inmuebles.ejemplo', f: 'Arriendo medio por m²: Chapinero $78.000, Usaquén $64.000.' },
+    { g: 1, t: 'Arriendos de oficinas 2026 · Medellín', d: 'inmuebles.ejemplo', f: 'El Poblado: $71.000 por m².' },
+    { g: 1, t: 'Costos de adecuación por m²', d: 'obras.ejemplo', f: 'Adecuar cuesta parecido en las tres zonas (±6 %).' },
+    { g: 1, t: 'Foro: precios de oficinas (2019)', d: 'foro.ejemplo', no: 'de 2019, desactualizado' },
+    { g: 2, t: 'Mapa de coworkings existentes', d: 'mapas.ejemplo', f: 'A 1 km: 11 coworkings en Chapinero, 4 en Usaquén y 9 en El Poblado.' },
+    { g: 2, t: 'Tiempos de traslado de los miembros', d: 'interno.ejemplo', f: 'Para el 58 % de los miembros, Usaquén queda a menos de 25 minutos.' },
+    { g: 2, t: 'Transporte público por zona', d: 'movilidad.ejemplo', f: 'Chapinero tiene la mejor cobertura; Usaquén, buena por la autopista y la carrera Séptima.' },
+    { g: 2, t: 'Reseñas de coworkings en El Poblado', d: 'resenas.ejemplo', f: 'Oferta madura, con precios por puesto 15 % más bajos que en Bogotá.' }
+  ];
+  const GROUPS = [['Demanda', 'coral'], ['Costos', 'ambar'], ['Competencia y acceso', 'turquesa']];
+
+  /* ---------- 1 · plan ---------- */
+  let planAgent = null;
+  async function plan() {
+    stage(0); st('Armando un plan de investigación…'); xe.setState('thinking'); await wait(1400);
+    const c = add('a card plan', `<h4>Plan de investigación <small>~3 min</small></h4><ol id="planList"><li>Medir la demanda: encuesta de miembros, lista de espera y búsquedas por barrio.</li><li>Comparar costos: arriendo por m² y adecuación en cada zona.</li><li>Revisar competencia y acceso: coworkings cercanos, traslados y transporte.</li><li>Ponderar demanda 50 %, costo 30 %, competencia 20 %.</li><li>Recomendar una zona con su nivel de confianza.</li></ol><div class="row"><button type="button" data-edit>Editar plan</button><button type="button" class="y" data-start>Iniciar investigación</button></div>`);
+    xe.setState('idle');
+    planAgent = xe.spawnAgent({ label: 'Plan', color: 'violeta' });
+    const p = planAgent ? planAgent.requestApproval({ text: '¿Inicio la investigación?' }) : Promise.resolve(true);
+    st('Revisa el plan: puedes editarlo antes de empezar.');
+    c.querySelector('[data-edit]').onclick = e => { const ol = c.querySelector('ol'), on = ol.contentEditable !== 'true'; ol.contentEditable = on; e.target.textContent = on ? 'Guardar cambios' : 'Editar plan'; if (on) ol.focus(); };
+    c.querySelector('[data-start]').onclick = () => { c.querySelector('ol').contentEditable = false; c.querySelectorAll('button').forEach(b => b.disabled = true); planAgent ? planAgent.approve() : null; };
+    if (!planAgent) await new Promise(r => c.querySelector('[data-start]').addEventListener('click', r, { once: true }));
+    await p; planAgent?.release();
+  }
+
+  /* ---------- 2 · buscar: un subagente por tema visita cada sitio ---------- */
+  const found = [];
+  async function search() {
+    stage(1); st('Buscando y leyendo sitios en paralelo…');
+    const card = add('a card', `<h4>Sitios consultados <small id="sc">0 de ${SITES.length}</small></h4><div class="sites" id="sites">${SITES.map((s, i) => `<div class="site" data-i="${i}"><b>${esc(s.t)}</b><span>${s.d}</span><i></i></div>`).join('')}</div>`);
+    const th = add('a card', '<h4>Pensamientos</h4><div class="thoughts" id="th"></div>');
+    let n = 0;
+    const thought = t => { $('#th').insertAdjacentHTML('beforeend', `<p>${esc(t)}</p>`); ms.scrollTop = 1e6; };
+    thought('Empiezo por la demanda: sin gente que quiera ir, el resto no importa.');
+    const ag = xe.spawnAgent({ label: 'Búsqueda', color: 'azul' });
+    await Promise.all(GROUPS.map(async ([name], g) => {
+      await wait(g * 350);
+      const targets = $$('#sites .site').filter(el => SITES[+el.dataset.i].g === g);
+      const work = async ({ target }) => {
+        const s = SITES[+target.dataset.i]; await wait(350 + Math.random() * 300);
+        n++; $('#sc').textContent = `${n} de ${SITES.length}`;
+        if (s.no) { target.classList.add('no'); target.querySelector('i').textContent = '✕'; target.title = 'Descartado: ' + s.no; thought(`Descarto «${s.t}»: ${s.no}.`); }
+        else { target.querySelector('i').textContent = '✓'; found.push(s); if (found.length % 3 === 1) thought(s.f); }
+      };
+      if (ag) await ag.spawnSubagent({ label: name.toLowerCase(), targets, action: 'select', taskTime: 160, work });
+      else for (const t of targets) await work({ target: t });
+    }));
+    ag?.release();
+  }
+
+  /* ---------- 3 · pensar ---------- */
+  async function think() {
+    stage(2); st('Contrastando lo que encontró…'); xe.setState('thinking');
+    const th = t => { $('#th').insertAdjacentHTML('beforeend', `<p>${esc(t)}</p>`); ms.scrollTop = 1e6; };
+    for (const t of ['Chapinero gana en demanda, pero tiene 11 coworkings a menos de 1 km y el arriendo más caro.', 'Usaquén queda cerca en demanda (33 % contra 41 %), crece más rápido y cuesta 18 % menos por m².', 'El Poblado abriría un mercado nuevo, pero casi ningún miembro actual vive allá: la demanda es una suposición.', 'Con la ponderación del plan, Usaquén sale primero.']) { th(t); await wait(1100); }
+    xe.setState('idle');
+  }
+
+  /* ---------- 4 · informe: los subagentes escriben cada sección ---------- */
+  // las citas apuntan a la posición de cada sitio en la lista de fuentes usadas
+  const num = i => found.indexOf(SITES[i]) + 1;
+  const cite = (...k) => `<sup>[${k.map(num).filter(Boolean).join(', ')}]</sup>`;
+  const SCORE = [['Usaquén', 78], ['Chapinero', 69], ['El Poblado', 47]];
+  const REPORT = [
+    ['Resumen', 'La mejor opción para la segunda sede es Usaquén. Tiene casi la misma demanda que Chapinero, crece más rápido, cuesta menos y enfrenta menos competencia. El Poblado es interesante, pero hoy no hay datos de demanda que lo respalden.'],
+    ['Demanda', 'En la encuesta, el 41 % de los miembros usaría una sede en Chapinero y el 33 % en Usaquén; solo el 12 % en El Poblado. De las 86 personas en lista de espera, 31 viven o trabajan en Usaquén, y las búsquedas de coworking en ese barrio crecieron 22 % en un año.'],
+    ['Costos', 'El arriendo medio por m² es $64.000 en Usaquén, $71.000 en El Poblado y $78.000 en Chapinero. Adecuar el espacio cuesta parecido en las tres zonas, así que la diferencia la marca el arriendo.'],
+    ['Competencia y acceso', 'Chapinero tiene 11 coworkings a menos de 1 km; Usaquén, 4. Para el 58 % de los miembros, Usaquén queda a menos de 25 minutos, y tiene buen acceso por la autopista y la carrera Séptima.']
+  ];
+  const CITES = [[0, 4, 8], [0, 1, 2], [4, 5, 6], [8, 9, 10]];   // índices en SITES
+  async function write() {
+    stage(3); st('Escribiendo el informe…'); $('#docS').textContent = 'escribiendo';
+    const refs = found.map(s => `<li>${esc(s.t)} · ${s.d}</li>`).join('');
+    $('#paper').innerHTML = `<h1>Segunda sede de Aldea Coworking: Usaquén, Chapinero o El Poblado</h1><div class="meta">Informe de investigación · ${found.length} fuentes usadas de ${SITES.length} consultadas</div>` +
+      REPORT.map(([h], i) => `<h2>${h}</h2><p data-s="${i}"></p>`).join('') +
+      `<h2>Puntaje ponderado</h2><div class="chart">${SCORE.map(([n, v], i) => `<div class="bar ${i ? '' : 'win'}"><span>${n}</span><div><i data-v="${v}"></i></div><b>${v}</b></div>`).join('')}</div>` +
+      `<table><tr><th></th><th>Demanda</th><th>Arriendo m²</th><th>Coworkings a 1 km</th></tr><tr><td>Usaquén</td><td>33 %</td><td>$64.000</td><td>4</td></tr><tr><td>Chapinero</td><td>41 %</td><td>$78.000</td><td>11</td></tr><tr><td>El Poblado</td><td>12 %</td><td>$71.000</td><td>9</td></tr></table>` +
+      `<div class="verdict" id="verdict" hidden></div><div class="refs"><b>Fuentes</b><ol>${refs}</ol></div>`;
+    const ag = xe.spawnAgent({ label: 'Redacción', color: 'verde' });
+    const paras = $$('#paper [data-s]');
+    const work = async ({ target }) => { const i = +target.dataset.s; await typeIn(target, REPORT[i][1]); target.insertAdjacentHTML('beforeend', cite(...CITES[i])); };
+    if (ag) await Promise.all([paras.slice(0, 2), paras.slice(2)].map(async (grp, g) => { await wait(g * 400); await ag.spawnSubagent({ label: 'sección ' + (g + 1), targets: grp, action: 'type', taskTime: 120, work }); }));
+    else for (const p of paras) await work({ target: p });
+    ag?.release();
+    $$('.bar i').forEach(i => i.style.width = i.dataset.v + '%');
+    const v = $('#verdict'); v.hidden = false; v.innerHTML = '<b>Recomendación: Usaquén.</b> Confianza media-alta: la demanda viene de miembros actuales. Antes de firmar, conviene validar con un piloto de 3 meses en un espacio compartido.';
+    $('#docS').textContent = 'listo'; $('#listen').disabled = false; $('#export').disabled = false;
+    stage(4); st('Informe listo. Puedes escucharlo o exportarlo.'); xe.express('feliz', 1800);
+    add('a', 'Listo: el informe está a la derecha. La recomendación es <b>Usaquén</b>, con confianza media-alta.');
+  }
+
+  $('#export').onclick = () => {
+    const md = `# Segunda sede de Aldea Coworking\n\n` + REPORT.map(([h, t], i) => `## ${h}\n\n${t} [${CITES[i].map(num).filter(Boolean).join(', ')}]\n`).join('\n') + `\n## Recomendación\n\nUsaquén · confianza media-alta.\n\n## Fuentes\n\n` + found.map((s, i) => `${i + 1}. ${s.t} (${s.d})`).join('\n') + '\n';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' })); a.download = 'informe-segunda-sede.md'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  $('#listen').onclick = () => {
+    const text = 'Recomendación: abrir la segunda sede en Usaquén. ' + REPORT[0][1];
+    if (!('speechSynthesis' in window)) { xe.setState('speaking'); setTimeout(() => xe.setState('idle'), 4000); return; }
+    speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'es-ES';
+    const v = speechSynthesis.getVoices().find(x => /^es/i.test(x.lang)); if (v) u.voice = v;
+    let pulse; u.onstart = () => { xe.setState('speaking'); pulse = setInterval(() => xe.setVoice(.3 + Math.random() * .5), 90); };
+    u.onboundary = () => xe.setVoice(1);
+    u.onend = u.onerror = () => { clearInterval(pulse); xe.setVoice(0); xe.setState('idle'); };
+    speechSynthesis.speak(u);
+  };
+
+  $('#chips').onclick = async e => {
+    const b = e.target.closest('[data-go]'); if (!b || b.disabled) return; b.disabled = true;
+    xe.animateCredits(100, .6); found.length = 0;
+    add('u', esc(b.textContent)); xe.setState('listening'); await wait(700);
+    await plan(); await search(); await think(); await write();
+    b.disabled = false;
+  };
+});
+</script>
+<script src="concepto.js"></script>
+</body>
+</html>

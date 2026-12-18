@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Concepto: ASCII como avatar de Claude Code · Element Avatars</title>
+<link rel="icon" href="../../assets/favicon.svg">
+<script>
+  (function () {
+    var d = document.documentElement, t;
+    try { t = localStorage.getItem('eui-theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    d.dataset.theme = t;
+    addEventListener('message', function (e) { if (e.data && (e.data.euiTheme === 'light' || e.data.euiTheme === 'dark')) d.dataset.theme = e.data.euiTheme; });
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../components/ascii/element-ascii.css">
+<style>
+/* Concepto: el avatar ASCII como compañero de un agente de programación en la terminal (Claude Code).
+   El avatar cambia de figura con cada herramienta: llaves al leer, constelación con subagentes, prisma al editar,
+   hexágono al ejecutar, calavera si algo falla y roseta al terminar. Se queda quieto esperando cuando pide permiso.
+   La terminal y el agente son simulados; los modos (normal, aceptar ediciones, plan) y Esc funcionan. */
+:root{--font:"Hanken Grotesk",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;
+  --bg:#e8e6e1;--win:#faf9f6;--ink:#26241f;--dim:#8a867d;--faint:#b5b1a8;--line:rgba(38,36,31,.12);
+  --acc:#c2643f;--acc-soft:rgba(194,100,63,.12);--ok:#3d8a5a;--bad:#c0453a;--add:rgba(61,138,90,.14);--del:rgba(192,69,58,.12);--blue:#3a6fc4;color-scheme:light}
+:root[data-theme="dark"]{--bg:#0b0b0a;--win:#151412;--ink:#ecebe6;--dim:#8f8b82;--faint:#5b5850;--line:rgba(236,235,230,.1);
+  --acc:#e08562;--acc-soft:rgba(224,133,98,.14);--ok:#7cc896;--bad:#ff8577;--add:rgba(124,200,150,.13);--del:rgba(255,133,119,.12);--blue:#86aef5;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;height:100%}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:400 13px/1.55 var(--mono);font-variant-ligatures:none;-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+.win{position:fixed;top:calc(var(--concept-h,30px) + 14px);left:14px;right:14px;bottom:14px;display:grid;grid-template-rows:38px minmax(0,1fr);background:var(--win);border-radius:12px;box-shadow:0 30px 90px -30px rgba(0,0,0,.5),0 0 0 1px var(--line);overflow:hidden}
+.bar{display:flex;align-items:center;gap:12px;padding:0 14px;border-bottom:1px solid var(--line);font:500 12px var(--font);color:var(--dim)}
+.dots{display:flex;gap:7px}.dots i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
+.bar .t{flex:1;text-align:center;font-family:var(--mono)}
+.bar button{border:0;background:none;color:var(--dim);padding:5px 9px;border-radius:7px}.bar button:hover{background:var(--line);color:var(--ink)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 268px;min-height:0}
+.col{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+.term{overflow:auto;padding:16px 20px 8px;scrollbar-width:thin}
+.welcome{border:1px solid var(--acc);border-radius:8px;padding:10px 14px;margin-bottom:16px;display:inline-block;max-width:100%}
+.welcome b{color:var(--acc);font-weight:600}.welcome .d{color:var(--dim)}
+.l{white-space:pre-wrap;word-break:break-word;margin:0}
+.u{margin:14px 0 8px;padding:6px 10px;background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:6px;color:var(--ink)}
+.u::before{content:"> ";color:var(--dim)}
+.blk{margin:10px 0 4px}
+.dot{color:var(--ink)}.dot.tool{color:var(--ok)}.dot.err{color:var(--bad)}.dot.run{color:var(--dim);animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:.25}}
+.tn{font-weight:600}.arg{color:var(--dim)}
+.res{color:var(--dim);padding-left:2ch}.res::before{content:"⎿  ";color:var(--faint)}
+.res.bad{color:var(--bad)}.res.good{color:var(--ok)}
+.todo{padding-left:4ch;color:var(--dim)}.todo.on{color:var(--ink)}.todo.done{color:var(--faint);text-decoration:line-through}
+.todo.on::before{content:"◼ ";color:var(--acc)}.todo:not(.on):not(.done)::before{content:"◻ "}.todo.done::before{content:"☒ ";text-decoration:none;display:inline-block}
+.diff{margin:4px 0 2px 2ch;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.diff .h{padding:4px 10px;color:var(--dim);border-bottom:1px solid var(--line)}
+.diff .r{display:grid;grid-template-columns:3ch 2ch minmax(0,1fr);padding:0 10px}
+.diff .r i{font-style:normal;color:var(--faint);text-align:right;padding-right:6px}
+.diff .add{background:var(--add)}.diff .del{background:var(--del)}.diff .add b{color:var(--ok)}.diff .del b{color:var(--bad)}.diff b{font-weight:400}
+code.k{color:var(--acc)}
+.say{padding-left:2ch;text-indent:-2ch}
+.plan{margin:6px 0 2px 2ch;border:1px solid var(--blue);border-radius:6px;padding:8px 12px}
+.plan h4{margin:0 0 4px;font-size:12px;color:var(--blue);font-weight:600}
+.plan ol{margin:0;padding-left:3ch}
+.ask{margin:10px 0;border:1px solid var(--acc);border-radius:8px;padding:10px 12px}
+.ask p{margin:0 0 6px}
+.ask button{display:block;width:100%;text-align:left;border:0;background:none;padding:3px 6px;border-radius:5px;color:var(--dim)}
+.ask button:focus{outline:0}.ask button:hover,.ask button.sel{color:var(--ink);background:var(--acc-soft)}
+.ask button.sel::before{content:"❯ ";color:var(--acc)}.ask button:not(.sel)::before{content:"  "}
+.ask.done{border-color:var(--line);opacity:.75}.ask.done button{pointer-events:none}
+.foot{padding:4px 20px 12px}
+.status{height:22px;display:flex;align-items:center;gap:8px;color:var(--acc)}
+.status .sp{display:inline-block;width:1.2ch;text-align:center}.status .tm{color:var(--dim)}
+.box{display:flex;align-items:center;gap:10px;border:1px solid var(--faint);border-radius:8px;padding:8px 12px}
+.box:focus-within{border-color:var(--dim)}
+.box span{color:var(--dim)}
+.box input{flex:1;border:0;background:none;outline:0;min-width:0}
+.hint{display:flex;justify-content:space-between;gap:12px;margin-top:6px;color:var(--dim);font-size:11.5px}
+.hint .mode{color:var(--dim)}.hint .mode.m-auto{color:var(--acc)}.hint .mode.m-plan{color:var(--blue)}
+.sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sug button{border:1px solid var(--line);background:none;border-radius:999px;padding:4px 11px;font:500 12px var(--font);color:var(--dim)}
+.sug button:hover{color:var(--ink);border-color:var(--dim)}
+.sug button:disabled{opacity:.4;cursor:default}
+.side{border-left:1px solid var(--line);display:flex;flex-direction:column;padding:14px 16px;gap:12px;font-family:var(--font);min-height:0;overflow:auto}
+.side h3{margin:0;font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.pet{aspect-ratio:1;width:100%;max-width:236px;align-self:center;position:relative}
+.pet>[data-element-ascii]{position:absolute;inset:0}
+.now{text-align:center;margin-top:-4px}.now b{display:block;font:600 14px var(--font)}.now small{color:var(--dim);font-size:12px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.legend li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px;padding:4px 8px;border-radius:6px;font-size:12px;color:var(--dim)}
+.legend li b{font:500 11.5px var(--mono);color:var(--ink)}
+.legend li.on{background:var(--acc-soft);color:var(--ink)}.legend li.on b{color:var(--acc)}
+.side p.note{margin:auto 0 0;font-size:11.5px;color:var(--dim);line-height:1.45}
+@media (max-width:820px){.main{grid-template-columns:1fr}.side{position:absolute;right:10px;top:46px;width:120px;border:0;padding:0;background:none;overflow:visible}.side>*:not(.pet){display:none}.term{padding-right:132px}}
+@media (max-width:600px){.win{left:8px;right:8px;bottom:8px}.term{padding:12px 112px 6px 12px}.side{width:96px;right:6px}.foot{padding:4px 12px 10px}.hint span:last-child{display:none}.welcome{font-size:12px}}
+</style>
+</head>
+<body data-concept-product="Claude Code" data-concept-owner="Anthropic" data-concept-back="../ascii.html#ejemplos">
+<div class="win">
+  <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="t">~/aldea-api — claude</span><button type="button" id="theme" aria-label="Cambiar tema">◐ Tema</button></div>
+  <div class="main">
+    <div class="col">
+      <div class="term" id="term" aria-live="polite">
+        <div class="welcome"><b>✻ Claude Code</b> <span class="d">· concepto con avatar ASCII</span><br><span class="d">cwd: ~/aldea-api · /help para ver comandos · Esc interrumpe</span></div>
+        <div id="out"></div>
+      </div>
+      <div class="foot">
+        <div class="status" id="status" hidden><span class="sp" id="sp">✻</span><span id="verb">Pensando…</span><span class="tm" id="tm"></span></div>
+        <label class="box"><span>❯</span><input id="in" autocomplete="off" spellcheck="false" placeholder="Pide algo, o elige una sugerencia" aria-label="Mensaje para el agente"></label>
+        <div class="hint"><span class="mode" id="mode">⏵ modo normal · shift+tab para cambiar</span><span>Esc interrumpe · /help</span></div>
+        <div class="sug" id="sug">
+          <button type="button" data-p="arregla el test que falla">arregla el test que falla</button>
+          <button type="button" data-p="explica este repo">explica este repo</button>
+          <button type="button" data-p="/init">/init</button>
+          <button type="button" data-mode-next>cambiar modo</button>
+        </div>
+      </div>
+    </div>
+    <aside class="side" aria-label="Avatar del agente">
+      <h3>Compañero</h3>
+      <div class="pet"><div id="pet" data-element-ascii data-ascii-form="brackets" aria-label="Avatar ASCII del agente"></div></div>
+      <div class="now"><b id="nowT">En reposo</b><small id="nowS">esperando tu mensaje</small></div>
+      <h3>Una figura por herramienta</h3>
+      <ul class="legend" id="legend">
+        <li data-k="think"><b>pensar</b>hexágono holográfico</li>
+        <li data-k="read"><b>Read · Grep</b>llaves de alambre</li>
+        <li data-k="task"><b>Task</b>constelación (subagentes)</li>
+        <li data-k="edit"><b>Update</b>prisma que escribe</li>
+        <li data-k="bash"><b>Bash</b>hexágono cargando</li>
+        <li data-k="ask"><b>permiso</b>quieto, te mira</li>
+        <li data-k="err"><b>falla</b>calavera</li>
+        <li data-k="ok"><b>listo</b>roseta</li>
+      </ul>
+      <p class="note">El código del avatar es el de Element Avatars; la terminal y las respuestas son simuladas.</p>
+    </aside>
+  </div>
+</div>
+<script defer src="../components/ascii/element-ascii.js"></script>
+<script>
+addEventListener('DOMContentLoaded', () => {
+  'use strict';
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const md = s => esc(s).replace(/`([^`]+)`/g, '<code class="k">$1</code>');
+  const pet = ElementUI.ASCII.get($('#pet'));
+  const out = $('#out'), term = $('#term'), inp = $('#in');
+  const isDark = () => document.documentElement.dataset.theme === 'dark';
+
+  /* ---------- el avatar: figura, material y estado por herramienta ---------- */
+  const LOOK = {
+    idle:  { form: 'brackets', material: 'pixel', state: 'idle', t: 'En reposo', s: 'esperando tu mensaje' },
+    think: { form: 'matrix', material: 'holo', state: 'thinking', t: 'Pensando', s: 'decide el siguiente paso' },
+    read:  { form: 'brackets', material: 'wire', state: 'searching', t: 'Leyendo', s: 'Read · Grep' },
+    task:  { form: 'cassiopeia', material: 'constellation', state: 'searching', t: 'Subagentes', s: 'Task · trabajan en paralelo' },
+    edit:  { form: 'split', material: 'pixel', state: 'writing', t: 'Editando', s: 'Update · Write' },
+    bash:  { form: 'matrix', material: 'pixel', state: 'loading', t: 'Ejecutando', s: 'Bash' },
+    ask:   { form: 'brackets', material: 'pixel', state: 'listening', t: 'Esperando permiso', s: 'elige una opción (1, 2 o 3)' },
+    err:   { form: 'skull', material: 'pixel', state: 'error', t: 'Algo falló', s: 'lo revisa' },
+    ok:    { form: 'flower', material: 'iris', state: 'success', t: 'Listo', s: 'tarea completada' },
+    talk:  { form: 'brackets', material: 'pixel', state: 'speaking', t: 'Respondiendo', s: 'escribe la respuesta' }
+  };
+  function paint() { pet.configure({ pixelPalette: 'custom', pixelColor: isDark() ? '#e08562' : '#b5583a', eyeColor: '#fff4ea', eqColor: isDark() ? '#e08562' : '#c2643f' }); }
+  function be(k, expression) {
+    const L = LOOK[k]; pet.configure({ form: L.form, material: L.material }); pet.setState(L.state);
+    pet.setExpression(expression || 'neutral');
+    $('#nowT').textContent = L.t; $('#nowS').textContent = L.s;
+    $$('#legend li').forEach(li => li.classList.toggle('on', li.dataset.k === k));
+  }
+  paint(); be('idle');
+  $('#theme').onclick = () => { const d = document.documentElement; d.dataset.theme = isDark() ? 'light' : 'dark'; try { localStorage.setItem('eui-theme', d.dataset.theme); } catch (e) {} paint(); };
+
+  /* ---------- salida ---------- */
+  let run = 0;                                   // cada ejecución tiene su número: Esc lo invalida
+  class Stop extends Error {}
+  const live = id => { if (id !== run) throw new Stop(); };
+  const wait = (ms, id) => new Promise((r, j) => setTimeout(() => (id != null && id !== run) ? j(new Stop()) : r(), ms));
+  const scroll = () => { term.scrollTop = term.scrollHeight; };
+  const add = (html, cls = 'l') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; out.appendChild(d); scroll(); return d; };
+
+  /* línea de estado: estrella que gira, verbo y tiempo */
+  const STAR = ['·', '✢', '✳', '✶', '✻', '✽', '✻', '✶', '✳', '✢'];
+  let tick = 0, t0 = 0, si = 0;
+  function status(verb) {
+    if (!verb) { $('#status').hidden = true; clearInterval(tick); tick = 0; return; }
+    $('#verb').textContent = verb + '…'; $('#status').hidden = false;
+    if (!tick) { t0 = Date.now(); tick = setInterval(() => { si = (si + 1) % STAR.length; $('#sp').textContent = STAR[si]; $('#tm').textContent = `(${Math.round((Date.now() - t0) / 1000)} s · esc para interrumpir)`; }, 120); }
+  }
+
+  async function say(text, id) {
+    be('talk'); status('Escribiendo');
+    const d = add('', 'l blk say'); const words = text.split(' ');
+    for (let i = 1; i <= words.length; i++) { live(id); d.innerHTML = '<span class="dot">●</span> ' + md(words.slice(0, i).join(' ')); scroll(); await wait(28, id); }
+  }
+  async function tool(name, arg, look, verb, result, id, { ms = 900, cls = '' } = {}) {
+    be(look); status(verb);
+    const d = add(`<span class="dot run">●</span> <span class="tn">${esc(name)}</span><span class="arg">(${esc(arg)})</span>`, 'l blk');
+    await wait(ms, id);
+    d.querySelector('.dot').className = 'dot ' + (cls === 'bad' ? 'err' : 'tool');
+    if (result) for (const r of [].concat(result)) add(md(r), 'l res ' + cls);
+    return d;
+  }
+  let todoEl = null;
+  function todos(items, state) {
+    const html = '<span class="dot tool">●</span> <span class="tn">Update Todos</span>' + items.map((t, i) => `<div class="todo ${state[i] || ''}">${esc(t)}</div>`).join('');
+    if (todoEl) todoEl.innerHTML = html; else todoEl = add(html, 'l blk');
+    scroll();
+  }
+  function diff(file, rows) {
+    add(`<div class="diff"><div class="h">${esc(file)}</div>${rows.map(([n, k, t]) => `<div class="r ${k === '+' ? 'add' : k === '-' ? 'del' : ''}"><i>${n}</i><b>${k === ' ' ? '' : k}</b><span>${esc(t)}</span></div>`).join('')}</div>`, 'l');
+  }
+  /* pide permiso: el avatar se queda quieto mirándote; responde con clic o con 1, 2, 3 y Enter */
+  let pending = null;
+  function ask(q, opts, id) {
+    be('ask', 'duda'); status(null);
+    const d = add(`<p>${md(q)}</p>` + opts.map((o, i) => `<button type="button" data-i="${i}" class="${i ? '' : 'sel'}">${i + 1}. ${esc(o)}</button>`).join(''), 'ask');
+    return new Promise((res, rej) => {
+      let sel = 0;
+      const mark = i => { sel = i; d.querySelectorAll('button').forEach((b, k) => b.classList.toggle('sel', k === i)); };
+      const done = i => { pending = null; d.classList.add('done'); mark(i); res(i); };
+      d.querySelectorAll('button').forEach(b => { b.onclick = () => done(+b.dataset.i); b.onmouseenter = () => mark(+b.dataset.i); });
+      pending = { key: e => {
+        if (/^[1-9]$/.test(e.key) && +e.key <= opts.length) { e.preventDefault(); done(+e.key - 1); }
+        else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); mark((sel + (e.key === 'ArrowDown' ? 1 : opts.length - 1)) % opts.length); }
+        else if (e.key === 'Enter') { e.preventDefault(); done(sel); }
+      }, cancel: () => { d.classList.add('done'); rej(new Stop()); } };
+      setTimeout(() => d.querySelector('button.sel')?.focus({ preventScroll: true }), 30);
+    });
+  }
+
+  /* ---------- modos: normal → aceptar ediciones → plan ---------- */
+  const MODES = ['normal', 'auto', 'plan'];
+  const MODE_TXT = { normal: '⏵ modo normal · shift+tab para cambiar', auto: '⏵⏵ aceptar ediciones activado · shift+tab para cambiar', plan: '⏸ modo plan: solo lee y propone · shift+tab para cambiar' };
+  let mode = 'normal';
+  function setMode(m) { mode = m; const e = $('#mode'); e.textContent = MODE_TXT[m]; e.className = 'mode m-' + m; }
+  $('[data-mode-next]').onclick = () => setMode(MODES[(MODES.indexOf(mode) + 1) % 3]);
+
+  /* ---------- tareas ---------- */
+  async function fixTest(id) {
+    be('think'); status('Analizando'); await wait(1100, id);
+    const T = ['Ejecutar las pruebas', 'Encontrar la causa', 'Corregir seSolapan()', 'Verificar que todo pase'];
+    todos(T, ['on']); await wait(500, id);
+    await tool('Bash', 'npm test', 'bash', 'Ejecutando', ['FAIL  tests/reservas.test.ts › detecta reservas que se solapan', 'expected false to be true · 1 falla, 5 pasan'], id, { ms: 1500, cls: 'bad' });
+    be('err', 'triste'); await wait(1300, id);
+    todos(T, ['done', 'on']);
+    await tool('Read', 'src/services/reservas.ts', 'read', 'Leyendo', 'Leídas 3 líneas', id);
+    await tool('Grep', 'seSolapan', 'read', 'Buscando', '3 coincidencias en 2 archivos', id, { ms: 700 });
+    await say('La condición usa `b.inicio > a.fin`. Para que dos reservas se solapen, `b` tiene que empezar **antes** de que termine `a`: debe ser `b.inicio < a.fin`.'.replace(/\*\*/g, ''), id);
+    todos(T, ['done', 'done', 'on']);
+    if (mode === 'plan') {
+      be('think'); status('Preparando el plan'); await wait(900, id);
+      add('<div class="plan"><h4>Plan</h4><ol><li>Cambiar <code class="k">b.inicio &gt; a.fin</code> por <code class="k">b.inicio &lt; a.fin</code> en reservas.ts</li><li>Agregar una prueba para reservas que solo se tocan en el borde</li><li>Ejecutar <code class="k">npm test</code></li></ol></div>', 'l');
+      const c = await ask('¿Quieres seguir con este plan?', ['Sí, y aceptar las ediciones', 'Sí, revisando cada edición', 'No, sigue planificando'], id);
+      if (c === 2) { await say('De acuerdo, sigo en modo plan. ¿Qué quieres cambiar del plan?', id); return; }
+      setMode(c === 0 ? 'auto' : 'normal');
+    }
+    be('edit'); status('Editando'); await wait(700, id);
+    const upd = add('<span class="dot run">●</span> <span class="tn">Update</span><span class="arg">(src/services/reservas.ts)</span>', 'l blk');
+    diff('src/services/reservas.ts', [[1, ' ', 'export function seSolapan(a, b) {'], [2, '-', '  return a.espacio === b.espacio && a.inicio < b.fin && b.inicio > a.fin;'], [2, '+', '  return a.espacio === b.espacio && a.inicio < b.fin && b.inicio < a.fin;'], [3, ' ', '}']]);
+    await wait(600, id);
+    if (mode !== 'auto') {
+      const c = await ask('¿Aplicar esta edición a `reservas.ts`?', ['Sí', 'Sí, y no volver a preguntar por ediciones en esta sesión', 'No, y decirle qué hacer distinto'], id);
+      if (c === 2) { upd.querySelector('.dot').className = 'dot err'; add('Edición rechazada', 'l res bad'); await say('Entendido, no toco el archivo. Dime qué prefieres que haga.', id); return; }
+      if (c === 1) setMode('auto');
+    }
+    upd.querySelector('.dot').className = 'dot tool'; add('Actualizado: 1 línea cambiada', 'l res');
+    todos(T, ['done', 'done', 'done', 'on']);
+    await tool('Bash', 'npm test', 'bash', 'Ejecutando', '✓ 6 pruebas pasan · 0 fallan', id, { ms: 1400, cls: 'good' });
+    todos(T, ['done', 'done', 'done', 'done']);
+    be('ok', 'feliz'); status(null); await wait(1100, id);
+    await say('Listo: corregí la comparación en `seSolapan()` y las 6 pruebas pasan.', id);
+  }
+  async function explain(id) {
+    be('think'); status('Explorando'); await wait(900, id);
+    await say('Lanzo tres subagentes para revisar el proyecto en paralelo.', id);
+    be('task'); status('Coordinando subagentes');
+    const jobs = [['Revisar rutas y servidor', 'src/server.ts · 1 ruta: /reservas'], ['Revisar la lógica de reservas', 'src/services · seSolapan(), fechas'], ['Revisar las pruebas', 'tests · vitest, 6 casos']];
+    const rows = jobs.map(([t]) => add(`<span class="dot run">●</span> <span class="tn">Task</span><span class="arg">(${esc(t)})</span>`, 'l blk'));
+    await Promise.all(jobs.map(async ([, r], i) => { await wait(1200 + i * 650, id); rows[i].querySelector('.dot').className = 'dot tool'; rows[i].insertAdjacentHTML('afterend', `<div class="l res">${esc(r)}</div>`); scroll(); }));
+    be('think'); status('Uniendo resultados'); await wait(800, id);
+    await say('`aldea-api` es la API de reservas de un coworking. `src/server.ts` levanta Fastify en el puerto 5173 y monta la ruta `/reservas`. La regla clave está en `src/services/reservas.ts`: `seSolapan()` decide si dos reservas chocan en el mismo espacio. Las pruebas usan Vitest (`npm test`).', id);
+    be('idle', 'feliz');
+  }
+  async function init(id) {
+    be('think'); status('Analizando el proyecto'); await wait(900, id);
+    await tool('Read', 'package.json', 'read', 'Leyendo', 'Leídas 4 líneas', id, { ms: 600 });
+    await tool('Glob', 'src/**/*.ts', 'read', 'Buscando', '3 archivos', id, { ms: 600 });
+    be('edit'); status('Escribiendo CLAUDE.md'); await wait(900, id);
+    const w = add('<span class="dot run">●</span> <span class="tn">Write</span><span class="arg">(CLAUDE.md)</span>', 'l blk');
+    diff('CLAUDE.md', [[1, '+', '# aldea-api'], [2, '+', '- Dev: npm run dev · Pruebas: npm test (Vitest)'], [3, '+', '- Reglas de reservas en src/services/reservas.ts'], [4, '+', '- Escribe pruebas para cada cambio en seSolapan()']]);
+    if (mode !== 'auto') {
+      const c = await ask('¿Crear `CLAUDE.md`?', ['Sí', 'Sí, y no volver a preguntar por ediciones en esta sesión', 'No'], id);
+      if (c === 2) { w.querySelector('.dot').className = 'dot err'; add('No se creó el archivo', 'l res bad'); be('idle'); status(null); return; }
+      if (c === 1) setMode('auto');
+    }
+    w.querySelector('.dot').className = 'dot tool'; add('Creado · 4 líneas', 'l res');
+    be('ok', 'feliz'); status(null); await wait(900, id);
+    await say('Dejé `CLAUDE.md` con los comandos y las reglas del proyecto. Lo leeré al empezar cada sesión.', id);
+  }
+  const HELP = ['/help  esta ayuda', '/init  crea CLAUDE.md con lo esencial del proyecto', '/clear limpia la conversación', 'shift+tab  cambia de modo: normal, aceptar ediciones, plan', 'Esc  interrumpe lo que está haciendo'];
+
+  async function send(text) {
+    text = text.trim(); if (!text) return;
+    if (pending) return;
+    const id = ++run;
+    $$('#sug button[data-p]').forEach(b => b.disabled = true);
+    add(esc(text), 'l u');
+    try {
+      const t = text.toLowerCase();
+      if (t === '/clear') { out.innerHTML = ''; todoEl = null; be('idle'); }
+      else if (t === '/help') { HELP.forEach(h => add(esc(h), 'l res')); }
+      else if (t === '/init') await init(id);
+      else if (/test|prueba|arregla/.test(t)) { todoEl = null; await fixTest(id); }
+      else if (/explica|repo|proyecto/.test(t)) await explain(id);
+      else { be('think'); status('Pensando'); await wait(900, id); await say('Esta demo solo tiene tres tareas preparadas: «arregla el test que falla», «explica este repo» y /init.', id); pet.setExpression('duda'); }
+      status(null);
+      if (id === run) setTimeout(() => { if (id === run && !pending) be('idle'); }, 2600);
+    } catch (e) {
+      if (!(e instanceof Stop)) throw e;
+    } finally {
+      if (id === run) $$('#sug button[data-p]').forEach(b => b.disabled = false);
+    }
+  }
+  function interrupt() {
+    if (!tick && !pending) return;
+    run++; pending?.cancel(); pending = null; status(null);
+    add('Interrumpido · dime qué hacer en su lugar', 'l res bad');
+    be('idle', 'sorpresa'); setTimeout(() => pet.setExpression('neutral'), 1200);
+    $$('#sug button[data-p]').forEach(b => b.disabled = false);
+  }
+
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !pending) { const v = inp.value; inp.value = ''; send(v); } });
+  $('#sug').addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b && !b.disabled) send(b.dataset.p); });
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); interrupt(); return; }
+    if (e.key === 'Tab' && e.shiftKey) { e.preventDefault(); setMode(MODES[(MODES.indexOf(mode) + 1) % 3]); return; }
+    if (pending) pending.key(e);
+  });
+  term.addEventListener('mouseup', () => { if (!getSelection().toString() && !pending) inp.focus(); });
+  inp.focus();
+});
+</script>
+<script src="concepto.js"></script>
+</body>
+</html>
