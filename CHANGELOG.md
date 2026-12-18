@@ -2,6 +2,9 @@
 
 ## Element Avatars 1.5.0 · tag `v2.4.0` · diciembre de 2026
 
+### Bismuto: por defecto, solo líneas
+- El teseracto de Bismuto se dibuja ahora con solo líneas por defecto (`tesseractStyle: 'lines'`). Los paneles de color siguen disponibles con `data-bismuto-tesseract-style="panels"`.
+
 ### Demos «concepto»: los avatares en agentes conocidos
 - Cinco demos no oficiales, una por avatar, con marquesina de aviso: ASCII en Claude Code (`claude-code.html`), Mercurio en Grok Bot (`grok-bot.html`), Bismuto en el modo de voz de ChatGPT (`chatgpt-voz.html`), Xenón en Gemini Deep Research (`deep-research.html`) y Grafito en Claude en Chrome (`claude-chrome.html`).
 - Cada portada tiene una tarjeta ancha nueva en su galería. Aviso de marcas en `THIRD-PARTY.md`.
@@ -60,24 +63,3 @@ Demos de producto rehechas. Las portadas, la navegación, los configuradores, lo
 - `LICENSE` (MIT), `THIRD-PARTY.md`, `avatars/INTEGRACION.md` y `avatars/examples/README.md`.
 - Versiones unificadas: Element Avatars 1.5.0 y CDN `@v2.4.0` en los dos catálogos.
 - Se quitaron las referencias a Iridio (ahora Xenón) y las instrucciones de `npm run build`, que no existe.
-
----
-
-## Historial de Element UI (anterior)
-
-
-## [2.0.0] - 2026-10-26
-
-Primera versión pública.
-
-### Componentes
-- **Grilla viva** (`grid`): retícula en canvas donde una celda crece, sus vecinas la acompañan y dentro aparece una imagen o un texto, sin tapar lo marcado con `data-grid-avoid`. Desvanecidos (`radial`, `bottom`, `edges`), reacción al cursor (también con el componente transformado en 3D) y API `next()`, `pause()`, `resume()`, `update()`, `set({ gap, radius })` y `destroy()`.
-- **Cubos isométricos** (`cubes`): cubos 3D que se despliegan con el cursor, en modos interactivo, ambiente, carga y estático. `<template data-eui-items>` pone logotipos, fotos y enlaces en cubos concretos, con color de tapa y de aristas por cubo y lista accesible para el teclado. Fotografías propias con `data-eui-artwork` y `data-eui-repeat`, apertura mínima con `data-eui-rest`, límite de cubos con `data-eui-max`, proporción conservada en pantallas pequeñas, `openItem(i)` y evento `eui-cubes:item`.
-- **Olas** (`waves`): agua animada con tres olas que giran a distinto ritmo, marea opcional y nivel animable con `setLevel()`. El aire queda transparente, así que funciona sobre fotos y colores. Transiciones entre escenas con `await cover({ from })` y `await uncover({ exit })`.
-
-### Ejemplos
-- Páginas completas en `examples/`, agrupadas por uso y con variantes por componente: hero, inicio de sesión, pantalla de carga, banner de perfil, banners en cuatro formatos, pie de página, transición entre escenas, portafolio e integraciones. Índice en `examples/index.html`.
-
-### Herramientas
-- `npm run new` crea un componente desde `templates/component/` y lo registra en `components.json`; `npm run build` genera `dist/`; `npm run check` valida estructura y enlaces; `npm run serve` sirve el proyecto en local. Sin dependencias.
-- `scripts/photos.py` regenera los recortes de las fotografías de los ejemplos a partir de un original (ver `assets/photos/PROMPTS.md`).

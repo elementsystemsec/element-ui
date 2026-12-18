@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="../theme.css?v=20261217">
 <!-- El catálogo de Element Avatars en lugar del de Element UI: menú, búsqueda y rutas del CDN -->
 <script defer src="../registry.js"></script>
-<script defer src="../components/bismuto/element-bismuto.js?v=1.5.7"></script>
+<script defer src="../components/bismuto/element-bismuto.js?v=1.5.8"></script>
 <script defer src="../examples/pista-demo.js"></script>
 <script defer src="../../site/site.js?v=20261218b"></script>
 <script defer src="../../site/smooth.js"></script>
@@ -130,7 +130,7 @@ await avatar.speakAudio('/voz/respuesta.mp3', { then: 'listening' });</pre><butt
         <tr><td><code>data-bismuto-face-core-size</code><br><code>data-bismuto-face-tesseract-size</code></td><td>Medidas con rostro: reemplazan a las de arriba mientras tiene ojos, con una transición suave</td><td><code>1.75</code> y <code>0.75</code></td></tr>
         <tr><td><code>data-bismuto-face-opacity</code></td><td>Opacidad de los ojos, de 0 a 1. Algo transparentes dejan ver el avatar detrás</td><td><code>0.85</code></td></tr>
         <tr><td><code>data-bismuto-tint</code></td><td>Un color (cualquier color de CSS): el avatar toma ese tono en todas sus caras. <code>none</code> vuelve a los colores de la app</td><td><code>none</code></td></tr>
-        <tr><td><code>data-bismuto-tesseract-style</code></td><td>Cómo se dibuja el teseracto exterior: <code>panels</code> (paneles de color translúcidos), <code>lines</code> (solo aristas finas y sin color, como la primera versión de Bismuto) o <code>color-lines</code> (solo aristas, con el color de los paneles)</td><td><code>panels</code></td></tr>
+        <tr><td><code>data-bismuto-tesseract-style</code></td><td>Cómo se dibuja el teseracto exterior: <code>panels</code> (paneles de color translúcidos), <code>lines</code> (solo aristas finas y sin color, como la primera versión de Bismuto) o <code>color-lines</code> (solo aristas, con el color de los paneles)</td><td><code>lines</code></td></tr>
         <tr><td><code>data-bismuto-tesseract-lines</code></td><td>Con <code>lines</code> o <code>color-lines</code>: <code>front</code> (las aristas de adelante pasan por encima del núcleo) o <code>behind</code> (todas detrás del núcleo, como la primera versión)</td><td><code>front</code></td></tr>
         <tr><td><code>data-bismuto-face</code></td><td>Rostro (activado por defecto; <code>false</code> lo quita): <code>eyes</code> le pone dos ojos sobre todo el avatar (teseracto y núcleo). Quedan fijos aunque gire, parpadean, siguen al cursor y cambian con el estado. <code>false</code> lo quita</td><td><code>eyes</code> (con rostro)</td></tr>
         <tr><td><code>data-bismuto-temperature</code></td><td>Modo Clima: la paleta sigue la temperatura, en °C</td><td>sin clima</td></tr>
@@ -239,7 +239,7 @@ ElementUI.Bismuto.mount(el);              // para avatares añadidos después de
   "controls": [
     { "attr": "data-bismuto-state", "label": "Estado", "type": "select", "options": [["off", "Reposo"], ["listening", "Escucha"], ["thinking", "Piensa"], ["speaking", "Habla"], ["equalizer", "Música"]], "value": "speaking", "def": "off" },
     { "attr": "data-bismuto-preset", "label": "Sensibilidad", "type": "select", "options": [["suave", "Suave"], ["equilibrado", "Equilibrada"], ["energico", "Enérgica"], ["fiesta", "Fiesta"]], "value": "equilibrado", "def": "equilibrado" },
-    { "attr": "data-bismuto-tesseract-style", "label": "Teseracto", "type": "select", "options": [["panels", "Paneles de color"], ["lines", "Solo líneas"], ["color-lines", "Líneas de color"]], "value": "panels", "def": "panels" },
+    { "attr": "data-bismuto-tesseract-style", "label": "Teseracto", "type": "select", "options": [["panels", "Paneles de color"], ["lines", "Solo líneas"], ["color-lines", "Líneas de color"]], "value": "lines", "def": "lines" },
     { "attr": "data-bismuto-tesseract-lines", "label": "Líneas del teseracto", "type": "select", "options": [["front", "Delante del núcleo"], ["behind", "Detrás del núcleo"]], "value": "front", "def": "front" },
     { "attr": "data-bismuto-pointer", "label": "Sigue al cursor", "type": "select", "options": [["window", "Ventana"], ["element", "Encima"], ["false", "No"]], "value": "window", "def": "window" },
     { "attr": "data-bismuto-hue", "label": "Girar la paleta", "type": "range", "min": 0, "max": 360, "step": 5, "value": 0, "def": 0, "unit": "°" },
