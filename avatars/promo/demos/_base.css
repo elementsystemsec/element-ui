@@ -1,0 +1,15 @@
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;color:#000;background:#f2f2f7;letter-spacing:-.01em}
+svg{display:block}
+:root{--blue:#007aff;--green:#34c759;--orange:#ff9500;--pink:#ff2d55;--purple:#af52de;--teal:#30b0c7;--indigo:#5856d6;--gray:#8e8e93;--sep:rgba(60,60,67,.12);--fill:rgba(120,120,128,.12)}
+/* barra de estado e indicador de inicio (iOS) */
+.sb{position:absolute;left:0;right:0;top:0;height:50px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 34px;font-weight:600;font-size:16px;z-index:50;pointer-events:none}
+.sb .r{display:flex;gap:6px;align-items:center}
+.sb svg{height:12px;width:auto;fill:#000}
+.home-ind{position:absolute;left:50%;bottom:8px;width:136px;height:5px;margin-left:-68px;border-radius:99px;background:#000;z-index:50}
+.typing::after{content:"";display:inline-block;width:2px;height:1.05em;margin-left:1px;vertical-align:-.16em;background:var(--blue);animation:bk 1s steps(1) infinite}
+@keyframes bk{50%{opacity:0}}
+[data-in]{visibility:hidden}
+@media (min-width:900px){.sb{padding:4px 26px 0 26px;height:30px;font-size:13px}.sb svg{height:10px}.home-ind{display:none}}
+[hidden]{display:none!important}

@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Agente de código · Xenón · Element Avatars</title>
+<link rel="icon" href="../../assets/favicon.svg">
+<script>
+  (function () {
+    var d = document.documentElement, t;
+    try { t = localStorage.getItem('eui-theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    d.dataset.theme = t;
+    addEventListener('message', function (e) { if (e.data && (e.data.euiTheme === 'light' || e.data.euiTheme === 'dark')) d.dataset.theme = e.data.euiTheme; });
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&family=Libre+Caslon+Text&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../components/xenon/element-xenon.css">
+<link rel="stylesheet" href="xenon-app.css">
+<style>
+  /* Agente de código: Xenón recibe una tarea sobre un repositorio. Implementación escribe el cambio línea por
+     línea, Pruebas escribe los tests, la terminal los corre; uno falla, Implementación lo corrige y para abrir el
+     pull request te pide aprobación. «Explícame el archivo» manda un subagente a comentar cada línea. */
+  .code-work{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:16px;min-height:0}
+  .files{display:grid;grid-template-rows:minmax(0,1.15fr) minmax(0,1fr);gap:12px;min-height:0}
+  .file .xe-pane-h{font-family:var(--mono);font-size:.76rem}
+  .file .xe-pane-h .dot{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+  .file.is-dirty .xe-pane-h .dot{background:var(--warn)}
+  .diffstat{font-family:var(--mono);font-size:.72rem}
+  .diffstat .a{color:var(--ok)} .diffstat .d{color:var(--bad)}
+  .code{margin:0;padding:8px 0;font:400 12.5px/1.75 var(--mono);counter-reset:ln;tab-size:2}
+  .l{position:relative;display:grid;grid-template-columns:44px 16px minmax(0,1fr);align-items:start;padding-right:12px;border-radius:4px;transition:background .5s}
+  .l .no{color:var(--faint);text-align:right;padding-right:10px;user-select:none;font-size:11.5px}
+  .l .g{color:var(--faint);user-select:none}
+  .l .tx{white-space:pre-wrap;word-break:break-word;min-height:1.75em}
+  .l.add{background:color-mix(in srgb,var(--ok) 11%,transparent)} .l.add .g{color:var(--ok)}
+  .l.del{background:color-mix(in srgb,var(--bad) 11%,transparent)} .l.del .g{color:var(--bad)} .l.del .tx{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--bad) 60%,transparent);opacity:.7}
+  .l.in{animation:l-in .35s cubic-bezier(.2,.7,.2,1)}
+  @keyframes l-in{from{opacity:0;max-height:0}to{opacity:1;max-height:3em}}
+  .l .note{display:block;grid-column:3;font-family:var(--body);font-size:.78rem;line-height:1.4;color:var(--graphite);padding:2px 0 6px;border-left:2px solid var(--ed,var(--faint));padding-left:8px;margin:2px 0 4px;animation:xe-in .4s}
+  .l.t-done,.l.t-fail{box-shadow:none}
+  .l.t-busy::after{inset:0;border-radius:4px}
+  .k{color:#a0569a} .s{color:#2f8a5e} .c{color:var(--faint);font-style:italic} .n{color:#b5651d} .f{color:#3a6fc4}
+  :root[data-theme="dark"] .k{color:#d79ad2} :root[data-theme="dark"] .s{color:#8fd6ac} :root[data-theme="dark"] .n{color:#f0b37a} :root[data-theme="dark"] .f{color:#8fb4f5}
+
+  .term{font:400 12px/1.65 var(--mono);background:color-mix(in srgb,var(--solid) 60%,transparent);margin:0;white-space:pre-wrap;word-break:break-word}
+  .term .p{color:var(--faint)} .term .ok{color:var(--ok)} .term .bad{color:var(--bad)} .term .dim{color:var(--faint)}
+  .pr{display:none;gap:8px;padding:14px;border-top:1px solid var(--rule)}
+  .pr.show{display:grid;animation:xe-in .4s}
+  .pr b{font-size:.9rem} .pr small{color:var(--graphite);font-size:.78rem}
+  .pr .tag{justify-self:start;padding:3px 10px;border-radius:999px;font-size:.72rem;background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+  .reply{margin:0;padding:10px 12px;border-radius:12px;background:var(--fill);font-size:.84rem;line-height:1.45;animation:xe-in .4s}
+  .reply:empty{display:none}
+  .side-agents{flex:1}
+  @media (max-width:1250px){ .code-work{grid-template-columns:1fr} .files{grid-template-rows:auto auto} }
+</style>
+<script defer src="../components/xenon/element-xenon.js?v=1.5.1"></script>
+<script defer src="xenon-app.js"></script>
+</head>
+<body>
+<div class="xe-mesh" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="xe-app">
+  <header class="xe-head">
+    <div class="xe-id"><span class="xe-mark" aria-hidden="true">Xe</span><div><span class="xe-name">Xenón</span><span class="xe-where">Estudio Norte · aldea-reservas</span></div></div>
+    <nav class="xe-tabs" aria-label="Secciones">
+      <a href="orquestador.html">Orquestador</a>
+      <a href="codigo.html" aria-current="page">Código</a>
+      <a href="investigacion.html">Investigación</a>
+      <a href="reuniones.html">Reuniones</a>
+      <a href="escaner.html">Escáner</a>
+    </nav>
+    <div class="xe-tools">
+      <div class="xe-credits" id="credits"><span>Créditos</span><b>100</b><i><u></u></i><button type="button">Recargar</button></div>
+      <button class="xe-icon" type="button" id="theme" aria-label="Cambiar tema" title="Cambiar tema">
+        <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="xe-work">
+    <aside class="xe-side">
+      <section class="xe-card xe-who" aria-label="Xenón">
+        <div id="xenon" data-element-xenon data-xenon-face="true" data-xenon-label="Xenón" data-xenon-task-cost="1.5" data-xenon-sleep="60"></div>
+        <div class="xe-state" id="state" aria-hidden="true">En reposo</div>
+        <div class="xe-restrict" id="restrict"><strong>Sin créditos</strong><span>Los agentes quedan en pausa hasta recargar por completo.</span><button class="btn primary sm" type="button" id="refill">Recargar</button></div>
+      </section>
+      <section class="xe-card xe-pane">
+        <div class="xe-pane-b" style="display:grid;gap:10px">
+          <p class="reply" id="reply" aria-live="polite"></p>
+          <form class="xe-ask-box" id="ask">
+            <textarea id="goal" rows="1" placeholder="Describe la tarea…" aria-label="Pídele algo a Xenón"></textarea>
+            <button class="btn primary" type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </form>
+          <div class="chips" id="chips">
+            <button class="chip" type="button" data-task="validar">Valida las fechas de la reserva, con pruebas</button>
+            <button class="chip" type="button" data-task="explicar">Explícame este archivo</button>
+          </div>
+        </div>
+      </section>
+      <section class="xe-card xe-pane side-agents">
+        <div class="xe-pane-h"><strong>Agentes</strong><span class="sp" id="agentCount">0 activos</span></div>
+        <div class="xe-pane-b"><div class="agents" id="agents"></div></div>
+      </section>
+    </aside>
+
+    <div class="code-work">
+      <div class="files">
+        <section class="xe-card xe-pane file" id="f-src">
+          <div class="xe-pane-h"><span class="dot"></span><strong>src/reservas.js</strong><span class="sp diffstat" id="stat-src"></span></div>
+          <div class="xe-pane-b" style="padding:0"><div class="code" id="src"></div></div>
+        </section>
+        <section class="xe-card xe-pane file" id="f-test">
+          <div class="xe-pane-h"><span class="dot"></span><strong>src/reservas.test.js</strong><span class="sp diffstat" id="stat-test"></span></div>
+          <div class="xe-pane-b" style="padding:0"><div class="code" id="test"></div></div>
+        </section>
+      </div>
+      <section class="xe-card xe-pane">
+        <div class="xe-pane-h"><strong>Terminal</strong><span class="sp">rama <b style="font-family:var(--mono);font-weight:500" id="branch">main</b></span></div>
+        <div class="xe-pane-b term" id="term"><span class="p">~/aldea-reservas $</span> <span class="dim">esperando una tarea</span>
+</div>
+        <div class="pr" id="pr"><span class="tag">Pull request abierto</span><b>#128 · Valida las fechas de la reserva</b><small id="pr-d"></small></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="xe-approve" id="approve" role="dialog" aria-label="Aprobación">
+  <span class="sw"></span><p><span></span><small></small></p>
+  <div class="acts"><button class="btn sm" type="button" data-no>Ahora no</button><button class="btn sm primary" type="button" data-yes>Aprobar</button></div>
+</div>
+
+<script>
+addEventListener('DOMContentLoaded', () => {
+  const { $, wait, type } = IrApp;
+  const avatar = ElementUI.Xenon.get($('#xenon'));
+  const list = IrApp.agentList($('#agents')), ask = IrApp.approval($('#approve'));
+  const say = IrApp.stateLine(avatar, $('#state'));
+  IrApp.themeButton($('#theme')); IrApp.credits(avatar, $('#credits')); IrApp.marks(avatar); IrApp.autosize($('#goal'));
+  avatar.on('agents', d => { $('#agentCount').textContent = `${d.agents.length} activo${d.agents.length === 1 ? '' : 's'}`; });
+  avatar.on('restricted', () => $('#restrict').classList.add('show'));
+  avatar.on('restored', () => $('#restrict').classList.remove('show'));
+  $('#refill').onclick = () => avatar.animateCredits(100, 1.6);
+  const reply = t => { $('#reply').textContent = t; };
+
+  /* ---------- editor: líneas numeradas con un resaltado mínimo ---------- */
+  const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const hl = t => esc(t)
+    .replace(/(\/\/.*)$/, '<span class="c">$1</span>')
+    .replace(/('[^']*')/g, '<span class="s">$1</span>')
+    .replace(/\b(import|from|export|async|function|const|await|if|throw|new|return|test|expect)\b/g, '<span class="k">$1</span>')
+    .replace(/\b(\d+e?\d*)\b/g, '<span class="n">$1</span>');
+  const SRC = [
+    "import { db } from './db.js';",
+    "",
+    "export async function reservar({ espacio, desde, hasta, persona }) {",
+    "  const libre = await db.disponible(espacio, desde, hasta);",
+    "  if (!libre) throw new Error('Ese espacio ya está reservado.');",
+    "  return db.crear({ espacio, desde, hasta, persona });",
+    "}",
+  ];
+  const TEST = [
+    "import { reservar } from './reservas.js';",
+    "",
+    "test('reserva un escritorio libre', async () => {",
+    "  const r = await reservar(manana(9, 13));",
+    "  expect(r.estado).toBe('confirmada');",
+    "});",
+  ];
+  function lineEl(text, cls = '') {
+    const l = document.createElement('div'); l.className = 'l ' + cls;
+    l.innerHTML = `<span class="no"></span><span class="g">${cls.includes('add') ? '+' : cls.includes('del') ? '−' : ''}</span><span class="tx"></span>`;
+    l.querySelector('.tx').innerHTML = hl(text);
+    return l;
+  }
+  function render(el, lines) { el.innerHTML = ''; lines.forEach(t => el.appendChild(lineEl(t))); renumber(el); }
+  function renumber(el) { let n = 0; el.querySelectorAll('.l').forEach(l => { l.querySelector('.no').textContent = l.classList.contains('del') ? '' : ++n; }); stats(); }
+  function stats() {
+    for (const [id, f] of [['src', 'f-src'], ['test', 'f-test']]) {
+      const a = $('#' + id).querySelectorAll('.l.add').length, d = $('#' + id).querySelectorAll('.l.del').length;
+      $('#stat-' + id).innerHTML = a || d ? `<span class="a">+${a}</span> <span class="d">−${d}</span>` : '';
+      $('#' + f).classList.toggle('is-dirty', !!(a || d));
+    }
+  }
+  // Inserta líneas vacías marcadas como nuevas: son los destinos de los subagentes, que las escriben
+  function insertAfter(el, idx, count) {
+    const ref = el.querySelectorAll('.l')[idx], made = [];
+    let at = ref;
+    for (let i = 0; i < count; i++) { const l = lineEl('', 'add in'); at.after(l); at = l; made.push(l); }
+    renumber(el); return made;
+  }
+  async function writeLine(l, text, color) {
+    const tx = l.querySelector('.tx');
+    await type(tx, text, { speed: 12, color });
+    tx.innerHTML = hl(text);
+  }
+  render($('#src'), SRC); render($('#test'), TEST);
+
+  /* ---------- terminal ---------- */
+  const term = $('#term');
+  async function cmd(c) { term.insertAdjacentHTML('beforeend', `\n<span class="p">~/aldea-reservas $</span> `); const s = document.createElement('span'); term.appendChild(s); await type(s, c, { speed: 22 }); await wait(300); }
+  function out(html) { term.insertAdjacentHTML('beforeend', '\n' + html); term.parentElement.scrollTop = 1e6; term.scrollTop = 1e6; }
+
+  /* ---------- tareas ---------- */
+  let busy = false;
+  const setBusy = v => { busy = v; document.querySelectorAll('#chips .chip').forEach(b => b.disabled = v); $('#ask').classList.toggle('is-off', v); };
+
+  // AQUÍ VA TU AGENTE: el diff y la salida de las pruebas vendrían de tu agente de código
+  const IMPL = [
+    "  const ahora = new Date();",
+    "  if (desde < ahora) throw new Error('No se puede reservar en el pasado.');",
+    "  if (hasta <= desde) throw new Error('La reserva debe terminar después de empezar.');",
+    "  const horas = (hasta - desde) / 36e5;",
+    "  if (horas >= 12) throw new Error('Máximo 12 horas por reserva.');",
+  ];
+  const TESTS = [
+    "",
+    "test('rechaza fechas en el pasado', async () => {",
+    "  await expect(reservar(ayer(9, 13))).rejects.toThrow('pasado');",
+    "});",
+    "test('rechaza si termina antes de empezar', async () => {",
+    "  await expect(reservar(manana(13, 9))).rejects.toThrow('después');",
+    "});",
+    "test('permite 12 horas exactas', async () => {",
+    "  await expect(reservar(manana(7, 19))).resolves.toBeTruthy();",
+    "});",
+  ];
+
+  async function validar() {
+    $('#pr').classList.remove('show');
+    render($('#src'), SRC); render($('#test'), TEST);
+    avatar.setState('thinking'); say('Leyendo el repositorio'); reply('');
+    await cmd('git switch -c valida-fechas'); $('#branch').textContent = 'valida-fechas';
+    await wait(900); say(); avatar.setState('idle');
+    reply('Agrego tres validaciones a reservar() y sus pruebas. Implementación y Pruebas trabajan a la vez.');
+    list.clear();
+
+    const impl = avatar.spawnAgent({ label: 'Implementación', color: 'azul' });
+    list.add(impl, { task: 'Validar fechas en reservar()', total: IMPL.length });
+    await wait(400);
+    const tst = avatar.spawnAgent({ label: 'Pruebas', color: 'verde' });
+    list.add(tst, { task: 'Casos límite', total: TESTS.length - 1 });
+    if (!impl || !tst) return stop();
+
+    const srcLines = insertAfter($('#src'), 2, IMPL.length);
+    const testLines = insertAfter($('#test'), TEST.length - 1, TESTS.length);
+    await Promise.all([
+      impl.spawnSubagent({ label: 'validación', targets: srcLines, work: async ({ target, index }) => { await writeLine(target, IMPL[index], impl.color); list.step(impl); } }),
+      (async () => { await wait(600);
+        await tst.spawnSubagent({ label: 'casos', targets: testLines.slice(1), work: async ({ target, index }) => { await writeLine(target, TESTS[index + 1], tst.color); list.step(tst); } }); })(),
+    ]);
+    if (avatar.restricted) return stop();
+    list.set(impl, { task: 'Esperando pruebas' }); list.set(tst, { task: 'Corriendo pruebas' });
+
+    await cmd('npm test');
+    out('<span class="dim">reservas.test.js</span>');
+    out('  <span class="ok">✓</span> reserva un escritorio libre <span class="dim">(12 ms)</span>');
+    await wait(260); out('  <span class="ok">✓</span> rechaza fechas en el pasado <span class="dim">(4 ms)</span>');
+    await wait(260); out('  <span class="ok">✓</span> rechaza si termina antes de empezar <span class="dim">(3 ms)</span>');
+    await wait(260); out('  <span class="bad">✕ permite 12 horas exactas</span>');
+    out('    <span class="bad">Error: Máximo 12 horas por reserva.</span>\n    <span class="dim">at reservar (src/reservas.js:8)</span>');
+    out('<span class="bad">1 falló</span>, 3 pasaron');
+    avatar.fail(); list.set(tst, { task: '1 prueba falló', failed: true }); reply('Una prueba falla: con 12 horas exactas la reserva se rechaza. Es un >= que debería ser >.');
+    await wait(1500); avatar.setState('idle');
+
+    // Implementación corrige la línea: la vieja queda tachada y la nueva aparece debajo
+    list.set(impl, { task: 'Corregir el límite de 12 horas', done: 0, total: 1 });
+    const bad = srcLines[4];
+    await impl.spawnSubagent({ label: 'corrección', targets: [bad], work: async ({ target }) => {
+      target.classList.remove('add'); target.classList.add('del'); target.querySelector('.g').textContent = '−';
+      const fixed = lineEl('', 'add in'); target.after(fixed); renumber($('#src'));
+      await writeLine(fixed, "  if (horas > 12) throw new Error('Máximo 12 horas por reserva.');", impl.color);
+      list.step(impl, 'Límite corregido');
+    } });
+    list.set(tst, { task: 'Corriendo otra vez', failed: false });
+    await cmd('npm test');
+    out('  <span class="ok">✓</span> 4 pruebas pasaron <span class="dim">(31 ms)</span>');
+    list.set(tst, { task: 'Todo pasa', finished: true, done: TESTS.length - 1 }); list.set(impl, { task: 'Listo', finished: true });
+
+    reply('Las cuatro pruebas pasan. ¿Abro el pull request?');
+    list.set(impl, { waiting: true, task: 'Espera tu aprobación' });
+    const ok = await ask(impl, { text: 'Abrir el pull request «Valida las fechas de la reserva»', detail: '2 archivos · +14 −1 · 4 pruebas en verde', yesText: 'Abrir PR', noText: 'Todavía no' });
+    list.set(impl, { waiting: false, finished: true, task: ok ? 'PR abierto' : 'Cambios en la rama' });
+    if (ok) {
+      await cmd('git push -u origin valida-fechas && gh pr create');
+      out('<span class="ok">https://github.com/aldea/reservas/pull/128</span>');
+      $('#pr-d').textContent = 'De valida-fechas a main · Implementación y Pruebas · revisión pendiente'; $('#pr').classList.add('show');
+    }
+    for (const a of avatar.agents) a.release();
+    avatar.setState('speaking'); reply(ok ? 'Listo: abrí el #128. Valida pasado, orden y el máximo de 12 horas.' : 'Dejo los cambios en la rama valida-fechas.');
+    await wait(2400); avatar.setState('idle'); setBusy(false);
+  }
+
+  const NOTES = [
+    [0, 'Trae la conexión a la base de datos.'],
+    [2, 'Recibe qué espacio, desde y hasta cuándo, y quién reserva.'],
+    [3, 'Pregunta si el espacio está libre en ese horario.'],
+    [4, 'Si no lo está, corta aquí con un mensaje para la persona.'],
+    [5, 'Si está libre, crea la reserva y la devuelve.'],
+  ];
+  async function explicar() {
+    render($('#src'), SRC); render($('#test'), TEST); $('#pr').classList.remove('show'); $('#branch').textContent = 'main';
+    avatar.setState('thinking'); say('Leyendo reservas.js'); reply('');
+    await wait(1200); say(); avatar.setState('idle');
+    list.clear();
+    const rd = avatar.spawnAgent({ label: 'Lectura', color: 'violeta' }); if (!rd) return stop();
+    list.add(rd, { task: 'Comentando línea por línea', total: NOTES.length });
+    const lines = [...$('#src').querySelectorAll('.l')];
+    await rd.spawnSubagent({ label: 'comentarios', targets: NOTES.map(n => lines[n[0]]), work: async ({ target, index }) => {
+      const n = document.createElement('span'); n.className = 'note'; n.style.setProperty('--ed', IrApp.rgb(rd.color));
+      target.appendChild(n); await type(n, NOTES[index][1], { speed: 14 }); list.step(rd);
+    } });
+    list.set(rd, { finished: true, task: 'Comentado' }); rd.release();
+    avatar.setState('speaking');
+    reply('reservar() comprueba que el espacio esté libre y crea la reserva. No valida las fechas: se puede reservar en el pasado o al revés. ¿Lo agrego?');
+    await wait(2600); avatar.setState('idle'); setBusy(false);
+  }
+  function stop() { reply(avatar.restricted ? 'Me quedé sin créditos. Recarga para seguir.' : 'No pude empezar la tarea.'); for (const a of avatar.agents) a.release(); setBusy(false); }
+
+  function go(task) { if (busy) return; if (avatar.restricted) return reply('No tengo créditos: recarga para seguir.'); setBusy(true); (task === 'explicar' ? explicar : validar)(); }
+  $('#chips').addEventListener('click', e => { const b = e.target.closest('[data-task]'); if (b) { const g = $('#goal'); g.value = b.textContent; g.dispatchEvent(new Event('input')); go(b.dataset.task); } });
+  $('#ask').addEventListener('submit', e => { e.preventDefault(); const t = $('#goal').value.trim().toLowerCase(); if (t) go(/expl|qué hace|entiend/.test(t) ? 'explicar' : 'validar'); });
+  $('#goal').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#ask').requestSubmit(); } });
+});
+</script>
+</body>
+</html>

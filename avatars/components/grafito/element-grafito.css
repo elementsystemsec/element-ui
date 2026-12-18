@@ -1,0 +1,19 @@
+/* ELEMENT UI · AVATARS / Grafito. El avatar ocupa toda la caja del componente: dale ancho al contenedor
+   (sin alto propio queda cuadrado). Es un SVG: la línea y los ojos se dibujan en un lienzo de 100 × 100.
+   --eui-grafito-color pone un color propio (cualquier color de CSS) si no eliges data-grafito-color.
+   Variables con :where() (especificidad 0): cualquier clase tuya las sobrescribe. */
+:where(.eui-grafito){
+  --eui-grafito-bg:transparent;
+  --eui-grafito-color:auto;
+}
+.eui-grafito{
+  position:relative;
+  aspect-ratio:1;
+  background:var(--eui-grafito-bg);
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.eui-grafito>.eui-grafito-svg{position:absolute;inset:0;width:100%;height:100%}
+.eui-grafito>.eui-grafito-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Lo que pongas dentro (un texto, un botón) queda encima del avatar */
+.eui-grafito>:not(.eui-grafito-svg):not(.eui-grafito-live){position:relative;z-index:1}

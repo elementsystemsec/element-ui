@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reproductor con Bismuto · Element Avatars</title>
+<link rel="icon" href="../../assets/favicon.svg">
+<script>
+  (function () {
+    var d = document.documentElement, t;
+    try { t = localStorage.getItem('eui-theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    d.dataset.theme = t;
+    try { if (window.self !== window.top) d.classList.add('in-frame'); } catch (e) { d.classList.add('in-frame'); }
+    addEventListener('message', function (e) { if (e.data && (e.data.euiTheme === 'light' || e.data.euiTheme === 'dark')) d.dataset.theme = e.data.euiTheme; });
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@500&family=Libre+Caslon+Text&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../components/bismuto/element-bismuto.css?v=20261218">
+<link rel="stylesheet" href="bismuto-app.css">
+<style>
+  /* La pantalla «Escuchando ahora» de la app de Bismuto. Tres fuentes:
+     - Pista de prueba: suena sola, generada en el navegador.
+     - Mis canciones: archivos tuyos (botón + o arrastrándolos). No se suben a ningún lado.
+     - Compartir audio (en computadora): lo que suena en otra pestaña o en todo el sistema, con el diálogo de compartir
+       del navegador. Solo se usa el audio; el video se descarta al instante. */
+  .player{min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:10px 20px 40px}
+  .player .stage-av{width:clamp(200px,34vh,330px)}
+  .info{display:grid;gap:4px;text-align:center;max-width:100%}
+  .title{margin:0;font:300 clamp(1.4rem,2.6vw,2rem)/1.15 var(--body);letter-spacing:-.01em;overflow-wrap:anywhere}
+  .sub{margin:0;font-size:.82rem;line-height:1.4;color:var(--graphite)}
+  .eq{width:100%;max-width:460px;height:40px;display:block;color:var(--ink)}
+  .seek{width:100%;max-width:460px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;font:500 .7rem/1 var(--mono);color:var(--faint)}
+  .seek input{width:100%;height:4px;margin:0;accent-color:var(--ink)}
+  .ctrl{display:flex;align-items:center;justify-content:center;gap:10px}
+  .mb{width:40px;height:40px;display:inline-grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--ink);cursor:pointer;padding:0}
+  .mb svg{width:18px;height:18px;fill:currentColor}
+  .mb.add svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  .mb:hover:not(:disabled){background:var(--paper-2)}
+  .mb:disabled{opacity:.3;cursor:default}
+  .mb.play{width:58px;height:58px;background:var(--ink);color:var(--paper)}
+  .mb.play svg{width:22px;height:22px}
+  .mb.play:hover{background:var(--graphite)}
+  .ghost{visibility:hidden}
+  .src{display:inline-flex;flex-wrap:wrap;justify-content:center;max-width:100%;gap:2px;padding:3px;border-radius:20px;background:var(--paper-2);margin-top:4px}
+  .src button{border:0;background:transparent;color:var(--graphite);font:500 .78rem/1 var(--body);padding:8px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+  .src button:hover{color:var(--ink)}
+  .src button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(20,16,40,.14)}
+  .tracks{width:100%;max-width:760px;margin-top:6px}
+  .tracks,.eqset{flex:none}
+  .player[data-mode="tracks"]{padding-bottom:130px}
+  .eqset{width:100%;max-width:760px;margin-top:4px;padding-top:12px;border-top:1px solid var(--line,rgba(127,127,127,.15))}
+  .player[data-mode="tracks"] .seek,.player[data-mode="tracks"] .ctrl{display:none}
+  .note{margin:0;max-width:460px;font-size:.78rem;line-height:1.45;color:var(--graphite);text-align:center}
+  .note:empty{display:none}
+  .list{list-style:none;margin:2px 0 0;padding:0;width:100%;max-width:460px;border-top:1px solid var(--rule)}
+  .list:empty{display:none}
+  .list li{display:flex;align-items:center;border-bottom:1px solid var(--rule)}
+  .list .it{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;padding:9px 2px;text-align:left;cursor:pointer;color:var(--ink);font:400 .86rem/1.3 var(--body)}
+  .list .n{width:18px;flex:none;text-align:center;font:500 .72rem/1 var(--mono);color:var(--faint)}
+  .list .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .list li.cur .it{font-weight:600}.list li.cur .n{color:var(--ink)}
+  .list .x{border:0;background:none;width:30px;height:30px;border-radius:50%;color:var(--faint);font-size:1.1rem;cursor:pointer}
+  .list .x:hover{background:var(--paper-2);color:var(--ink)}
+  /* Al arrastrar archivos encima */
+  .drop{position:fixed;inset:12px;z-index:40;display:grid;place-items:center;border:2px dashed var(--rule-strong);border-radius:24px;background:color-mix(in srgb,var(--paper) 86%,transparent);
+    font:300 1.4rem/1.2 var(--body);color:var(--ink);opacity:0;pointer-events:none;transition:opacity .2s}
+  .dragging .drop{opacity:1}
+  @media (max-width:576px){
+    .tabs{top:56px;width:calc(100% - 32px)}
+    .app-head{padding-bottom:54px}
+    .app-where{display:none}
+    .player .stage-av{width:clamp(170px,30vh,250px)}
+  }
+  @media (max-height:560px){
+    .player{gap:8px;padding-bottom:20px}
+    .player .stage-av{width:clamp(110px,30vh,170px)}
+    .title{font-size:1.3rem}
+  }
+</style>
+<script defer src="../components/bismuto/element-bismuto.js?v=1.5.7"></script>
+<script defer src="../extras/bismuto-eq.js?v=5"></script>
+<script defer src="../music-sources.js?v=7"></script>
+<script defer src="../music-panel.js?v=10"></script>
+<script defer src="pista-demo.js"></script>
+</head>
+<body>
+<div class="app">
+  <header class="app-head">
+    <div class="app-id"><span class="app-name">Bismuto</span><span class="app-where" id="where">Escuchando ahora</span></div>
+    <nav class="tabs" aria-label="Secciones">
+      <a href="asistente.html">Chat</a>
+      <a href="reproductor.html" aria-current="page">Música<span class="tab-eq" aria-hidden="true"><i></i><i></i><i></i></span></a>
+    </nav>
+    <div class="app-tools">
+      <button class="icon-b" type="button" id="theme" aria-label="Cambiar entre claro y oscuro" title="Claro u oscuro">
+        <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="player" id="player" data-mode="demo">
+    <div class="stage-av"><div data-element-bismuto data-bismuto-face="true" data-bismuto-state="listening" aria-label="Bismuto se mueve al ritmo de la música"></div></div>
+    <div class="info"><h1 class="title" id="title">Pista de prueba</h1><p class="sub" id="sub">Generada en tu navegador · 112 bpm</p></div>
+    <canvas class="eq" id="eq" aria-hidden="true"></canvas>
+    <div class="seek" id="seek"><span id="cur">0:00</span><input type="range" id="pos" min="0" max="1000" value="0" aria-label="Avance"><span id="dur">0:00</span></div>
+    <div class="ctrl">
+      <button class="mb add" type="button" id="add" aria-label="Agregar canciones" title="Agregar canciones"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="mb" type="button" id="prev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M7 5h2v14H7zM20 5v14L10 12z"/></svg></button>
+      <button class="mb play" type="button" id="play" aria-label="Reproducir"><svg viewBox="0 0 24 24" id="icon"><path d="M8 5v14l11-7z"/></svg></button>
+      <button class="mb" type="button" id="next" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M15 5h2v14h-2zM4 5v14l10-7z"/></svg></button>
+      <span class="mb ghost" id="ghost" aria-hidden="true"></span>
+    </div>
+    <div class="src" role="group" aria-label="Qué suena">
+      <button type="button" data-mode="demo" aria-pressed="true">Pista de prueba</button>
+      <button type="button" data-mode="files" aria-pressed="false">Mis canciones</button>
+      <button type="button" data-mode="share" aria-pressed="false" id="src-share">Compartir audio</button>
+      <button type="button" data-mode="tracks" aria-pressed="false">Música para probar</button>
+    </div>
+        <div class="eqset" id="eqset"></div>
+    <p class="note" id="note" aria-live="polite"></p>
+    <ol class="list" id="list"></ol>
+  </main>
+</div>
+<div class="drop" aria-hidden="true">Suelta tus canciones</div>
+<input type="file" id="file" accept="audio/*" multiple hidden>
+
+<a class="ex-back" href="../docs/bismuto.html">← Bismuto</a>
+<script>
+addEventListener('DOMContentLoaded', () => {
+  const $ = s => document.querySelector(s);
+  const html = document.documentElement, body = document.body, player = $('#player');
+  const avatar = ElementUI.Bismuto.get($('[data-element-bismuto]'));
+  const audio = new Audio(); audio.preload = 'auto';
+  const framed = html.classList.contains('in-frame');
+  const tone = () => avatar.update({ visual: { intensity: html.dataset.theme === 'dark' ? 1.3 : 1 } });
+  new MutationObserver(tone).observe(html, { attributes: true, attributeFilter: ['data-theme'] }); tone();
+
+  // ---- Estado del reproductor
+  let mode = 'demo', songs = [], cur = -1, stream = null, demoUrl = null;
+  const isPlaying = () => mode === 'share' ? !!stream : !audio.paused;
+  const canShare = !!navigator.mediaDevices?.getDisplayMedia && !matchMedia('(pointer: coarse)').matches;
+  if (!canShare) $('#src-share').hidden = true;     // en el celular el navegador no deja compartir audio
+
+  const COPY = {
+    demo: ['Pista de prueba', 'Generada en tu navegador · 112 bpm'],
+    files: ['Tus canciones', 'Toca + o arrástralas aquí. Se quedan en tu navegador.'],
+    share: ['Lo que suena en tu computadora', 'Elige la pestaña donde suena la música (YouTube, Spotify web…) con «Compartir audio de la pestaña».'],
+    tracks: ['Música para probar', 'Abre una canción en YouTube y deja que Bismuto escuche esa pestaña.']
+  };
+  const note = t => { $('#note').textContent = t || ''; };
+  const fmt = s => isFinite(s) ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') : '0:00';
+
+  function paint() {
+    player.dataset.mode = mode;
+    document.querySelectorAll('.src button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+    let [t, s] = COPY[mode];
+    if (mode === 'files' && cur >= 0) { t = songs[cur].name; s = `Mis canciones · ${cur + 1} de ${songs.length}`; }
+    if (mode === 'share' && stream) { t = 'Compartiendo audio'; s = stream.getAudioTracks()[0]?.label || 'Bismuto sigue el ritmo de lo que suena'; }
+    $('#title').textContent = t; $('#sub').textContent = s;
+    $('#seek').hidden = mode === 'share';
+    $('#add').hidden = $('#ghost').hidden = mode !== 'files';   // el espaciador equilibra al botón de agregar: van juntos
+    $('#prev').hidden = $('#next').hidden = mode !== 'files';
+    $('#prev').disabled = cur <= 0; $('#next').disabled = cur < 0 || cur >= songs.length - 1;
+    const on = isPlaying();
+    $('#icon').innerHTML = on ? (mode === 'share' ? '<rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/>' : '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>') : '<path d="M8 5v14l11-7z"/>';
+    $('#play').setAttribute('aria-label', on ? (mode === 'share' ? 'Dejar de compartir' : 'Pausar') : 'Reproducir');
+    body.classList.toggle('is-dancing', on);
+    avatar.setState(on ? 'equalizer' : 'listening');
+    $('#list').innerHTML = mode === 'files' ? songs.map((x, i) => `<li class="${i === cur ? 'cur' : ''}"><button class="it" type="button" data-i="${i}"><span class="n">${i + 1}</span><span class="nm"></span></button><button class="x" type="button" data-x="${i}" aria-label="Quitar">×</button></li>`).join('') : '';
+    $('#list').querySelectorAll('.nm').forEach((n, i) => { n.textContent = songs[i].name; });
+    if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: $('#title').textContent, artist: 'Bismuto' });
+  }
+
+  // ---- Un <audio> para la pista de prueba y tus canciones; Bismuto lo escucha y el sonido sigue saliendo
+  const connectAudio = () => { try { avatar.connect(audio); } catch (e) { note('Este navegador no deja analizar el audio.'); } };
+  function stopShare() { stream?.getTracks().forEach(t => t.stop()); stream = null; }
+  function load(url, autoplay = true) { stopShare(); audio.src = url; connectAudio(); if (autoplay) audio.play().catch(() => {}); }
+
+  async function play() {
+    note('');
+    if (mode === 'share') return stream ? (stopShare(), avatar.disconnect(), paint()) : share();
+    if (!audio.paused) { audio.pause(); return; }
+    if (mode === 'demo') { if (!audio.src || audio.src !== demoUrl) load(demoUrl ||= crearPistaDemo()); else { connectAudio(); audio.play().catch(() => {}); } return; }
+    if (!songs.length) { $('#file').click(); return; }
+    if (cur < 0) return pick(0);
+    connectAudio(); audio.play().catch(() => {});
+  }
+  function pick(i) { if (!songs[i]) return; cur = i; load(songs[i].url); paint(); }
+
+  // ---- Compartir audio: el diálogo de compartir del navegador, solo el audio
+  async function share() {
+    audio.pause();
+    try {
+      stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+        systemAudio: 'include', selfBrowserSurface: 'exclude', surfaceSwitching: 'include' });
+    } catch (e) {
+      stream = null;
+      note(e?.name === 'NotAllowedError' ? 'No se compartió nada. Toca play otra vez y elige qué compartir.' : 'Este navegador no deja compartir el audio. Prueba en Chrome o Edge.');
+      return paint();
+    }
+    stream.getVideoTracks().forEach(t => { t.stop(); stream.removeTrack(t); });
+    if (!stream.getAudioTracks().length) {
+      stream = null;
+      note(/Mac/.test(navigator.platform) ? 'No llegó audio. En Mac solo se comparte el audio de una pestaña: elige la de Spotify web o YouTube y deja activado «Compartir audio de la pestaña».'
+        : 'No llegó audio. Elige una pestaña con «Compartir audio de la pestaña», o «Toda la pantalla» con «Compartir también el audio del sistema». Las ventanas sueltas no comparten audio.');
+      return paint();
+    }
+    avatar.connect(stream, { range: 'completo' });
+    stream.getAudioTracks().forEach(t => { t.onended = () => { stream = null; avatar.disconnect(); paint(); }; });
+    paint();
+  }
+
+  // ---- Tus canciones: botón + o arrastrar archivos (MP3, M4A, WAV, OGG, FLAC)
+  function addFiles(files) {
+    const list = Array.from(files || []).filter(f => f.type.startsWith('audio') || /\.(mp3|m4a|wav|ogg|flac|aac)$/i.test(f.name));
+    if (!list.length) return note('Eso no parece un archivo de audio.');
+    const first = songs.length;
+    songs.push(...list.map(f => ({ name: f.name.replace(/\.[^.]+$/, ''), url: URL.createObjectURL(f) })));
+    mode = 'files'; pick(first);
+  }
+  $('#file').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+  $('#add').addEventListener('click', () => $('#file').click());
+  addEventListener('dragover', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { e.preventDefault(); body.classList.add('dragging'); } });
+  addEventListener('dragleave', e => { if (!e.relatedTarget) body.classList.remove('dragging'); });
+  addEventListener('drop', e => { e.preventDefault(); body.classList.remove('dragging'); addFiles(e.dataTransfer.files); });
+  $('#list').addEventListener('click', e => {
+    const it = e.target.closest('[data-i]'), x = e.target.closest('[data-x]');
+    if (it) return pick(+it.dataset.i);
+    if (x) { const i = +x.dataset.x; URL.revokeObjectURL(songs[i].url); songs.splice(i, 1);
+      if (i === cur) { audio.pause(); audio.removeAttribute('src'); cur = songs.length ? Math.min(i, songs.length - 1) : -1; if (cur >= 0) pick(cur); }
+      else if (i < cur) cur--;
+      paint(); }
+  });
+
+  // ---- Controles
+  let tracksPanel = null;
+  // Ajustes del ecualizador: limitan cuánto se estiran los brazos para que la música no deforme a Bismuto
+  BismutoEQ.mount($('#eqset'), avatar);
+  $('#play').addEventListener('click', play);
+  $('#prev').addEventListener('click', () => pick(cur - 1));
+  $('#next').addEventListener('click', () => pick(cur + 1));
+  document.querySelectorAll('.src button').forEach(b => b.addEventListener('click', () => {
+    // «Compartir audio» abre directamente el diálogo del navegador (antes había que tocar play después)
+    if (b.dataset.mode === mode) { if (mode === 'share' && !stream && canShare) share(); return; }
+    audio.pause(); stopShare(); if (tracksPanel?.stream) tracksPanel.stop(); avatar.disconnect(); note('');
+    mode = b.dataset.mode;
+    // «Música para probar»: barra fija abajo, para que Bismuto y el ecualizador sigan a la vista
+    if (!tracksPanel) tracksPanel = MusicPanel.dock({
+      connect: s => { avatar.connect(s, { range: 'completo' }); avatar.setState('equalizer'); },
+      disconnect: () => { avatar.disconnect(); avatar.setState('listening'); },
+      // Sensibilidad sugerida de cada canción → ajuste del ecualizador (extras/bismuto-eq.js)
+      sensitivity: k => BismutoEQ.apply(avatar, BismutoEQ.forSong(k)),
+      // En pausa (o silencio) el avatar espera; con sonido vuelve al ecualizador
+      activity: on => avatar.setState(on ? 'equalizer' : 'listening'),
+      onClose: () => { if (mode === 'tracks') document.querySelector('.src button[data-mode="demo"]').click(); }
+    });
+    if (mode === 'tracks') tracksPanel.open(); else tracksPanel.el.classList.remove('on');
+    if (mode === 'demo') load(demoUrl ||= crearPistaDemo(), false);
+    if (mode === 'files' && cur >= 0) load(songs[cur].url, false);
+    paint();
+    if (mode === 'share' && canShare) share();
+  }));
+  audio.addEventListener('play', paint); audio.addEventListener('pause', paint);
+  audio.addEventListener('ended', () => { if (mode === 'files' && cur < songs.length - 1) pick(cur + 1); else paint(); });
+  audio.addEventListener('loadedmetadata', () => { $('#dur').textContent = fmt(audio.duration); });
+  audio.addEventListener('timeupdate', () => { $('#pos').value = audio.duration ? audio.currentTime / audio.duration * 1000 : 0; $('#cur').textContent = fmt(audio.currentTime); });
+  $('#pos').addEventListener('input', e => { if (audio.duration) audio.currentTime = e.target.value / 1000 * audio.duration; });
+  audio.loop = false;
+  audio.addEventListener('ended', () => { if (mode === 'demo') { audio.currentTime = 0; audio.play().catch(() => {}); } });
+  addEventListener('keydown', e => { if (e.code === 'Space' && !/INPUT|BUTTON|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); play(); } });
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.setActionHandler('play', play); navigator.mediaSession.setActionHandler('pause', () => audio.pause());
+    navigator.mediaSession.setActionHandler('nexttrack', () => pick(cur + 1)); navigator.mediaSession.setActionHandler('previoustrack', () => pick(cur - 1));
+  }
+  $('#theme').addEventListener('click', () => { const t = html.dataset.theme === 'dark' ? 'light' : 'dark'; html.dataset.theme = t; try { localStorage.setItem('eui-theme', t); } catch (e) {} });
+
+  // ---- Ecualizador de 24 barras con las mismas bandas que lee Bismuto (suben rápido, bajan lento)
+  const eq = $('#eq'), g = eq.getContext('2d'), bars = new Array(24).fill(0);
+  let peak = .25;
+  avatar.on('signal', ({ levels }) => {
+    const m = Math.max(...levels); peak += (Math.max(m, .08) - peak) * (m > peak ? .05 : .004);
+    levels.forEach((v, i) => { const x = Math.min(1, v / peak); bars[i] = x > bars[i] ? bars[i] + (x - bars[i]) * .5 : bars[i] * .9; });
+  });
+  (function draw() {
+    const dpr = Math.min(2, devicePixelRatio || 1), w = eq.clientWidth, h = eq.clientHeight;
+    if (eq.width !== Math.round(w * dpr)) { eq.width = Math.round(w * dpr); eq.height = Math.round(h * dpr); }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    g.fillStyle = getComputedStyle(eq).color;
+    const gap = 6, bw = (w - gap * 23) / 24, on = isPlaying() || framed;
+    bars.forEach((v, i) => { if (!on) bars[i] *= .9; const bh = Math.max(3, v * h); g.globalAlpha = .35 + v * .65; g.beginPath(); g.roundRect(i * (bw + gap), (h - bh) / 2, bw, bh, bw / 2); g.fill(); });
+    requestAnimationFrame(draw);
+  })();
+
+  paint();
+
+  // ---- Dentro de la galería del catálogo no hay sonido: un ritmo de muestra a 112 bpm
+  if (framed) {
+    body.classList.add('is-dancing'); avatar.setState('equalizer'); $('#title').textContent = 'Pista de prueba'; $('#sub').textContent = 'Sonando · 112 bpm';
+    $('#icon').innerHTML = '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>';
+    const t0 = performance.now();
+    (function fake() {
+      const t = (performance.now() - t0) / 1000, ph = (t * 112 / 60) % 1, kick = Math.exp(-ph * 9), hat = Math.exp(-((ph + .5) % 1) * 22);
+      const levels = Array.from({ length: 24 }, (_, i) => Math.min(1, (i < 6 ? kick * .55 : i > 17 ? hat * .45 : .28 + .18 * Math.sin(t * 2 + i)) + .05));
+      avatar.setSignal({ levels, bass: kick * .8, beat: ph < .05 ? 1 : 0 });
+      levels.forEach((v, i) => { bars[i] = Math.max(bars[i] * .9, v); });
+      requestAnimationFrame(fake);
+    })();
+  }
+});
+</script>
+</body>
+</html>

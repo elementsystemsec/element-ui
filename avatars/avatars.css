@@ -1,0 +1,512 @@
+/* ELEMENT AVATARS · portada. La página es el fondo del avatar: sin tarjetas ni fondos propios.
+   El avatar vive en una capa fija (sticky) y el texto pasa por delante; claro u oscuro lo decide el tema del sitio. */
+
+/* Halo detrás del avatar en oscuro (la paleta está en theme.css) */
+.av-orb-wrap::before{content:"";position:absolute;inset:-12%;border-radius:50%;pointer-events:none;z-index:0;opacity:0;transition:opacity .6s;
+  background:radial-gradient(circle at 50% 50%,#22213f 0%,rgba(34,33,63,.5) 36%,transparent 68%)}
+:root[data-theme="dark"] .av-orb-wrap::before{opacity:1}
+
+/* ---------- Escena: el avatar queda fijo mientras pasan los estados ---------- */
+.av-scene{position:relative}
+.av-sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;z-index:0;display:grid;place-items:center}
+.av-orb-wrap{position:relative;width:min(82svh,96vw);aspect-ratio:1;will-change:transform}
+.av-orb{position:absolute;inset:0;width:100%;height:100%;--eui-bismuto-glass:var(--bg)}
+/* En la portada el avatar sube y se achica para dejar sitio al título; sin GSAP lo hace una transición */
+.av-orb-wrap{transform:translateY(-15%) scale(.7);transition:transform 1.2s var(--ease-out)}
+.av-scene.is-story .av-orb-wrap{transform:none}
+.av-scene.gsap .av-orb-wrap{transition:none;transform:none}
+
+/* Palabra gigante detrás del avatar: el cristal la empaña en los bordes */
+.av-word{position:absolute;inset:0;margin:0;display:grid;place-items:center;pointer-events:none;z-index:0;
+  font-weight:200;font-size:clamp(84px,21vw,380px);line-height:.8;letter-spacing:-.045em;white-space:nowrap;
+  color:color-mix(in srgb,var(--ink) 11%,transparent);opacity:0;z-index:0;transition:opacity .6s var(--ease-out)}
+.av-word span{display:inline-block;transform-origin:50% 55%}
+:root[data-theme="dark"] .av-word{color:color-mix(in srgb,var(--ink) 8%,transparent)}
+.av-scene.is-story .av-word{opacity:1}
+
+/* Riel de estados: dice dónde estás y lleva a cada uno */
+.av-rail{position:absolute;right:max(24px,calc((100vw - 1192px)/2));top:50%;translate:0 -50%;margin:0;padding:0;list-style:none;z-index:2;
+  display:flex;flex-direction:column;gap:4px;opacity:0;pointer-events:none;transition:opacity .5s var(--ease-out)}
+.av-scene.is-story .av-rail{opacity:1;pointer-events:auto}
+.av-rail a{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:7px 0;font:500 11.5px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--faint);transition:color .3s}
+.av-rail a::after{content:"";width:18px;height:1px;background:currentColor;transition:width .45s var(--ease-out)}
+.av-rail a:hover{color:var(--ink)}
+.av-rail a[aria-current="step"]{color:var(--ink)}
+.av-rail a[aria-current="step"]::after{width:44px;background:var(--arcilla)}
+:root[data-theme="dark"] .av-rail a[aria-current="step"]::after{background:var(--brasa)}
+
+/* Las secciones pasan por encima de la capa fija; solo sus controles reciben el puntero */
+.av-layer{position:relative;z-index:2;margin-top:-100vh;margin-top:-100svh;pointer-events:none}
+/* Zona final de la escena: aquí Bismuto se encoge y sube a la isla (y da aire para leer el último paso) */
+.av-dock-zone{height:85vh;height:85svh}
+.av-layer a,.av-layer button,.av-layer code,.av-layer input{pointer-events:auto}
+
+/* ---------- Portada ---------- */
+.av-hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:120px 0 64px}
+.av-hero .wrap{display:flex;flex-direction:column;align-items:center;text-align:center;gap:26px}
+.av-title{margin:0;font-weight:200;font-size:clamp(60px,10.4vw,176px);line-height:.86;letter-spacing:-.05em;text-wrap:balance}
+.av-title em{font-style:normal;color:var(--arcilla)}
+.av-title .w{display:inline-block;white-space:nowrap}   /* la entrada letra a letra no debe partir palabras */
+:root[data-theme="dark"] .av-title em{color:var(--brasa)}
+.av-lede{margin:0;max-width:52ch;font-weight:300;font-size:clamp(17px,1.5vw,21px);line-height:1.4;color:var(--muted);text-wrap:balance}
+.av-acts{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.av-hint{margin-top:10px;display:flex;align-items:center;gap:10px;font:500 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.av-hint i{width:1px;height:28px;background:currentColor;transform-origin:50% 0;animation:av-hint 2.2s var(--ease) infinite}
+@keyframes av-hint{0%{transform:scaleY(0)}45%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+
+/* ---------- Estados: una pantalla cada uno, la nota en el margen ---------- */
+.av-step{min-height:100vh;min-height:100svh;display:flex;align-items:flex-end;padding:0 0 13vh}
+.av-note{max-width:340px;display:flex;flex-direction:column;gap:14px}
+.av-note h2{margin:0;font-weight:200;font-size:clamp(44px,4.6vw,72px);line-height:.95;letter-spacing:-.035em}
+.av-note p{margin:0;color:var(--muted);font-size:16.5px;line-height:1.5}
+.av-note code{align-self:flex-start;font:400 12.5px/1.4 var(--mono);color:var(--muted);padding:8px 12px;border-radius:10px;border:1px solid var(--line-2);
+  background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.av-note code b{color:var(--ink);font-weight:500}
+.av-act{align-self:flex-start;height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--line-2);background:color-mix(in srgb,var(--bg) 70%,transparent);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--ink);font-size:14.5px;display:inline-flex;align-items:center;gap:10px;transition:background .25s,color .25s,border-color .25s}
+.av-act:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.av-act[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.av-act svg{width:16px;height:16px;fill:currentColor}
+.av-act .dot{width:7px;height:7px;border-radius:50%;background:var(--arcilla)}
+.av-act[aria-pressed="true"] .dot{background:var(--brasa);animation:av-dot 1s steps(1) infinite}
+@keyframes av-dot{50%{opacity:.2}}
+.av-acts-row{display:flex;gap:8px;flex-wrap:wrap}
+
+/* El paso del tema: un interruptor grande */
+.av-switch{align-self:flex-start;height:58px;padding:0 10px 0 24px;border-radius:999px;border:1px solid var(--line-2);background:var(--ink);color:var(--bg);font-size:16px;display:inline-flex;align-items:center;gap:16px}
+.av-switch i{width:40px;height:40px;border-radius:50%;background:var(--bg);display:grid;place-items:center;transition:transform .6s var(--ease)}
+.av-switch:hover i{transform:rotate(180deg)}
+.av-switch svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:1.7}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){z-index:2}
+
+/* ---------- Pregúntale: el vidrio empañado (avatar.focus) va entre el avatar y el texto ---------- */
+body{--eui-bismuto-frost-z:1}
+.av-chips{display:flex;flex-wrap:wrap;gap:8px}
+.av-chip{height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line-2);background:color-mix(in srgb,var(--surface) 60%,transparent);color:var(--ink);font-size:14.5px;transition:background .25s,color .25s,border-color .25s}
+.av-chip:hover{border-color:var(--arcilla)}
+.av-chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.av-answer{margin:0;font-weight:300;font-size:clamp(19px,1.6vw,23px);line-height:1.38;color:var(--ink)}
+.av-answer:empty{display:none}
+.av-voice{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);pointer-events:auto}
+.av-voice input{accent-color:var(--arcilla);width:15px;height:15px}
+.av-step-ask .av-note{max-width:420px}
+
+/* ---------- Tu color: muestras y selector ---------- */
+.av-swatches{display:flex;flex-wrap:wrap;gap:10px}
+.av-sw{position:relative;width:38px;height:38px;border-radius:50%;border:0;padding:0;background:var(--c);box-shadow:0 0 0 1px var(--line-2);transition:transform .35s var(--ease),box-shadow .25s;cursor:pointer;pointer-events:auto}
+.av-sw:hover{transform:scale(1.08)}
+.av-sw[aria-checked="true"],.av-sw.is-on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.av-sw-rainbow{background:conic-gradient(from 200deg,#ff5f6d,#ffc371,#7ee8a2,#4facfe,#a18cd1,#ff5f6d)}
+.av-sw-pick{display:grid;place-items:center;background:var(--surface);overflow:hidden}
+.av-sw-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+.av-sw-pick svg{width:16px;height:16px;fill:none;stroke:var(--ink);stroke-width:1.8;pointer-events:none}
+
+/* ---------- Cristal: controles en vivo ---------- */
+.av-step-glass .av-note{max-width:360px}
+.av-glass{display:grid;gap:12px;padding:16px;border:1px solid var(--line-2);border-radius:18px;background:color-mix(in srgb,var(--surface) 72%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);pointer-events:auto}
+.av-sw-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14.5px;cursor:pointer}
+.av-sw-row input{appearance:none;-webkit-appearance:none;position:relative;width:42px;height:24px;margin:0;border-radius:999px;background:var(--line-2);cursor:pointer;transition:background .25s}
+.av-sw-row input::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .25s var(--ease)}
+.av-sw-row input:checked{background:var(--ink)}
+.av-sw-row input:checked::after{transform:translateX(18px)}
+.av-range{display:grid;gap:6px;font-size:14px}
+.av-range span{display:flex;justify-content:space-between;color:var(--muted)}
+.av-range output{font:500 12px/1.4 var(--mono);color:var(--arcilla)}
+.av-range input{width:100%;margin:0;accent-color:var(--ink)}
+.av-glass.is-off .av-dep{opacity:.35;pointer-events:none}
+.av-seg-mini{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--surface-2)}
+.av-seg-mini button{flex:1;height:30px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:500 12.5px/1 var(--font);cursor:pointer}
+.av-seg-mini button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(20,16,40,.14)}
+.av-reset{justify-self:start;padding:0;border:0;background:none;color:var(--ink);font-size:13.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#av-glass-code span{color:var(--faint)}
+
+/* ---------- Resto de la portada ---------- */
+.av-after{position:relative;z-index:2;background:var(--bg)}
+.av-bento .fx{grid-column:span 2}
+.av-bento .fx-wide{grid-column:1/-1}
+
+.av-uso{max-width:920px}
+
+@media (max-width:900px){
+  /* En el teléfono el avatar ocupa la mitad de arriba y las notas pasan por la de abajo */
+  .av-sticky{place-items:start center;padding-top:max(76px,9svh)}
+  .av-orb-wrap{width:min(92vw,50svh)}
+  .av-orb-wrap,.av-scene.is-story .av-orb-wrap{transform:none}
+  .av-word{font-size:clamp(72px,24vw,140px)}
+  .av-hero .wrap{gap:20px}
+  .av-rail{display:none}
+  /* La nota queda quieta bajo el avatar mientras dura su paso, y se va con él */
+  .av-step{align-items:stretch;padding:0}
+  .av-step>.wrap{width:100%}
+  .av-note{max-width:none;position:sticky;top:60svh;gap:11px}
+  .av-note h2{font-size:40px}
+  .av-note p{font-size:15px;line-height:1.45}
+  .av-step-ask code,.av-step-ask .av-voice{display:none}
+  .av-step-glass code,.av-step-glass .av-note>p{display:none}
+  .av-glass{padding:12px;gap:9px}
+  .av-answer{font-size:17px}
+  .av-chip{height:36px;padding:0 13px;font-size:13.5px}
+  .av-bento .fx{grid-column:1/-1}
+}
+@media (max-width:560px){
+  .av-hero{padding-bottom:40px}
+  .av-acts .install{display:none}
+}
+@media (prefers-reduced-motion:reduce){.av-hint i{animation:none}}
+.av-src-note{margin:0;font-size:13.5px;color:var(--muted)}
+.av-src-note:empty{display:none}
+
+/* ---------- Responsivo ---------- */
+/* El catálogo tiene pocas filas: en pantallas angostas la descripción baja debajo del nombre en vez de ocultarse */
+@media (max-width:1000px){
+  .av-list .row a{grid-template-columns:36px 56px minmax(0,1fr) auto 24px;row-gap:6px}
+  .av-list .row-desc{display:block;grid-column:3/-1;grid-row:2;font-size:14.5px}
+}
+@media (max-width:640px){
+  .av-list .row a{grid-template-columns:44px minmax(0,1fr) 20px;gap:4px 14px}
+  .av-list .row-n{display:none}
+  .av-list .row-s{grid-row:1/3;align-self:start}
+  .av-list .row-desc{grid-column:2/-1}
+  .av-list .row-arrow{grid-column:3;grid-row:1}
+}
+
+/* Teléfono acostado (poca altura): el avatar a la derecha y el texto a la izquierda, como en escritorio */
+@media (max-height:540px) and (orientation:landscape){
+  .av-sticky{place-items:center end;padding:56px 3vw 0 0}
+  .av-orb-wrap,.av-scene.is-story .av-orb-wrap{width:min(82svh,46vw);transform:none}
+  .av-scene.gsap .av-orb-wrap{transform:none}
+  .av-word{font-size:clamp(60px,15vw,150px)}
+  .av-rail{display:none}
+  .av-hero{justify-content:center;padding:84px 0 28px}
+  .av-hero .wrap{align-items:flex-start;text-align:left;gap:14px}
+  .av-title{font-size:clamp(40px,8vw,72px);max-width:54vw}
+  .av-lede{max-width:50vw;font-size:15px}
+  .av-acts{justify-content:flex-start}
+  .av-acts .install,.av-hint{display:none}
+  .av-step{align-items:center;padding:56px 0 0}
+  .av-note{position:static;max-width:48vw;gap:10px}
+  .av-note h2{font-size:36px}
+  .av-note p{font-size:14.5px}
+  .av-step-ask code,.av-step-ask .av-voice{display:none}
+  .av-step-glass .av-note>p,.av-step-glass code{display:none}
+  .av-step-glass .av-note{max-width:56vw}
+  .av-glass{grid-template-columns:1fr 1fr;gap:8px 18px;padding:12px}
+  .av-glass .av-seg-mini{grid-column:1/-1}
+  .av-dock-zone{height:60svh}
+}
+
+/* ---------- La isla: Bismuto arriba al centro (como una Dynamic Island) ----------
+   Una píldora negra en los dos temas. Entra abriéndose desde el centro; con música muestra lo que suena,
+   unas barras y los controles. Va debajo de la barra del sitio y sube cuando la barra se esconde. */
+.av-island{position:fixed;left:50%;top:calc(86px + env(safe-area-inset-top,0px));z-index:65;translate:-50% 0;display:flex;align-items:center;gap:10px;
+  max-width:calc(100vw - 24px);height:52px;padding:4px 6px 4px 4px;border-radius:999px;background:#08080f;color:#f4f3f6;
+  box-shadow:0 18px 40px -16px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.06);
+  clip-path:inset(0 calc(50% - 26px) round 999px);opacity:0;pointer-events:none;
+  transition:clip-path .7s cubic-bezier(.2,.9,.25,1.15),opacity .35s,top .5s var(--ease-out)}
+.av-island.is-on{clip-path:inset(0 0 round 999px);opacity:1;pointer-events:auto}
+body:has(header.top.hide) .av-island{top:calc(14px + env(safe-area-inset-top,0px))}
+.av-isl-back{position:relative;width:44px;height:44px;flex:none;padding:0;border:0;border-radius:50%;background:radial-gradient(closest-side,#1b1a2e,transparent);cursor:pointer}
+.av-isl-av{position:absolute;inset:0}
+.av-isl-txt{display:grid;min-width:0;padding-right:4px;transition:opacity .3s .2s}
+.av-island:not(.is-on) .av-isl-txt{opacity:0;transition-delay:0s}
+.av-isl-txt b{font-weight:500;font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw}
+.av-isl-txt small{font-size:12px;color:#9c9bb8;white-space:nowrap}
+.av-isl-eq{display:none;align-items:center;gap:2px;height:18px;margin:0 4px}
+.av-isl-eq i{width:3px;height:100%;border-radius:2px;background:var(--brasa);transform-origin:center;animation:av-isl-eq 1s ease-in-out infinite}
+.av-isl-eq i:nth-child(2){animation-delay:-.3s}.av-isl-eq i:nth-child(3){animation-delay:-.6s}.av-isl-eq i:nth-child(4){animation-delay:-.15s}
+.av-island.is-music .av-isl-eq{display:inline-flex}
+.av-island.is-paused .av-isl-eq i{animation-play-state:paused;transform:scaleY(.3)}
+@keyframes av-isl-eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+.av-isl-b{width:38px;height:38px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#f4f3f6;cursor:pointer;transition:background .2s}
+.av-isl-b:hover{background:rgba(255,255,255,.16)}
+.av-isl-b svg{width:16px;height:16px;fill:currentColor;stroke:currentColor;stroke-width:0}
+#av-isl-stop svg{fill:none;stroke-width:2;stroke-linecap:round}
+@media (max-width:560px){.av-island{top:calc(72px + env(safe-area-inset-top,0px))}.av-isl-txt b{max-width:44vw}}
+@media (prefers-reduced-motion:reduce){.av-island{transition:opacity .2s}}
+.av-scene.is-docked .av-word,.av-scene.is-docked .av-rail{opacity:0;pointer-events:none}
+.av-island [hidden]{display:none}
+
+
+/* ---------- Teléfono: indicador de avance del recorrido ----------
+   El riel lateral no cabe: abajo al centro va el paso actual, su nombre y una barra por pasos que se llena con el scroll.
+   Cada segmento lleva a su paso. Aparece solo durante la historia y se va cuando Bismuto sube a la isla. */
+.av-prog,.av-prog[hidden]{display:none}
+@media (max-width:900px){
+  .av-prog,.av-prog[hidden]{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:6;translate:-50% 16px;display:flex;align-items:center;gap:10px;
+    width:min(420px,calc(100% - 24px));height:44px;padding:0 8px 0 16px;border-radius:999px;
+    background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);
+    border:1px solid var(--line-2);box-shadow:0 14px 34px -22px rgba(21,21,42,.5);opacity:0;pointer-events:none;transition:opacity .4s,translate .5s var(--ease-out)}
+  .av-scene.is-story:not(.is-docked) .av-prog{opacity:1;translate:-50% 0;pointer-events:auto}
+  .av-prog-n{font:500 12px/1 var(--mono);color:var(--faint);white-space:nowrap}
+  .av-prog-n b{color:var(--ink);font-weight:500}
+  .av-prog-t{font-size:14px;font-weight:500;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+  .av-prog-bar{flex:1 1 auto;display:flex;gap:4px;min-width:84px;height:24px;align-items:center}
+  .av-prog-bar button{position:relative;flex:1;height:24px;padding:0;border:0;background:none;cursor:pointer}
+  .av-prog-bar button::before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;translate:0 -50%;border-radius:4px;background:var(--line-2)}
+  .av-prog-bar button::after{content:"";position:absolute;left:0;top:50%;height:4px;translate:0 -50%;border-radius:4px;width:calc(var(--f,0) * 100%);background:var(--arcilla)}
+  :root[data-theme="dark"] .av-prog-bar button::after{background:var(--brasa)}
+  .av-prog-sig{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:var(--surface-2)}
+  .av-prog-sig svg{width:15px;height:15px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;animation:av-sig 1.6s var(--ease) infinite}
+  @keyframes av-sig{0%,100%{transform:translateY(-2px);opacity:.5}50%{transform:translateY(2px);opacity:1}}
+  /* Las notas dejan sitio al indicador */
+  .av-note{padding-bottom:68px}
+}
+@media (max-width:900px) and (prefers-reduced-motion:reduce){.av-prog-sig svg{animation:none}}
+
+/* ---------- Teléfono: la isla sale de la barra del sitio ----------
+   En vez de una píldora suelta, la barra se alarga hacia abajo y la isla vive en esa bandeja: mismo vidrio, mismo borde.
+   Mientras está abierta, la barra no se esconde al bajar. */
+@media (max-width:900px){
+  body.av-isl-on header.top{border-radius:26px 26px 0 0;border-bottom-color:transparent;box-shadow:none}
+  .av-island{top:var(--isl-top,62px);width:min(1240px,calc(100% - 24px));max-width:none;height:auto;min-height:60px;padding:8px 8px 10px 10px;gap:12px;
+    border-radius:0 0 26px 26px;background:color-mix(in srgb,var(--bg) 74%,transparent);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);
+    border:1px solid var(--line-2);border-top:0;color:var(--ink);box-shadow:0 22px 40px -26px rgba(21,21,42,.5);
+    clip-path:inset(0 -40px 100% -40px);opacity:0;transition:clip-path .55s cubic-bezier(.2,.9,.25,1.05),opacity .25s}
+  .av-island.is-on{clip-path:inset(0 -40px -60px -40px);opacity:1}
+  body:has(header.top.hide) .av-island{top:var(--isl-top,62px)}
+  /* Un filete muy suave separa la bandeja de la barra, como el borde de la muesca */
+  .av-island::before{content:"";position:absolute;left:18px;right:18px;top:0;height:1px;background:var(--line)}
+  .av-isl-back{width:46px;height:46px;background:radial-gradient(closest-side,color-mix(in srgb,var(--ink) 9%,transparent),transparent)}
+  .av-isl-txt{flex:1}
+  .av-isl-txt b{max-width:none}
+  .av-isl-txt small{color:var(--muted)}
+  .av-isl-b{background:var(--surface-2);color:var(--ink)}
+  .av-isl-b:hover{background:var(--line-2)}
+  .av-island:not(.is-on) .av-isl-txt,.av-island:not(.is-on) .av-isl-b{opacity:0}
+  .av-isl-b{transition:background .2s,opacity .3s .2s}
+}
+@media (max-width:900px) and (prefers-reduced-motion:reduce){.av-island{transition:opacity .2s}}
+
+
+/* ---------- Pantallas grandes: la isla cuelga del centro de la barra ----------
+   Sale del borde inferior de la barra y el borde se dobla hacia ella con dos curvas cóncavas (::before y ::after),
+   así barra e isla se leen como una sola pieza. Mientras está abierta, la barra no se esconde. */
+@media (min-width:901px){
+  body.av-isl-on header.top{background:var(--bg)}
+  .av-island{--r:18px;top:var(--isl-top,73px);height:54px;padding:5px 7px 7px 6px;gap:12px;
+    border-radius:0 0 26px 26px;background:var(--bg);color:var(--ink);border:1px solid var(--line-2);border-top:0;
+    box-shadow:0 22px 40px -28px rgba(21,21,42,.45);
+    clip-path:inset(0 -40px 100% -40px);opacity:0;transition:clip-path .6s cubic-bezier(.2,.9,.25,1.05),opacity .25s}
+  .av-island.is-on{clip-path:inset(-2px -40px -60px -40px);opacity:1}
+  body:has(header.top.hide) .av-island{top:var(--isl-top,73px)}
+  /* Las curvas donde el borde de la barra se dobla hacia la isla */
+  .av-island::before,.av-island::after{content:"";position:absolute;top:0;width:var(--r);height:var(--r);pointer-events:none}
+  .av-island::before{right:100%;background:radial-gradient(circle at 0 100%,transparent calc(var(--r) - 1px),var(--line-2) calc(var(--r) - 1px),var(--line-2) var(--r),var(--bg) calc(var(--r) + .5px))}
+  .av-island::after{left:100%;background:radial-gradient(circle at 100% 100%,transparent calc(var(--r) - 1px),var(--line-2) calc(var(--r) - 1px),var(--line-2) var(--r),var(--bg) calc(var(--r) + .5px))}
+  /* Tapa el borde inferior de la barra justo donde nace la isla */
+  .av-island{margin-top:-1px}
+  .av-isl-back{background:radial-gradient(closest-side,color-mix(in srgb,var(--ink) 9%,transparent),transparent)}
+  .av-isl-txt small{color:var(--muted)}
+  .av-isl-b{background:var(--surface-2);color:var(--ink);transition:background .2s,opacity .3s .2s}
+  .av-isl-b:hover{background:var(--line-2)}
+  .av-island:not(.is-on) .av-isl-txt,.av-island:not(.is-on) .av-isl-b{opacity:0}
+}
+@media (min-width:901px) and (prefers-reduced-motion:reduce){.av-island{transition:opacity .2s}}
+
+
+/* ---------- Responsivo: una nota a la vez y que quepa bajo el avatar ----------
+   En el teléfono y la tablet las notas quedan fijas bajo el avatar; sin esto, la del paso anterior seguía visible
+   y se montaba encima. Solo se ve la del paso actual (lo decide avatars.js, funcione o no GSAP). */
+@media (max-width:900px){
+  .av-step>.wrap{transition:opacity .35s,visibility .35s}
+  .av-scene.is-story .av-step:not(.is-active)>.wrap{opacity:0;visibility:hidden}
+  /* Avatar un poco más chico y la nota justo debajo, con el alto que queda hasta el indicador */
+  .av-sticky{padding-top:max(70px,8svh)}
+  .av-orb-wrap{width:min(84vw,40svh)}
+  .av-note{top:calc(max(70px,8svh) + 40svh + 6px);max-height:calc(100svh - max(70px,8svh) - 40svh - 6px - 66px);padding-bottom:0;gap:9px}
+  .av-note h2{font-size:clamp(30px,8.4vw,40px)}
+  .av-note p{font-size:14.5px}
+  /* Paneles compactos */
+  .av-step-size .av-note>p,.av-step-size code{display:none}
+  .av-step-glass .av-glass{grid-template-columns:1fr 1fr;gap:8px 14px;padding:11px 12px}
+  .av-step-glass .av-glass .av-sw-row:first-child,.av-step-glass .av-seg-mini{grid-column:1/-1}
+  .av-step-glass .av-glass label:has([data-g="alpha"]),.av-step-glass .av-glass label:has([data-g="fade"]),.av-step-glass .av-seg-mini:has([data-mode]),.av-step-glass .av-reset{display:none}
+  .av-range{gap:4px;font-size:13px}
+  /* Pregúntale: al llegar la respuesta, la explicación cede su lugar */
+  .av-step-ask .av-note:has(.av-answer:not(:empty))>p:not(.av-answer){display:none}
+  .av-answer{max-height:9.5em;overflow:auto}
+  .av-chips{gap:6px}
+  /* La palabra gigante no compite con la nota */
+  .av-word{font-size:clamp(60px,20vw,120px)}
+}
+/* Tablet vertical: hay más alto, el avatar puede crecer */
+@media (min-width:600px) and (max-width:900px) and (min-height:900px){
+  .av-orb-wrap{width:min(70vw,46svh)}
+  .av-note{top:calc(max(70px,8svh) + 46svh + 10px);max-height:calc(100svh - max(70px,8svh) - 46svh - 10px - 70px);max-width:560px}
+}
+/* Pantallas anchas pero bajas (laptops pequeñas): notas más compactas para que no se corten */
+@media (min-width:901px) and (max-height:780px){
+  .av-step{padding-bottom:8vh}
+  .av-note{gap:10px}
+  .av-note h2{font-size:clamp(36px,3.6vw,54px)}
+  .av-note p{font-size:15px}
+  .av-step-glass .av-note>p,.av-step-glass code,.av-step-size code{display:none}
+  .av-glass{gap:8px;padding:12px}
+  .av-step-glass .av-glass{grid-template-columns:1fr 1fr;column-gap:16px}
+  .av-step-glass .av-glass .av-sw-row:first-child,.av-step-glass .av-seg-mini{grid-column:1/-1}
+}
+
+/* Mientras la isla está abierta la barra no se esconde. La barra puede venir centrada de dos formas:
+   con translate (sin GSAP) o con su propio transform (GSAP la anima y ya incluye el -50% horizontal).
+   Hay que respetar la que tenga: sumar las dos la corría media pantalla a la izquierda. */
+body.av-isl-on header.top:not([style*="transform"]){translate:-50% 0!important}
+body.av-isl-on header.top[style*="transform"]{translate:0 0!important}
+
+
+/* =====================================================================
+   Selector de avatar (las dos portadas) e Xenón
+   ===================================================================== */
+/* Entre portadas, el navegador funde una en la otra */
+@view-transition{navigation:auto}
+.av-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:999px;border:1px solid var(--line-2);
+  background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);view-transition-name:av-tabs}
+.av-tab{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 18px 0 5px;border-radius:999px;color:var(--muted);font-size:15px;transition:background .3s,color .3s}
+.av-tab:hover{color:var(--ink)}
+.av-tab[aria-current="page"]{background:var(--ink);color:var(--bg)}
+.av-tab-s{display:inline-flex;flex-direction:column;justify-content:space-between;width:36px;height:36px;padding:4px 5px;border:1px solid currentColor;border-radius:9px;font:200 15px/1 var(--font);letter-spacing:-.02em}
+.av-tab-s b{font:500 7.5px/1 var(--mono);letter-spacing:0;opacity:.6}
+.av-hero .av-tabs{margin-top:4px}
+.av-hero .av-tabs+.av-hint{margin-top:2px}
+
+/* ---------- Xenón: controles de su escena ---------- */
+.xe-scene .av-orb{inset:var(--xe-inset,0);width:auto;height:auto;transition:inset .9s var(--ease-out)}
+.xe-seg{max-width:360px}
+.av-act:disabled{opacity:.45;pointer-events:none}
+.xe-agents{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.xe-agents:empty{display:none}
+.xe-agents li{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 4px 0 12px;border-radius:999px;border:1px solid var(--line-2);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:13.5px}
+.xe-agents b{width:9px;height:9px;border-radius:3px}
+.xe-agents button{width:24px;height:24px;padding:0;border:0;border-radius:50%;background:var(--surface-2);color:var(--ink);cursor:pointer;line-height:1}
+/* La página de prueba donde trabajan los subagentes */
+.xe-step-work .av-note{max-width:390px}
+.xe-page{display:grid;gap:8px;padding:12px;border:1px solid var(--line-2);border-radius:16px;
+  background:color-mix(in srgb,var(--surface) 72%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.xe-blk{display:flex;flex-direction:column;gap:7px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--ink) 5%,transparent);transition:box-shadow .5s,background .5s}
+.xe-blk i{display:block;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 16%,transparent);transition:width .8s var(--ease-out),background .5s}
+.xe-blk i.big{height:12px}
+.xe-row{flex-direction:row;justify-content:space-between;align-items:center}
+.xe-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.xe-blk.is-busy i{animation:xe-shim 1s ease-in-out infinite}
+@keyframes xe-shim{50%{opacity:.35}}
+.xe-blk.is-edited{box-shadow:inset 3px 0 0 var(--ed);background:color-mix(in srgb,var(--ed) 10%,transparent)}
+.xe-blk.is-edited i{background:color-mix(in srgb,var(--ed) 60%,transparent)}
+.xe-blk.is-failed{box-shadow:inset 3px 0 0 #ee6262;background:rgba(238,98,98,.1)}
+/* Fuera de la escena: lo que tocó un subagente desde la isla */
+.xe-touched{outline:2px solid var(--ed);outline-offset:6px;border-radius:8px;transition:outline-color 1.4s}
+.xe-ask{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:14px;border:1px solid var(--line-2);
+  background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:14px}
+.xe-ask[hidden]{display:none}
+.xe-ask span{flex:1 1 180px}
+.xe-ask button{height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--ink);font-size:13.5px;cursor:pointer}
+.xe-ask button[data-ask="yes"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.xe-status{margin:0;font-size:13.5px;line-height:1.4;color:var(--muted)}
+.xe-status:empty{display:none}
+/* La isla de Xenón: un punto por agente */
+.xe-isl-dots{display:inline-flex;gap:4px;margin:0 2px}
+.xe-isl-dots:empty{display:none}
+.xe-isl-dots i{width:8px;height:8px;border-radius:3px}
+.av-isl-b:disabled{opacity:.4;cursor:default}
+
+@media (max-width:900px){
+  .av-tab{height:40px;font-size:14px;padding-right:14px}
+  .av-tab-s{width:30px;height:30px;font-size:13px}
+  /* En el teléfono la nota de Subagentes se queda con lo esencial */
+  .xe-step-work .av-note>p,.xe-step-work code{display:none}
+  .xe-page{gap:6px;padding:8px}
+  .xe-blk{padding:7px 9px;gap:5px}
+  .xe-agents li{height:28px;font-size:12.5px}
+}
+
+/* Construir: una tarjeta real que levantan los subagentes */
+.xe-build{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px;border:1px solid var(--line-2);border-radius:16px;background:color-mix(in srgb,var(--bg) 70%,transparent);margin:2px 0 4px}
+.xe-build .irb-head{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;font-size:13px}
+.xe-build .irb-head b{font-weight:600}
+.xe-build .irb-head span{color:var(--muted);font-size:12px}
+.xe-build img{grid-column:1/-1;width:100%;aspect-ratio:16/7;object-fit:cover;object-position:top;border-radius:10px;display:block}
+.xe-build .irb-card{display:grid;gap:4px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.xe-build h3{margin:0;font-size:14px;font-weight:600;letter-spacing:0}
+.xe-build p{margin:0;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.xe-build .irb-row{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.xe-build .irb-price{font-size:15px;font-weight:600}
+.xe-build button{border:0;border-radius:999px;padding:7px 14px;background:var(--ink);color:var(--bg);font:inherit;font-size:12.5px;cursor:pointer}
+@media (max-width:767px){ .xe-build{grid-template-columns:1fr} }
+
+/* Escanear: un documento de prueba con texto real y una foto */
+.xe-scan{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px;align-items:start;margin:2px 0 4px}
+.irs-doc{display:grid;gap:7px;padding:14px 16px;border-radius:6px;background:#fffefa;color:#22211d;box-shadow:0 1px 2px rgba(0,0,0,.08),0 14px 30px -18px rgba(0,0,0,.35);font-size:12.5px;line-height:1.45}
+.irs-doc p{margin:0}
+.irs-img{width:100%;border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 14px 30px -18px rgba(0,0,0,.35)}
+@media (max-width:767px){ .xe-scan{grid-template-columns:1fr} .irs-img{max-width:220px} }
+
+/* Rostro (opcional): ponerle ojos al avatar y probar expresiones */
+.av-face{display:flex;flex-direction:column;gap:12px}
+.av-face.is-off .av-chips{opacity:.55}
+.av-beta{margin-left:6px;padding:2px 8px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted);font:500 11px/1.4 var(--font);letter-spacing:.04em;text-transform:uppercase;vertical-align:middle}
+
+/* ---------- Portada de Mercurio ---------- */
+.hg-scene .av-orb{inset:var(--hg-inset,0);width:auto;height:auto;transition:inset .9s var(--ease-out)}
+.hg-seg{max-width:380px}
+#hg-finish{flex-wrap:wrap;max-width:420px;border-radius:20px}
+#hg-finish button{flex:1 1 auto}
+.hg-load[hidden]{display:none}
+#hg-angle-row[hidden]{display:none}
+/* lo que encontró al buscar desde la isla */
+.hg-found{outline:2px solid color-mix(in srgb,#7d9ab6 70%,transparent);outline-offset:6px;border-radius:8px;transition:outline-color 1.2s}
+@media (max-width:900px){ .hg-load .av-acts-row{flex-wrap:wrap} }
+
+/* Página de prueba de los subagentes de Xenón: un campo y un botón que escriben y pulsan de verdad */
+.xe-form{display:flex;gap:8px;align-items:center}
+.xe-in{flex:1;min-width:0;height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--line-2);background:color-mix(in srgb,var(--bg) 70%,transparent);color:var(--ink);font:inherit;font-size:13px}
+.xe-btn{height:34px;padding:0 14px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font:inherit;font-size:13px;cursor:pointer;transition:background .3s}
+.xe-btn.is-done{background:#3aa57a}
+@media (max-width:900px){ .xe-form{gap:6px} .xe-in,.xe-btn{height:30px} }
+
+/* Barra superior: solo el logo (sin el nombre ni la búsqueda) */
+.top .logo{gap:0}
+.top .logo svg{height:26px;width:auto}
+.top .wordmark,.top .search-btn,[data-open-search]{display:none!important}
+
+.hg-lightctl{max-width:380px}
+
+/* Cuarto avatar: el selector puede ocupar dos filas en pantallas pequeñas. */
+.av-tabs{flex-wrap:wrap;max-width:100%}@media(max-width:540px){.av-tabs{border-radius:18px}.av-tab{flex:1 0 42%}}
+
+/* Grafito: la escena y sus controles */
+.gr-scene .av-orb{inset:var(--gr-inset,0);width:auto;height:auto;transition:inset .9s var(--ease-out)}
+.gr-seg{max-width:420px;flex-wrap:wrap;border-radius:20px}
+.gr-seg button{flex:1 1 auto}
+.gr-eq{display:flex;flex-wrap:wrap;gap:12px;align-items:end;max-width:420px}
+.gr-eq .av-range{flex:1 1 180px}
+
+/* Grafito: color y opacidad de los ojos en la portada */
+.gr-ojos{display:grid;gap:12px;margin:14px 0 10px;max-width:340px}
+.gr-ojos .av-act{justify-self:start}
+.gr-color{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--muted)}
+.gr-color input{inline-size:44px;block-size:28px;padding:0;border:1px solid var(--line,rgba(127,127,127,.35));border-radius:8px;background:none;cursor:pointer}
+.gr-ojos.is-auto .gr-color{opacity:.45}
+
+/* Índice del recorrido en móvil (lo abre el indicador de abajo) */
+.av-steps[hidden]{display:none!important}
+.av-steps{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));background:rgba(8,9,11,.0);transition:background .25s}
+.av-steps.on{background:rgba(8,9,11,.45)}
+.av-steps-box{width:min(440px,100%);max-height:calc(100svh - 90px);overflow:auto;border-radius:24px;padding:14px 10px 10px;background:var(--surface);border:1px solid var(--line-2);box-shadow:0 30px 70px -30px rgba(0,0,0,.6);translate:0 24px;opacity:0;transition:translate .3s var(--ease-out),opacity .25s}
+.av-steps.on .av-steps-box{translate:0 0;opacity:1}
+.av-steps-box>b{display:block;padding:0 10px 8px;font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.av-steps ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.av-steps button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 12px;border:0;border-radius:14px;background:none;color:var(--ink);font:inherit;font-size:16px;text-align:left;cursor:pointer}
+.av-steps button span{font:500 12px var(--mono);color:var(--faint)}
+.av-steps button:hover,.av-steps button[aria-current]{background:var(--surface-2)}
+.av-steps-more{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.av-steps-more button{justify-content:center;border:1px solid var(--line-2);font-size:15px}
+@media (prefers-reduced-motion:reduce){.av-steps,.av-steps-box{transition:none}}
+
+/* Móvil: el recorrido avanza por pasos. Cada deslizamiento lleva al siguiente paso completo (sin pasarse ni quedarse
+   corto) y un gesto rápido no salta varios. Después del recorrido, las secciones largas se desplazan libremente. */
+@media (max-width:900px){
+  html:has(#escena){scroll-snap-type:y mandatory;scroll-padding-top:0}
+  #escena .av-hero,#escena .av-step{scroll-snap-align:start;scroll-snap-stop:always}
+  html:has(#escena) main>.section,html:has(#escena) .foot{scroll-snap-align:start}
+}
+@media (max-width:900px) and (prefers-reduced-motion:reduce){html:has(#escena){scroll-snap-type:y proximity}}

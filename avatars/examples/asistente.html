@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bismuto para escritorio · Element Avatars</title>
+<link rel="icon" href="../../assets/favicon.svg">
+<script>
+  (function () {
+    var d = document.documentElement, t;
+    try { t = localStorage.getItem('eui-theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    d.dataset.theme = t;
+    addEventListener('message', function (e) { if (e.data && (e.data.euiTheme === 'light' || e.data.euiTheme === 'dark')) d.dataset.theme = e.data.euiTheme; });
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../components/bismuto/element-bismuto.css?v=20261218">
+<style>
+/* Bismuto para escritorio: un sistema operativo simulado con el asistente integrado en una muesca dinámica.
+   La muesca tiene tres estados (compacta, expandida y ventana independiente). Todo lo que hace el asistente ocurre
+   sobre un proyecto de ejemplo dentro de la página: la búsqueda es real sobre esos archivos; las pruebas, procesos y
+   cambios son simulados. Nada sale del navegador. */
+:root{
+  --font:"Hanken Grotesk",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;
+  --wall:#dfe4ec;--win:#ffffffee;--win-solid:#fff;--win-2:#f4f6f9;--ink:#15171b;--muted:#5d6470;--faint:#8b93a0;--line:rgba(20,24,32,.1);--line-2:rgba(20,24,32,.18);
+  --bar:rgba(246,248,251,.72);--accent:#e8743b;--ok:#1f9d6a;--bad:#d8453b;--warn:#c88a10;--sel:rgba(232,116,59,.14);
+  --code-kw:#a43fb8;--code-str:#1f7a4d;--code-num:#b45f06;--code-com:#8a919c;--code-fn:#2459c4;--code-ty:#0f7c86;
+  --shadow:0 30px 80px -24px rgba(20,24,40,.35),0 0 0 1px rgba(20,24,32,.06);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --wall:#0b0d12;--win:#16181dee;--win-solid:#16181d;--win-2:#1d2026;--ink:#eceef2;--muted:#a3aab5;--faint:#737b87;--line:rgba(236,238,242,.08);--line-2:rgba(236,238,242,.16);
+  --bar:rgba(16,18,23,.62);--accent:#f39a66;--sel:rgba(243,154,102,.16);
+  --code-kw:#d39bf0;--code-str:#8fd6a8;--code-num:#f3b27a;--code-com:#6f7784;--code-fn:#86b2ff;--code-ty:#6fd3dc;
+  --shadow:0 34px 90px -20px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font:400 13px/1.45 var(--font);color:var(--ink);background:var(--wall);-webkit-font-smoothing:antialiased;user-select:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- fondo de escritorio: luz suave con los colores del núcleo y del teseracto ---------- */
+.wall{position:fixed;inset:0;overflow:hidden;background:var(--wall)}
+.wall i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55}
+.wall i:nth-child(1){width:52vw;height:52vw;left:-12vw;top:18vh;background:#ff8a4c}
+.wall i:nth-child(2){width:46vw;height:46vw;right:-10vw;top:-14vh;background:#7d6cff}
+.wall i:nth-child(3){width:40vw;height:40vw;right:14vw;bottom:-22vh;background:#2bc4c8}
+:root[data-theme="dark"] .wall i{opacity:.22}
+.wall::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 0%,transparent 40%,rgba(0,0,0,.08))}
+
+/* ---------- barra de menús ---------- */
+.menubar{position:fixed;left:0;right:0;top:0;height:30px;z-index:50;display:flex;align-items:center;gap:18px;padding:0 14px;background:var(--bar);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);font-size:12.5px}
+.menubar .os{display:inline-flex;width:14px;height:14px}
+.menubar .os svg{width:14px;height:14px;fill:currentColor}
+.menubar b{font-weight:600}
+.menubar span.m{color:var(--ink);opacity:.86}
+.menubar .right{margin-left:auto;display:flex;align-items:center;gap:14px;font-variant-numeric:tabular-nums}
+.menubar .right svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;opacity:.85}
+.menubar .back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:inherit;opacity:.8;border:1px solid var(--line-2);border-radius:999px;padding:2px 10px}
+.menubar .back:hover{opacity:1}
+.menubar .ic{all:unset;cursor:pointer;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px}
+.menubar .ic:hover{background:var(--line)}
+
+/* ---------- muesca dinámica ---------- */
+.notch{position:fixed;top:0;left:50%;z-index:60;transform:translateX(-50%);color:#f3f4f6;--w:340px;--h:56px;width:var(--w);height:var(--h);
+  background:#050506;border-radius:0 0 22px 22px;box-shadow:0 18px 50px -18px rgba(0,0,0,.6);
+  transition:width .55s cubic-bezier(.2,1.2,.3,1),height .55s cubic-bezier(.2,1.2,.3,1),border-radius .45s ease;overflow:visible;cursor:default}
+.notch::before,.notch::after{content:"";position:absolute;top:0;width:14px;height:14px;pointer-events:none}
+.notch::before{left:-14px;background:radial-gradient(circle at 0 100%,transparent 13.5px,#050506 14px)}
+.notch::after{right:-14px;background:radial-gradient(circle at 100% 100%,transparent 13.5px,#050506 14px)}
+.notch-in{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+.notch[data-mode="expanded"]{--w:min(760px,calc(100vw - 32px));--h:min(468px,calc(100vh - 60px));border-radius:0 0 30px 30px}
+.notch.peek{--w:388px;--h:62px}
+
+/* el avatar vive en la muesca y cambia de tamaño con ella */
+.n-av{position:absolute;left:10px;top:2px;width:52px;height:52px;transition:all .55s cubic-bezier(.2,1.2,.3,1);z-index:2}
+.n-av>div{width:100%;height:100%}
+.notch.peek .n-av{width:60px;height:60px;top:1px}
+.notch[data-mode="expanded"] .n-av{left:26px;top:30px;width:184px;height:184px}
+
+/* estado compacto: actividad en vivo */
+[hidden]{display:none!important}
+.n-live{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;left:70px;right:16px;top:0;height:56px;display:flex;align-items:center;gap:10px;transition:opacity .25s}
+.notch.peek .n-live{height:62px;left:78px}
+.notch[data-mode="expanded"] .n-live{opacity:0;pointer-events:none}
+.n-live .txt{flex:1;min-width:0;display:grid;line-height:1.2}
+.n-live .txt b{font-weight:500;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n-live .txt small{font-size:11px;color:#9aa1ad;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n-live .ring{width:24px;height:24px;flex:none}
+.n-live .ring circle{fill:none;stroke-width:3}
+.n-live .ring .bg{stroke:#2a2c31}.n-live .ring .fg{stroke:var(--ring,#f39a66);stroke-linecap:round;transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset .4s}
+.n-live .wave{display:flex;gap:2px;align-items:center;height:18px}
+.n-live .wave i{width:3px;border-radius:2px;background:#f3f4f6;height:4px;transition:height .08s}
+.n-live .kbd{font:500 10.5px var(--mono);color:#8b919c;border:1px solid #2b2e34;border-radius:6px;padding:2px 6px}
+
+/* estado expandido */
+.n-full{position:absolute;inset:0;display:grid;grid-template-columns:236px minmax(0,1fr);opacity:0;pointer-events:none;transition:opacity .2s}
+.notch[data-mode="expanded"] .n-full{opacity:1;pointer-events:auto;transition:opacity .35s .18s}
+.n-side{padding:226px 22px 18px 26px;display:flex;flex-direction:column;gap:10px;border-right:1px solid #18191d}
+.n-name{display:flex;align-items:center;gap:8px;font-weight:500;font-size:15px}
+.n-name i{width:7px;height:7px;border-radius:50%;background:#3ecf8e}
+.n-state{color:#9aa1ad;font-size:12px;min-height:18px}
+.n-procs{margin-top:auto;display:grid;gap:6px}
+.n-procs h4{margin:0 0 2px;font:500 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#6f7682}
+.proc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;font-size:11.5px;color:#c9ced6}
+.proc small{color:#7b828e}
+.proc u{grid-column:1/-1;height:3px;border-radius:2px;background:#1f2126;position:relative;overflow:hidden}
+.proc u::after{content:"";position:absolute;inset:0;width:var(--p,0%);background:var(--c,#f39a66);border-radius:inherit;transition:width .3s}
+.n-procs .none{font-size:11.5px;color:#6f7682}
+.n-main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;padding:18px 20px 14px 20px}
+.cmd{display:flex;align-items:center;gap:10px;height:46px;padding:0 8px 0 14px;border-radius:14px;background:#111215;border:1px solid #23252a}
+.cmd svg{width:16px;height:16px;flex:none;fill:none;stroke:#8b919c;stroke-width:2}
+.cmd input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:14.5px;color:#f3f4f6}
+.cmd input::placeholder{color:#6f7682}
+.mic{all:unset;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;cursor:pointer;color:#c9ced6}
+.mic:hover{background:#1c1e22}
+.mic svg{stroke:currentColor;width:17px;height:17px}
+.mic[aria-pressed="true"]{background:#f39a66;color:#111}
+.n-body{min-height:0;overflow:auto;padding:12px 2px 6px;scrollbar-width:thin;scrollbar-color:#2a2c31 transparent}
+.sug{display:grid;gap:2px}
+.sug h4,.res h4{margin:4px 8px 6px;font:500 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#6f7682}
+.it{all:unset;box-sizing:border-box;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:8px 10px;border-radius:10px;cursor:pointer;color:#e6e8ec}
+.it .g{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:#17181c;border:1px solid #23252a}
+.it .g svg{width:15px;height:15px;fill:none;stroke:#c9ced6;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.it b{font-weight:500}
+.it span.d{display:block;font-size:11.5px;color:#8b919c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it kbd{font:500 10.5px var(--mono);color:#8b919c;border:1px solid #2b2e34;border-radius:6px;padding:2px 6px}
+.it[aria-selected="true"],.it:hover{background:#17191d}
+.it[aria-selected="true"] .g{border-color:#f39a6677}
+.ans{padding:4px 8px;display:grid;gap:10px;color:#e6e8ec;font-size:13.5px;line-height:1.55}
+.ans p{margin:0}
+.ans ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.ans li::marker{color:#f39a66}
+.ans .chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{all:unset;cursor:pointer;font-size:12px;border:1px solid #2b2e34;border-radius:999px;padding:6px 11px;color:#e6e8ec;background:#111215}
+.chip:hover{border-color:#f39a66aa}
+.chip.primary{background:#f3f4f6;color:#0b0c0e;border-color:transparent}
+.hit{display:grid;gap:3px;padding:8px 10px;border-radius:10px;cursor:pointer}
+.hit:hover,.hit[aria-selected="true"]{background:#17191d}
+.hit b{font:500 12px var(--mono);color:#e6e8ec}
+.hit code{font:400 11.5px/1.5 var(--mono);color:#9aa1ad;white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.hit mark{background:#f39a6633;color:#ffd2b5;border-radius:3px;padding:0 1px}
+.diff{font:400 11.5px/1.65 var(--mono);background:#0c0d10;border:1px solid #1f2126;border-radius:12px;padding:10px 0;overflow:auto}
+.diff div{padding:0 12px;white-space:pre}
+.diff .del{background:#d8453b1f;color:#ffb3ad}.diff .add{background:#1f9d6a24;color:#a7f0c9}.diff .ctx{color:#7b828e}
+.n-foot{display:flex;align-items:center;gap:12px;padding-top:10px;border-top:1px solid #18191d;font-size:11px;color:#6f7682}
+.n-foot .grow{flex:1}
+.n-foot button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:#9aa1ad;padding:4px 8px;border-radius:8px}
+.n-foot button:hover{background:#17191d;color:#e6e8ec}
+.n-foot svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8}
+.n-foot button[aria-pressed="true"]{color:#f39a66}
+
+/* subtítulos: la voz se sigue palabra por palabra */
+.caption{position:fixed;left:50%;bottom:96px;transform:translate(-50%,12px);z-index:70;max-width:min(720px,calc(100vw - 40px));padding:12px 18px;border-radius:16px;
+  background:rgba(5,5,6,.86);backdrop-filter:blur(18px);color:#f3f4f6;font-size:16px;line-height:1.45;text-align:center;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
+.caption.show{opacity:1;transform:translate(-50%,0)}
+.caption .who{display:block;font:500 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#f39a66;margin-bottom:4px}
+.caption .who.you{color:#86b2ff}
+.caption w{color:#6f7682;transition:color .15s}
+.caption w.on{color:#f3f4f6}
+.notch[data-mode="expanded"] ~ .caption{bottom:auto;top:calc(min(468px,100vh - 60px) + 14px)}
+
+/* ---------- ventanas ---------- */
+.win{position:absolute;display:grid;grid-template-rows:38px minmax(0,1fr);background:var(--win);backdrop-filter:blur(30px) saturate(1.3);-webkit-backdrop-filter:blur(30px) saturate(1.3);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;
+  transition:left .6s cubic-bezier(.2,.9,.3,1),top .6s cubic-bezier(.2,.9,.3,1),width .6s cubic-bezier(.2,.9,.3,1),height .6s cubic-bezier(.2,.9,.3,1),opacity .3s,transform .3s}
+.win.dragging{transition:none}
+.win.min{opacity:0;transform:translateY(40px) scale(.96);pointer-events:none}
+.win.focus{z-index:20}
+.tb{display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid var(--line);cursor:grab;font-size:12px;color:var(--muted)}
+.tb .dots{display:flex;gap:7px}.tb .dots i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.tb .dots i:nth-child(2){background:#febc2e}.tb .dots i:nth-child(3){background:#28c840}
+.tb .t{flex:1;text-align:center;font-weight:500;color:var(--ink);opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb .sp{width:47px}
+
+/* editor */
+.ed{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:0}
+.tree{border-right:1px solid var(--line);padding:10px 6px;overflow:auto;font-size:12.5px;background:color-mix(in srgb,var(--win-2) 60%,transparent)}
+.tree h5{margin:2px 8px 8px;font:500 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.tree div{padding:3px 8px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);cursor:pointer}
+.tree div.dir{color:var(--ink);font-weight:500;cursor:default}
+.tree div.f{padding-left:22px}
+.tree div.f.on{background:var(--sel);color:var(--ink)}
+.tree div.f.mod::after{content:"M";float:right;font:500 10px var(--mono);color:var(--warn)}
+.code-col{display:grid;grid-template-rows:34px minmax(0,1fr) auto;min-width:0;min-height:0}
+.tabs{display:flex;align-items:end;gap:2px;padding:0 8px;border-bottom:1px solid var(--line);overflow:hidden}
+.tab{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:8px 8px 0 0;font:400 12px var(--font);color:var(--muted);white-space:nowrap}
+.tab.on{background:var(--win-solid);color:var(--ink);box-shadow:0 1px 0 var(--win-solid)}
+.tab i{width:7px;height:7px;border-radius:2px;background:#3178c6}
+.code{overflow:auto;padding:10px 0 30px;font:400 12.5px/1.75 var(--mono);background:var(--win-solid)}
+.ln{display:grid;grid-template-columns:46px minmax(0,1fr);white-space:pre}
+.ln s{text-decoration:none;color:var(--faint);text-align:right;padding-right:14px;opacity:.7}
+.ln.hl{background:var(--sel);box-shadow:inset 3px 0 var(--accent)}
+.ln.add{background:color-mix(in srgb,var(--ok) 14%,transparent);box-shadow:inset 3px 0 var(--ok)}
+.ln.err{background:color-mix(in srgb,var(--bad) 12%,transparent);box-shadow:inset 3px 0 var(--bad)}
+.k{color:var(--code-kw)}.s{color:var(--code-str)}.n{color:var(--code-num)}.c{color:var(--code-com);font-style:italic}.fn{color:var(--code-fn)}.ty{color:var(--code-ty)}
+.term{height:178px;border-top:1px solid var(--line);display:grid;grid-template-rows:30px minmax(0,1fr);background:var(--win-2)}
+.term-h{display:flex;align-items:center;gap:16px;padding:0 14px;font-size:11.5px;color:var(--muted)}
+.term-h b{color:var(--ink);font-weight:500;border-bottom:1px solid var(--accent);padding-bottom:6px;margin-top:7px}
+.term pre{margin:0;padding:6px 14px 12px;overflow:auto;font:400 12px/1.6 var(--mono);color:var(--ink);white-space:pre-wrap}
+.term .ok{color:var(--ok)}.term .bad{color:var(--bad)}.term .dim{color:var(--faint)}.term .acc{color:var(--accent)}
+
+/* navegador con el pull request */
+.br{display:grid;grid-template-rows:38px minmax(0,1fr);min-height:0}
+.url{display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--line)}
+.url span{flex:1;height:26px;border-radius:8px;background:var(--win-2);display:flex;align-items:center;padding:0 10px;font-size:12px;color:var(--muted)}
+.pr{overflow:auto;padding:18px 22px;background:var(--win-solid)}
+.pr h2{margin:0 0 4px;font:500 18px/1.3 var(--font);letter-spacing:-.01em}
+.pr .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--muted);font-size:12px;margin-bottom:14px}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:500;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.pr p{margin:0 0 10px;color:var(--ink);opacity:.9}
+.pr .files{border:1px solid var(--line);border-radius:10px;overflow:hidden;font:400 12px var(--mono)}
+.pr .files div{display:flex;justify-content:space-between;padding:7px 12px;border-bottom:1px solid var(--line)}
+.pr .files div:last-child{border:0}
+.pr .files em{font-style:normal}.pr .files em b{color:var(--ok);font-weight:500}.pr .files em i{color:var(--bad);font-style:normal}
+.pr .checks{margin-top:12px;display:grid;gap:6px;font-size:12px}
+.pr .checks span::before{content:"●";margin-right:8px;color:var(--ok)}
+.pr .checks span.w::before{color:var(--warn)}
+
+/* notas */
+.notes{padding:16px 18px;overflow:auto;background:var(--win-solid);font-size:13px}
+.notes h3{margin:0 0 8px;font:500 15px var(--font)}
+.notes li{margin:3px 0}
+.notes .done{text-decoration:line-through;color:var(--faint)}
+
+/* Bismuto en ventana independiente */
+#wBi{grid-template-rows:minmax(0,1fr)}
+.bw{display:grid;grid-template-rows:38px auto auto minmax(0,1fr) auto;min-height:0;background:#08090b;color:#f3f4f6}
+.bw .tb{border-color:#18191d;color:#9aa1ad}.bw .tb .t{color:#e6e8ec}
+.bw-av{width:200px;height:200px;margin:18px auto 4px}
+.bw-av>div{width:100%;height:100%}
+.bw-st{text-align:center;color:#9aa1ad;font-size:12px}
+.bw-log{overflow:auto;padding:12px 16px;display:grid;gap:8px;align-content:start;font-size:13px;line-height:1.5}
+.bw-log p{margin:0;padding:8px 12px;border-radius:12px;background:#121317;color:#e6e8ec}
+.bw-log p.you{background:#1c2a44;justify-self:end;max-width:85%}
+.bw-in{display:flex;gap:8px;padding:12px;border-top:1px solid #18191d}
+.bw-in input{flex:1;min-width:0;height:38px;border-radius:12px;border:1px solid #23252a;background:#111215;padding:0 12px;outline:0;color:#f3f4f6}
+.bw-in button{all:unset;cursor:pointer;padding:0 14px;border-radius:12px;background:#f3f4f6;color:#0b0c0e;font-weight:500;font-size:12.5px;display:grid;place-items:center}
+
+/* ---------- notificaciones ---------- */
+.toasts{position:fixed;right:14px;top:42px;z-index:65;display:grid;gap:10px;width:340px}
+.toast{display:grid;grid-template-columns:38px minmax(0,1fr);gap:4px 12px;padding:12px 14px;border-radius:18px;background:var(--win);backdrop-filter:blur(30px) saturate(1.4);-webkit-backdrop-filter:blur(30px) saturate(1.4);box-shadow:var(--shadow);animation:tin .45s cubic-bezier(.2,1.2,.3,1)}
+.toast.out{animation:tout .3s forwards}
+@keyframes tin{from{opacity:0;transform:translateX(30px) scale(.96)}}
+@keyframes tout{to{opacity:0;transform:translateX(30px)}}
+.toast .ti{grid-row:span 3;width:38px;height:38px;border-radius:11px;background:#050506;display:grid;place-items:center;overflow:hidden}
+.toast .ti svg{width:20px;height:20px}
+.toast b{font-weight:600;font-size:12.5px}
+.toast p{margin:0;font-size:12.5px;color:var(--muted)}
+.toast .acts{display:flex;gap:6px;margin-top:6px}
+.toast .acts button{border:1px solid var(--line-2);background:var(--win-2);border-radius:999px;padding:5px 11px;font-size:12px}
+.toast .acts button.p{background:var(--ink);color:var(--win-solid);border-color:transparent}
+.toast small{position:absolute;right:14px;top:12px;font-size:11px;color:var(--faint)}
+.toast{position:relative}
+
+/* ---------- dock ---------- */
+.dock{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:40;display:flex;gap:8px;padding:8px;border-radius:22px;background:var(--bar);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);box-shadow:0 10px 40px -12px rgba(0,0,0,.35),0 0 0 1px var(--line)}
+.dock button{all:unset;cursor:pointer;position:relative;width:46px;height:46px;border-radius:13px;display:grid;place-items:center;transition:transform .2s}
+.dock button:hover{transform:translateY(-4px) scale(1.06)}
+.dock button svg{width:46px;height:46px}
+.dock button.on::after{content:"";position:absolute;bottom:-6px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--ink);opacity:.7}
+.dock .sep{width:1px;margin:6px 2px;background:var(--line-2)}
+
+.tour{position:fixed;left:16px;bottom:16px;z-index:45;display:flex;gap:8px;align-items:center}
+.tour button{border:1px solid var(--line-2);background:var(--bar);backdrop-filter:blur(20px);border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:500}
+.tour button.p{background:var(--ink);color:var(--win-solid);border-color:transparent}
+.tour small{color:var(--muted);font-size:11.5px;max-width:240px}
+.focus-veil{position:fixed;inset:30px 0 0;z-index:30;background:rgba(5,6,8,.42);backdrop-filter:blur(6px) grayscale(.6);opacity:0;pointer-events:none;transition:opacity .6s}
+.focus-veil.on{opacity:1}
+
+@media (max-width:900px){
+  .tree{display:none}.ed{grid-template-columns:1fr}
+  .n-full{grid-template-columns:1fr}.n-side{display:none}
+  .notch[data-mode="expanded"] .n-av{left:auto;right:16px;top:12px;width:56px;height:56px}
+  .n-main{padding-right:84px}
+  .toasts{width:calc(100vw - 28px)}
+  .tour small{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.small-note{display:none}@media (max-width:760px){.small-note{display:block;position:fixed;left:10px;right:10px;bottom:70px;z-index:90;padding:10px 14px;border-radius:12px;background:rgba(10,12,14,.88);color:#f1f3f5;font-size:12.5px;line-height:1.4;text-align:center}}
+</style>
+<script defer src="../components/bismuto/element-bismuto.js?v=1.5.7"></script>
+</head>
+<body>
+<div class="small-note" role="note">Esta demo simula un escritorio completo. Se aprecia mejor en una pantalla de al menos 1024 px.</div>
+<div class="wall" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<header class="menubar">
+  <span class="os" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg></span>
+  <b id="appName">Code</b><span class="m">Archivo</span><span class="m">Editar</span><span class="m">Ver</span><span class="m">Ir</span><span class="m">Ejecutar</span>
+  <div class="right">
+    <a class="back" href="../index.html#ejemplos">← Element Avatars</a>
+    <button class="ic" id="theme" type="button" aria-label="Cambiar tema" title="Cambiar tema"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19" r="1"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2"/><rect x="4" y="9" width="11" height="6" rx="1" fill="currentColor" stroke="none"/></svg>
+    <span id="clock">9:41</span>
+  </div>
+</header>
+
+<!-- La muesca: compacta, expandida o ventana independiente -->
+<div class="notch" id="notch" data-mode="compact" role="region" aria-label="Bismuto, asistente de escritorio">
+  <div class="notch-in">
+    <div class="n-av"><div id="av" data-element-bismuto data-bismuto-face="eyes" data-bismuto-face-opacity="0.95" data-bismuto-state="conversing" data-bismuto-preset="suave" data-bismuto-glass="false" data-bismuto-scale="1.55" aria-label="Bismuto"></div></div>
+    <button class="n-live" id="live" type="button" aria-label="Abrir Bismuto">
+      <span class="txt"><b id="liveT">Bismuto</b><small id="liveS">Pregúntame o pulsa ⌥ Espacio</small></span>
+      <span class="wave" id="liveWave" hidden><i></i><i></i><i></i><i></i><i></i></span>
+      <svg class="ring" id="liveRing" viewBox="0 0 24 24" hidden><circle class="bg" cx="12" cy="12" r="9"/><circle class="fg" cx="12" cy="12" r="9" stroke-dasharray="56.5" stroke-dashoffset="56.5"/></svg>
+      <span class="kbd" id="liveK">⌥ ␣</span>
+    </button>
+    <div class="n-full">
+      <aside class="n-side">
+        <div class="n-name"><i></i>Bismuto</div>
+        <div class="n-state" id="nState">Listo para ayudarte</div>
+        <div class="n-procs"><h4>En segundo plano</h4><div id="procs"><div class="none">Nada en curso</div></div></div>
+      </aside>
+      <section class="n-main">
+        <form class="cmd" id="cmdForm" autocomplete="off">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="cmd" placeholder="Pide algo o busca en el proyecto…" aria-label="Pedir a Bismuto" spellcheck="false">
+          <button class="mic" id="mic" type="button" aria-pressed="false" aria-label="Hablar con Bismuto" title="Hablar"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        </form>
+        <div class="n-body" id="nBody"></div>
+        <div class="n-foot">
+          <button type="button" id="voice" aria-pressed="false" title="Leer las respuestas en voz alta"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg><span>Voz</span></button>
+          <button type="button" id="detach" title="Abrir en una ventana"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="13" rx="2"/><path d="M4 10h16"/></svg>Ventana</button>
+          <span class="grow"></span>
+          <span>Demo · proyecto de ejemplo · nada sale del navegador</span>
+          <span class="kbd" style="font:500 10.5px var(--mono);border:1px solid #2b2e34;border-radius:6px;padding:2px 6px">esc</span>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+<div class="caption" id="caption" aria-live="polite"></div>
+
+<main id="desk">
+  <!-- Editor -->
+  <section class="win focus" id="wEd" data-app="code" style="left:3vw;top:62px;width:62vw;height:calc(100vh - 160px)">
+    <div class="tb"><span class="dots"><i></i><i></i><i></i></span><span class="t">aldea-api — Code</span><span class="sp"></span></div>
+    <div class="ed">
+      <nav class="tree" id="tree" aria-label="Archivos del proyecto"></nav>
+      <div class="code-col">
+        <div class="tabs" id="tabs"></div>
+        <div class="code" id="code" tabindex="0" aria-label="Editor"></div>
+        <div class="term"><div class="term-h"><b>Terminal</b><span>Problemas</span><span>Salida</span><span style="margin-left:auto" id="termCwd">~/aldea-api</span></div><pre id="term"><span class="dim">~/aldea-api</span> <span class="acc">main</span> $ </pre></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Navegador -->
+  <section class="win" id="wBr" data-app="browser" style="left:62vw;top:120px;width:34vw;height:58vh">
+    <div class="tb"><span class="dots"><i></i><i></i><i></i></span><span class="t">PR #128 · aldea/aldea-api</span><span class="sp"></span></div>
+    <div class="br">
+      <div class="url"><span>git.aldea.dev/aldea/aldea-api/pull/128</span></div>
+      <article class="pr" id="prDoc">
+        <h2>feat: límite de peticiones por cliente</h2>
+        <div class="meta"><span class="pill">● Abierto</span><span>camila-r quiere fusionar 6 commits en <b>main</b> desde <b>feat/rate-limit</b></span></div>
+        <p>Añade un limitador de ventana deslizante por API key en Redis. Las rutas públicas aceptan 120 peticiones por minuto; las de reservas, 30. Al superar el límite se responde 429 con <code>Retry-After</code>.</p>
+        <p>También mueve la configuración a <code>src/config/rate-limit.ts</code> y la lee de variables de entorno.</p>
+        <div class="files">
+          <div><span>src/middleware/rateLimit.ts</span><em><b>+88</b> <i>−0</i></em></div>
+          <div><span>src/config/rate-limit.ts</span><em><b>+24</b> <i>−0</i></em></div>
+          <div><span>src/server.ts</span><em><b>+6</b> <i>−2</i></em></div>
+          <div><span>src/routes/reservas.ts</span><em><b>+9</b> <i>−11</i></em></div>
+          <div><span>tests/rateLimit.test.ts</span><em><b>+15</b> <i>−5</i></em></div>
+        </div>
+        <div class="checks"><span>CI · lint y tipos</span><span>CI · pruebas unitarias (40/40)</span><span class="w">Revisión pendiente de seguridad</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Notas -->
+  <section class="win min" id="wNo" data-app="notes" style="left:66vw;top:60vh;width:28vw;height:30vh">
+    <div class="tb"><span class="dots"><i></i><i></i><i></i></span><span class="t">Notas · sprint 48</span><span class="sp"></span></div>
+    <div class="notes"><h3>Hoy</h3><ul id="todo"><li>Revisar el PR #128 de rate limit</li><li>Arreglar el solapamiento de reservas</li><li>Preparar la demo del viernes</li></ul></div>
+  </section>
+
+  <!-- Bismuto en ventana independiente -->
+  <section class="win min" id="wBi" data-app="bismuto" style="left:calc(100vw - 420px);top:64px;width:390px;height:min(600px,calc(100vh - 150px))">
+    <div class="bw">
+      <div class="tb"><span class="dots"><i data-close></i><i></i><i></i></span><span class="t">Bismuto</span><button class="chip" type="button" id="attach" style="padding:3px 10px">A la muesca</button></div>
+      <div class="bw-av"><div id="av2" data-element-bismuto data-bismuto-face="eyes" data-bismuto-state="conversing" data-bismuto-preset="suave" data-bismuto-glass="false" data-bismuto-scale="1.55" aria-label="Bismuto en ventana"></div></div>
+      <div class="bw-st" id="bwSt">En ventana · sigue tus aplicaciones</div>
+      <div class="bw-log" id="bwLog"></div>
+      <form class="bw-in" id="bwForm"><input id="bwIn" placeholder="Escribe a Bismuto…" aria-label="Escribe a Bismuto"><button>Enviar</button></form>
+    </div>
+  </section>
+</main>
+
+<div class="focus-veil" id="veil"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<nav class="dock" aria-label="Aplicaciones">
+  <button class="on" data-open="wEd" title="Code" aria-label="Code"><svg viewBox="0 0 46 46"><rect width="46" height="46" rx="12" fill="#1f6feb"/><path d="M18 15 10 23l8 8M28 15l8 8-8 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="on" data-open="wBr" title="Navegador" aria-label="Navegador"><svg viewBox="0 0 46 46"><rect width="46" height="46" rx="12" fill="#f4f6f9"/><circle cx="23" cy="23" r="12" fill="none" stroke="#2a7de1" stroke-width="2.6"/><path d="M11 23h24M23 11c-5 6-5 18 0 24M23 11c5 6 5 18 0 24" fill="none" stroke="#2a7de1" stroke-width="2"/></svg></button>
+  <button data-open="wNo" title="Notas" aria-label="Notas"><svg viewBox="0 0 46 46"><rect width="46" height="46" rx="12" fill="#ffd25a"/><rect x="8" y="8" width="30" height="30" rx="5" fill="#fff8de"/><path d="M14 18h18M14 24h18M14 30h11" stroke="#c9a23a" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  <button data-term title="Terminal" aria-label="Terminal"><svg viewBox="0 0 46 46"><rect width="46" height="46" rx="12" fill="#15171b"/><path d="m13 17 6 6-6 6M23 30h10" fill="none" stroke="#e6e8ec" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <span class="sep"></span>
+  <button data-open="wBi" title="Bismuto en ventana" aria-label="Bismuto en ventana"><svg viewBox="0 0 46 46"><rect width="46" height="46" rx="12" fill="#050506"/><path d="M15 14h16v18H15z" fill="none" stroke="#7d6cff" stroke-width="1.6"/><path d="M19 18h8v10h-8z" fill="#ff8a4c"/><rect x="18.5" y="20" width="3" height="5" rx="1.5" fill="#fff"/><rect x="24.5" y="20" width="3" height="5" rx="1.5" fill="#fff"/></svg></button>
+</nav>
+
+<div class="tour"><button class="p" id="tour" type="button">▶ Ver recorrido</button><small>O abre la muesca y escribe «ejecuta las pruebas», «busca rateLimit» o «resume el PR».</small></div>
+
+<script>
+addEventListener('DOMContentLoaded', () => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const B = ElementUI.Bismuto;
+  const av = B.get($('#av')), av2 = B.get($('#av2'));
+  const notch = $('#notch');
+  const IDLE = 'conversing';   // en reposo con los ojos abiertos; 'off' es dormido
+
+  /* ---------- reloj y tema ---------- */
+  const tick = () => { $('#clock').textContent = new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }); };
+  tick(); setInterval(tick, 15000);
+  $('#theme').onclick = () => { const d = document.documentElement; d.dataset.theme = d.dataset.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('eui-theme', d.dataset.theme); } catch (e) {} };
+
+  /* ---------- el proyecto de ejemplo (los archivos son datos de la página) ---------- */
+  const FILES = {
+    'package.json': `{\n  "name": "aldea-api",\n  "version": "2.4.0",\n  "type": "module",\n  "scripts": {\n    "dev": "tsx watch src/server.ts",\n    "test": "vitest run",\n    "lint": "eslint src"\n  },\n  "dependencies": {\n    "fastify": "^4.28.0",\n    "ioredis": "^5.4.1",\n    "zod": "^3.23.8"\n  }\n}`,
+    '.env.example': `PORT=5173\nREDIS_URL=redis://localhost:6379\nRATE_LIMIT_WINDOW_MS=60000\nRATE_LIMIT_MAX=120\nRATE_LIMIT_MAX_RESERVAS=30`,
+    'src/server.ts': `import Fastify from 'fastify';\nimport { rateLimit } from './middleware/rateLimit';\nimport { reservas } from './routes/reservas';\nimport { config } from './config/rate-limit';\n\nconst app = Fastify({ logger: true });\n\n// Limita por API key antes de cualquier ruta\napp.addHook('onRequest', rateLimit(config.publico));\napp.register(reservas, { prefix: '/reservas' });\n\nconst port = Number(process.env.PORT ?? 5173);\nawait app.listen({ port, host: '0.0.0.0' });`,
+    'src/config/rate-limit.ts': `import { z } from 'zod';\n\nconst env = z.object({\n  RATE_LIMIT_WINDOW_MS: z.coerce.number().default(60_000),\n  RATE_LIMIT_MAX: z.coerce.number().default(120),\n  RATE_LIMIT_MAX_RESERVAS: z.coerce.number().default(30),\n}).parse(process.env);\n\n// rateLimit: una ventana deslizante por API key\nexport const config = {\n  publico: { windowMs: env.RATE_LIMIT_WINDOW_MS, max: env.RATE_LIMIT_MAX },\n  reservas: { windowMs: env.RATE_LIMIT_WINDOW_MS, max: env.RATE_LIMIT_MAX_RESERVAS },\n};`,
+    'src/middleware/rateLimit.ts': `import Redis from 'ioredis';\nimport type { FastifyReply, FastifyRequest } from 'fastify';\n\nconst redis = new Redis(process.env.REDIS_URL);\n\nexport function rateLimit({ windowMs, max }: { windowMs: number; max: number }) {\n  return async (req: FastifyRequest, reply: FastifyReply) => {\n    const key = 'rl:' + (req.headers['x-api-key'] ?? req.ip);\n    const now = Date.now();\n    await redis.zremrangebyscore(key, 0, now - windowMs);\n    const count = await redis.zcard(key);\n    if (count >= max) {\n      reply.header('Retry-After', Math.ceil(windowMs / 1000));\n      return reply.code(429).send({ error: 'Demasiadas peticiones' });\n    }\n    await redis.zadd(key, now, String(now));\n    await redis.pexpire(key, windowMs);\n  };\n}`,
+    'src/routes/reservas.ts': `import type { FastifyInstance } from 'fastify';\nimport { rateLimit } from '../middleware/rateLimit';\nimport { config } from '../config/rate-limit';\nimport { crearReserva } from '../services/reservas';\n\nexport async function reservas(app: FastifyInstance) {\n  app.addHook('onRequest', rateLimit(config.reservas));\n  app.post('/', async (req, reply) => {\n    const r = await crearReserva(req.body as any);\n    return reply.code(201).send(r);\n  });\n}`,
+    'src/services/reservas.ts': `import { db } from '../db';\n\nexport type Reserva = { espacio: string; inicio: number; fin: number };\n\nexport function seSolapan(a: Reserva, b: Reserva) {\n  return a.espacio === b.espacio && a.inicio < b.fin && b.inicio > a.fin;\n}\n\nexport async function crearReserva(nueva: Reserva) {\n  const existentes = await db.reservas.delEspacio(nueva.espacio);\n  if (existentes.some(r => seSolapan(r, nueva))) {\n    throw Object.assign(new Error('Ese espacio ya está reservado'), { statusCode: 409 });\n  }\n  return db.reservas.insertar(nueva);\n}`,
+    'tests/reservas.test.ts': `import { describe, it, expect } from 'vitest';\nimport { seSolapan } from '../src/services/reservas';\n\nconst r = (inicio: number, fin: number) => ({ espacio: 'sala-2', inicio, fin });\n\ndescribe('reservas', () => {\n  it('detecta reservas que se solapan', () => {\n    expect(seSolapan(r(9, 11), r(10, 12))).toBe(true);\n  });\n  it('permite reservas contiguas', () => {\n    expect(seSolapan(r(9, 10), r(10, 11))).toBe(false);\n  });\n});`,
+    'tests/rateLimit.test.ts': `import { describe, it, expect } from 'vitest';\n\ndescribe('rateLimit', () => {\n  it('responde 429 al superar el límite', async () => {\n    // ...\n  });\n});`,
+    'README.md': `# aldea-api\n\nAPI de reservas de Aldea Coworking.\n\n- pnpm dev\n- pnpm test\n\nEl límite de peticiones se configura en src/config/rate-limit.ts.`
+  };
+  const TREE = [['src', ['src/server.ts', 'src/config/rate-limit.ts', 'src/middleware/rateLimit.ts', 'src/routes/reservas.ts', 'src/services/reservas.ts']], ['tests', ['tests/reservas.test.ts', 'tests/rateLimit.test.ts']], ['', ['.env.example', 'package.json', 'README.md']]];
+  let open = 'src/services/reservas.ts', modified = new Set();
+
+  const KW = new Set(['import','from','export','const','let','return','async','await','function','type','new','if','throw','as','default','describe','it','expect']);
+  const TY = new Set(['Reserva','FastifyInstance','FastifyReply','FastifyRequest','Redis','Number','String','Date','Math','Object','Error','Fastify']);
+  function hl(line) {
+    if (/^\s*\/\//.test(line) || (open.endsWith('.md') && /^\s*#/.test(line))) return `<span class="c">${esc(line)}</span>`;
+    let out = '', m; const re = /(\/\/.*$)|('[^']*'|"[^"]*"|`[^`]*`)|(\b\d[\d_]*\b)|([A-Za-z_$][\w$]*)|([^A-Za-z_$\d'"`/]+|\/)/g;
+    while ((m = re.exec(line))) {
+      const [t, com, str, num, id] = m;
+      if (com) out += `<span class="c">${esc(com)}</span>`;
+      else if (str) out += `<span class="s">${esc(str)}</span>`;
+      else if (num) out += `<span class="n">${num}</span>`;
+      else if (id) out += KW.has(id) ? `<span class="k">${id}</span>` : TY.has(id) ? `<span class="ty">${id}</span>` : line[re.lastIndex] === '(' ? `<span class="fn">${id}</span>` : id;
+      else out += esc(t);
+    }
+    return out;
+  }
+  function renderTree() {
+    $('#tree').innerHTML = '<h5>aldea-api</h5>' + TREE.map(([d, fs]) => (d ? `<div class="dir">▾ ${d}</div>` : '') +
+      fs.map(f => `<div class="f${f === open ? ' on' : ''}${modified.has(f) ? ' mod' : ''}" data-f="${f}" style="${d ? '' : 'padding-left:8px'}">${f.split('/').pop()}</div>`).join('')).join('');
+  }
+  $('#tree').addEventListener('click', e => { const f = e.target.closest('[data-f]'); if (f) openFile(f.dataset.f); });
+  function renderCode(marks = {}) {
+    const lines = FILES[open].split('\n');
+    $('#code').innerHTML = lines.map((l, i) => `<div class="ln ${marks[i + 1] || ''}" data-l="${i + 1}"><s>${i + 1}</s><span>${hl(l) || ' '}</span></div>`).join('');
+    $('#tabs').innerHTML = `<span class="tab on"><i></i>${open.split('/').pop()}${modified.has(open) ? ' ●' : ''}</span><span class="tab">README.md</span>`;
+    renderTree();
+  }
+  function openFile(path, line, kind = 'hl') {
+    open = path; renderCode(line ? { [line]: kind } : {});
+    focusWin($('#wEd'));
+    if (line) { const el = $(`#code [data-l="${line}"]`); el && el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  }
+  renderCode();
+
+  /* ---------- terminal ---------- */
+  const term = $('#term');
+  const prompt = () => '<span class="dim">~/aldea-api</span> <span class="acc">main</span> $ ';
+  function tPrint(html) { term.innerHTML = term.innerHTML.replace(/<span class="dim">~\/aldea-api<\/span> <span class="acc">main<\/span> \$ $/, '') + html + '\n' + prompt(); term.scrollTop = term.scrollHeight; }
+  function tCmd(c) { term.innerHTML += esc(c) + '\n'; term.scrollTop = term.scrollHeight; }
+
+  /* ---------- ventanas: foco, arrastre, minimizar ---------- */
+  function focusWin(w) { $$('.win').forEach(x => x.classList.toggle('focus', x === w)); w.classList.remove('min'); $('#appName').textContent = { code: 'Code', browser: 'Navegador', notes: 'Notas', bismuto: 'Bismuto' }[w.dataset.app]; paintDock(); }
+  function paintDock() { $$('.dock [data-open]').forEach(b => b.classList.toggle('on', !$('#' + b.dataset.open).classList.contains('min'))); }
+  $$('.win').forEach(w => {
+    w.addEventListener('pointerdown', () => focusWin(w));
+    const tb = $('.tb', w);
+    tb.addEventListener('pointerdown', e => {
+      if (e.target.closest('button,i')) return;
+      const r = w.getBoundingClientRect(), ox = e.clientX - r.left, oy = e.clientY - r.top;
+      w.classList.add('dragging'); tb.setPointerCapture(e.pointerId); tb.style.cursor = 'grabbing';
+      const mv = ev => { w.style.left = Math.max(-r.width + 80, Math.min(innerWidth - 80, ev.clientX - ox)) + 'px'; w.style.top = Math.max(30, Math.min(innerHeight - 60, ev.clientY - oy)) + 'px'; };
+      const up = () => { w.classList.remove('dragging'); tb.style.cursor = ''; tb.removeEventListener('pointermove', mv); tb.removeEventListener('pointerup', up); };
+      tb.addEventListener('pointermove', mv); tb.addEventListener('pointerup', up);
+    });
+    $('.dots i:nth-child(1)', w).addEventListener('click', () => { w.classList.add('min'); paintDock(); if (w.id === 'wBi') attach(); });
+    $('.dots i:nth-child(2)', w).addEventListener('click', () => { w.classList.add('min'); paintDock(); });
+  });
+  $$('.dock [data-open]').forEach(b => b.addEventListener('click', () => { const w = $('#' + b.dataset.open); if (w.id === 'wBi') return detach(); w.classList.contains('min') || !w.classList.contains('focus') ? focusWin(w) : (w.classList.add('min'), paintDock()); }));
+  $('.dock [data-term]').addEventListener('click', () => { focusWin($('#wEd')); term.scrollTop = term.scrollHeight; });
+
+  /* ---------- la muesca ---------- */
+  let mode = 'compact';
+  function setMode(m) {
+    mode = m; notch.dataset.mode = m === 'window' ? 'compact' : m; notch.classList.remove('peek');
+    if (m === 'expanded') { setTimeout(() => $('#cmd').focus(), 250); if (!$('#nBody').children.length) showSuggestions(); }
+    if (m !== 'expanded') $('#cmd').blur();
+    paintLive();
+  }
+  notch.addEventListener('mouseenter', () => { if (mode === 'compact') notch.classList.add('peek'); });
+  notch.addEventListener('mouseleave', () => notch.classList.remove('peek'));
+  $('#live').addEventListener('click', () => setMode('expanded'));
+  addEventListener('keydown', e => {
+    if ((e.altKey || e.ctrlKey) && e.code === 'Space') { e.preventDefault(); setMode(mode === 'expanded' ? 'compact' : 'expanded'); }
+    else if (e.key === 'Escape' && mode === 'expanded') setMode('compact');
+  });
+  document.addEventListener('pointerdown', e => { if (mode === 'expanded' && !notch.contains(e.target) && !e.target.closest('.toast,.tour')) setMode('compact'); });
+
+  /* actividad en vivo de la muesca compacta: la tarea más reciente, con su progreso */
+  const procs = new Map();
+  function proc(id, o) {
+    if (o === null) { procs.delete(id); } else procs.set(id, Object.assign(procs.get(id) || {}, o));
+    $('#procs').innerHTML = procs.size ? [...procs.values()].map(p => `<div class="proc" style="--p:${Math.round((p.p || 0) * 100)}%;--c:${p.c || '#f39a66'}"><span>${esc(p.t)}</span><small>${esc(p.s || '')}</small><u></u></div>`).join('') : '<div class="none">Nada en curso</div>';
+    paintLive();
+  }
+  let liveOverride = null;
+  function paintLive() {
+    const last = [...procs.values()].pop();
+    const L = liveOverride || (last ? { t: last.t, s: last.s, p: last.p, c: last.c } : mode === 'window' ? { t: 'Bismuto en ventana', s: 'Haz clic para volver a la muesca' } : { t: 'Bismuto', s: 'Pregúntame o pulsa ⌥ Espacio' });
+    $('#liveT').textContent = L.t; $('#liveS').textContent = L.s || '';
+    const ring = $('#liveRing'); ring.hidden = L.p == null; $('#liveK').hidden = L.p != null || !!L.wave; $('#liveWave').hidden = !L.wave;
+    if (L.p != null) { ring.style.setProperty('--ring', L.c || '#f39a66'); $('.fg', ring).style.strokeDashoffset = 56.5 * (1 - L.p); }
+  }
+  setInterval(() => { if (!$('#liveWave').hidden) $$('#liveWave i').forEach(i => i.style.height = (4 + Math.random() * 14 * level) + 'px'); }, 90);
+  let level = 0;
+
+  /* ---------- hablar: subtítulos sincronizados, y voz del sistema si la activas ---------- */
+  let voiceOn = false, speakingToken = 0;
+  $('#voice').onclick = () => { voiceOn = !voiceOn; $('#voice').setAttribute('aria-pressed', voiceOn); if (!voiceOn) speechSynthesis?.cancel(); };
+  function bestVoice() {
+    const vs = (window.speechSynthesis?.getVoices() || []).filter(v => /^es/i.test(v.lang));
+    const rank = v => (/natural|neural|online/i.test(v.name) ? 0 : /google/i.test(v.name) ? 1 : /paulina|m[oó]nica|sabina|helena|elvira|dalia|jorge|alvaro/i.test(v.name) ? 2 : 3);
+    return vs.sort((a, b) => rank(a) - rank(b))[0];
+  }
+  const target = () => (mode === 'window' ? av2 : av);
+  function caption(who, text) {
+    const c = $('#caption'); c.innerHTML = `<span class="who ${who === 'Tú' ? 'you' : ''}">${who}</span>` + text.split(/\s+/).map(w => `<w>${esc(w)}</w> `).join('');
+    c.classList.add('show'); return $$('w', c);
+  }
+  function hideCaption() { $('#caption').classList.remove('show'); }
+  async function say(text, { then = IDLE } = {}) {
+    const my = ++speakingToken, a = target();
+    const words = caption('Bismuto', text);
+    a.setState('speaking'); liveOverride = { t: 'Bismuto', s: text, wave: true }; paintLive();
+    if (mode === 'window') $('#bwSt').textContent = 'Hablando';
+    let i = 0;
+    const mark = () => { if (words[i]) words[i].classList.add('on'); i++; a.setSpeech(1); level = 1; };
+    const v = voiceOn && window.speechSynthesis && bestVoice();
+    if (v) {
+      await new Promise(res => {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = 1.04;
+        let pulse = setInterval(() => { a.setSpeech(.25 + Math.random() * .45); level = .3 + Math.random() * .5; }, 90);
+        u.onboundary = e => { if (e.name === 'word') mark(); };
+        u.onend = u.onerror = () => { clearInterval(pulse); res(); };
+        speechSynthesis.speak(u);
+      });
+    } else {
+      for (const w of words) {
+        if (my !== speakingToken) return;
+        mark(); const d = 120 + w.textContent.length * 38;
+        await wait(d * .45); a.setSpeech(.35); level = .4; await wait(d * .55);
+      }
+    }
+    if (my !== speakingToken) return;
+    words.forEach(w => w.classList.add('on')); a.setSpeech(0); level = 0;
+    await wait(700); if (my !== speakingToken) return;
+    hideCaption(); liveOverride = null; paintLive(); a.setState(then);
+    if (mode === 'window') $('#bwSt').textContent = 'En ventana · sigue tus aplicaciones';
+    $('#nState').textContent = 'Listo para ayudarte';
+  }
+  async function think(ms, label = 'Pensando…') {
+    const a = target(); a.setState('thinking'); $('#nState').textContent = label; liveOverride = { t: 'Bismuto', s: label }; paintLive();
+    await wait(ms); liveOverride = null;
+  }
+
+  /* ---------- notificaciones ---------- */
+  const BI_ICON = '<svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z" fill="none" stroke="#7d6cff" stroke-width="1.4"/><path d="M8.5 7.5h7v9h-7z" fill="#ff8a4c"/><rect x="9.6" y="10" width="1.8" height="3.6" rx=".9" fill="#fff"/><rect x="12.6" y="10" width="1.8" height="3.6" rx=".9" fill="#fff"/></svg>';
+  function notify({ title, body, acts = [], ttl = 9000 }) {
+    const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status');
+    t.innerHTML = `<span class="ti">${BI_ICON}</span><b>${esc(title)}</b><small>ahora</small><p>${esc(body)}</p>${acts.length ? '<div class="acts"></div>' : ''}`;
+    acts.forEach(([label, fn, p]) => { const b = document.createElement('button'); b.textContent = label; if (p) b.className = 'p'; b.onclick = () => { close(); fn(); }; $('.acts', t).appendChild(b); });
+    const close = () => { t.classList.add('out'); setTimeout(() => t.remove(), 300); };
+    $('#toasts').prepend(t); if (ttl) setTimeout(close, ttl);
+    while ($('#toasts').children.length > 3) $('#toasts').lastChild.remove();
+    return close;
+  }
+
+  /* ---------- contenido del panel expandido ---------- */
+  const IC = {
+    test: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    pr: '<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5v7M18 15.5V9a3 3 0 0 0-3-3h-4"/>',
+    win: '<rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/>', port: '<path d="M4 12h4l2-5 4 10 2-5h4"/>',
+    focus: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'
+  };
+  const COMMANDS = [
+    { id: 'tests', icon: 'test', t: 'Ejecutar las pruebas', d: 'vitest en segundo plano · te aviso al terminar', k: '⌘T', words: ['prueba', 'test', 'ejecuta', 'corre', 'vitest'] },
+    { id: 'search', icon: 'search', t: 'Buscar «rateLimit» en el proyecto', d: 'Búsqueda real en los 9 archivos del ejemplo', k: '⌘F', words: ['busca', 'buscar', 'encuentra', 'dónde', 'donde', 'archivo'] },
+    { id: 'pr', icon: 'pr', t: 'Resumir el PR #128', d: 'Lee la página abierta en el navegador', k: '', words: ['resume', 'resumen', 'pr', 'pull', 'revisa'] },
+    { id: 'tile', icon: 'win', t: 'Ordenar ventanas para revisar', d: 'Editor a la izquierda, PR a la derecha', k: '⌥←', words: ['ordena', 'ventanas', 'organiza', 'acomoda'] },
+    { id: 'port', icon: 'port', t: 'Liberar el puerto 5173', d: 'Busca el proceso que lo ocupa', k: '', words: ['puerto', '5173', 'proceso', 'mata', 'libera'] },
+    { id: 'focus', icon: 'focus', t: 'Concentración · 25 minutos', d: 'Silencia avisos y cuenta el tiempo en la muesca', k: '', words: ['concentra', 'foco', 'pomodoro', 'enfoque', 'silencia'] },
+    { id: 'dictate', icon: 'mic', t: 'Dictar una orden', d: 'Escucha tu voz y la convierte en una acción', k: '⌥V', words: ['dicta', 'voz', 'habla', 'escucha'] }
+  ];
+  let sel = 0, items = [];
+  function showSuggestions(q = '') {
+    const ql = q.toLowerCase().trim();
+    items = !ql ? COMMANDS : COMMANDS.map(c => ({ c, s: c.words.reduce((n, w) => n + (ql.includes(w) ? 2 : 0), 0) + (c.t.toLowerCase().includes(ql) ? 3 : 0) })).filter(x => x.s > 0).sort((a, b) => b.s - a.s).map(x => x.c);
+    if (ql && !items.length) items = [{ id: 'find', icon: 'search', t: `Buscar «${q}» en el proyecto`, d: 'Búsqueda en los archivos del ejemplo', q }];
+    else if (ql && items[0].id !== 'search' && /busca|encuentra|d[oó]nde/.test(ql)) items.unshift({ id: 'find', icon: 'search', t: `Buscar «${q.replace(/.*(busca|encuentra|d[oó]nde( est[aá])?)( el| la)?\s*/i, '')}»`, d: 'Búsqueda en los archivos del ejemplo', q: q.replace(/.*(busca|encuentra|d[oó]nde( est[aá])?)( el| la)?\s*/i, '') });
+    sel = 0;
+    $('#nBody').innerHTML = `<div class="sug" role="listbox"><h4>${ql ? 'Acciones' : 'Sugerencias para este proyecto'}</h4>${items.map((c, i) => `<button class="it" role="option" data-i="${i}" aria-selected="${i === sel}"><span class="g"><svg viewBox="0 0 24 24">${IC[c.icon]}</svg></span><span><b>${esc(c.t)}</b><span class="d">${esc(c.d)}</span></span>${c.k ? `<kbd>${c.k}</kbd>` : '<span></span>'}</button>`).join('')}</div>`;
+  }
+  $('#nBody').addEventListener('click', e => { const b = e.target.closest('.it'); if (b) run(items[+b.dataset.i]); });
+  $('#cmd').addEventListener('input', e => showSuggestions(e.target.value));
+  $('#cmd').addEventListener('keydown', e => {
+    const opts = $$('#nBody .it'); if (!opts.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length; opts.forEach((o, i) => o.setAttribute('aria-selected', i === sel)); opts[sel].scrollIntoView({ block: 'nearest' }); }
+  });
+  $('#cmdForm').addEventListener('submit', e => { e.preventDefault(); const q = $('#cmd').value.trim(); if (items[sel]) run(items[sel], q); });
+  function answer(html) { $('#nBody').innerHTML = `<div class="ans">${html}</div>`; }
+
+  let busy = false;
+  async function run(c, q) {
+    if (busy && c.id !== 'dictate') return; $('#cmd').value = '';
+    const fn = { tests: runTests, search: () => search('rateLimit'), find: () => search(c.q || q), pr: summarizePR, tile, port: freePort, focus: focusMode, dictate }[c.id];
+    if (fn) { busy = true; try { await fn(); } finally { busy = false; } }
+  }
+
+  /* ---------- 1. búsqueda (real, sobre los archivos de ejemplo) ---------- */
+  async function search(q) {
+    q = (q || '').trim().replace(/[«»"]/g, ''); if (!q) return;
+    setMode('expanded');
+    await think(650, `Buscando «${q}»…`);
+    const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '.?'), 'i');
+    const hits = [];
+    for (const [f, src] of Object.entries(FILES)) src.split('\n').forEach((l, i) => { if (re.test(l)) hits.push({ f, line: i + 1, text: l.trim() }); });
+    const files = new Set(hits.map(h => h.f)).size;
+    $('#nBody').innerHTML = `<div class="res"><h4>${hits.length} coincidencias en ${files} archivo${files === 1 ? '' : 's'}</h4>${hits.slice(0, 12).map((h, i) => `<div class="hit" data-i="${i}" role="button" tabindex="0"><b>${esc(h.f)}:${h.line}</b><code>${esc(h.text).replace(re, m => `<mark>${m}</mark>`)}</code></div>`).join('') || '<p class="ans">Nada con ese texto en el proyecto.</p>'}</div>`;
+    $$('#nBody .hit').forEach(el => el.onclick = () => { const h = hits[+el.dataset.i]; openFile(h.f, h.line); setMode('compact'); });
+    if (hits.length) {
+      const cfg = hits.find(h => h.f.includes('config')) || hits[0];
+      await say(`Encontré ${hits.length} coincidencias en ${files} archivos. La configuración está en ${cfg.f.split('/').pop()}, línea ${cfg.line}.`);
+      openFile(cfg.f, cfg.line);
+    } else await say(`No encontré «${q}» en este proyecto.`);
+  }
+
+  /* ---------- 2. pruebas en segundo plano, aviso y arreglo ---------- */
+  const TESTS = ['config › lee RATE_LIMIT_MAX', 'config › usa 60 s por defecto', 'rateLimit › deja pasar la primera petición', 'rateLimit › responde 429 al superar el límite', 'rateLimit › envía Retry-After', 'rateLimit › separa por API key', 'rateLimit › limpia la ventana vieja', 'reservas › crea una reserva', 'reservas › valida el cuerpo', 'reservas › detecta reservas que se solapan', 'reservas › permite reservas contiguas', 'reservas › devuelve 409 si está ocupado', 'reservas › respeta la zona horaria', 'server › arranca en el puerto', 'server › expone /salud'];
+  const FAIL = ['reservas › detecta reservas que se solapan', 'reservas › devuelve 409 si está ocupado'];
+  let fixed = false;
+  async function runTests() {
+    setMode('compact'); const a = target();
+    a.setState('thinking'); a.express('duda', 900);
+    focusWin($('#wEd')); tCmd('pnpm test'); tPrint('<span class="dim"> RUN  v2.1.4 ~/aldea-api</span>');
+    proc('tests', { t: 'Pruebas', s: '0 de ' + TESTS.length, p: 0, c: '#f39a66' });
+    a.setState(IDLE);
+    let failed = [];
+    for (let i = 0; i < TESTS.length; i++) {
+      await wait(170 + Math.random() * 160);
+      const bad = !fixed && FAIL.includes(TESTS[i]); if (bad) failed.push(TESTS[i]);
+      tPrint(bad ? `<span class="bad"> ✗ ${esc(TESTS[i])}</span>` : `<span class="ok"> ✓</span> ${esc(TESTS[i])} <span class="dim">${(4 + Math.random() * 30) | 0}ms</span>`);
+      proc('tests', { s: `${i + 1} de ${TESTS.length}${failed.length ? ` · ${failed.length} fallan` : ''}`, p: (i + 1) / TESTS.length, c: failed.length ? '#ff6b61' : '#f39a66' });
+    }
+    tPrint(failed.length ? `\n<span class="bad"> Tests  ${failed.length} failed</span> | <span class="ok">${TESTS.length - failed.length} passed</span>` : `\n<span class="ok"> Tests  ${TESTS.length} passed</span>`);
+    proc('tests', null);
+    if (failed.length) {
+      a.express('triste', 1600);
+      notify({ title: `${failed.length} pruebas fallaron`, body: 'reservas.test.ts · seSolapan() no detecta reservas que se cruzan.', acts: [['Ver fallo', showFailure], ['Proponer arreglo', proposeFix, true]], ttl: 14000 });
+      await say('Dos pruebas de reservas fallan. El problema está en seSolapan: compara el inicio con el fin al revés.');
+    } else {
+      a.express('feliz', 1800);
+      notify({ title: 'Todas las pruebas pasan', body: `${TESTS.length} de ${TESTS.length} en 2,4 s. Ya puedes subir el cambio.`, acts: [['Crear commit', commit, true]] });
+      await say('Listo, las quince pruebas pasan.');
+    }
+  }
+  function showFailure() { openFile('src/services/reservas.ts', 6, 'err'); }
+  async function proposeFix() {
+    showFailure(); setMode('expanded');
+    await think(900, 'Leyendo reservas.ts y las pruebas…');
+    answer(`<p>Dos intervalos se solapan cuando cada uno empieza antes de que el otro termine. La segunda comparación está invertida:</p>
+      <div class="diff"><div class="ctx">  export function seSolapan(a: Reserva, b: Reserva) {</div><div class="del">-   return a.espacio === b.espacio && a.inicio &lt; b.fin && b.inicio &gt; a.fin;</div><div class="add">+   return a.espacio === b.espacio && a.inicio &lt; b.fin && b.inicio &lt; a.fin;</div><div class="ctx">  }</div></div>
+      <div class="chips"><button class="chip primary" data-a="apply">Aplicar y volver a probar</button><button class="chip" data-a="no">Ahora no</button></div>`);
+    $('[data-a="apply"]').onclick = applyFix; $('[data-a="no"]').onclick = () => setMode('compact');
+    await say('Propongo cambiar el mayor que por un menor que. ¿Lo aplico y vuelvo a correr las pruebas?', { then: 'listening' });
+  }
+  async function applyFix() {
+    FILES['src/services/reservas.ts'] = FILES['src/services/reservas.ts'].replace('b.inicio > a.fin', 'b.inicio < a.fin');
+    modified.add('src/services/reservas.ts'); fixed = true;
+    setMode('compact'); openFile('src/services/reservas.ts', 6, 'add');
+    target().express('guino', 900);
+    await wait(700); await runTests();
+  }
+  async function commit() { tCmd('git commit -am "fix: detectar reservas que se solapan"'); tPrint('[main 4f2a91c] fix: detectar reservas que se solapan\n 1 file changed, 1 insertion(+), 1 deletion(-)'); modified.clear(); renderCode(); target().express('feliz', 1200); }
+
+  /* ---------- 3. resumir la página abierta en el navegador ---------- */
+  async function summarizePR() {
+    setMode('expanded'); focusWin($('#wBr')); await think(1100, 'Leyendo el PR #128…');
+    const txt = $('#prDoc').innerText;
+    const files = (txt.match(/src\/\S+|tests\/\S+/g) || []).length;
+    answer(`<p><b>PR #128 · límite de peticiones por cliente</b> · ${files} archivos, +142 −18</p>
+      <ul><li>Ventana deslizante por API key en Redis: 120 peticiones/min en rutas públicas y 30 en reservas.</li>
+      <li>Al superar el límite responde 429 con <code>Retry-After</code>.</li>
+      <li>Configuración en <code>src/config/rate-limit.ts</code>, leída de variables de entorno con zod.</li>
+      <li><b>A revisar:</b> si no hay <code>x-api-key</code> usa la IP; detrás de un proxy todos compartirían el mismo límite.</li></ul>
+      <div class="chips"><button class="chip primary" data-a="tile">Abrirlo junto al código</button><button class="chip" data-a="cfg">Ver la configuración</button></div>`);
+    $('[data-a="tile"]').onclick = () => tile(); $('[data-a="cfg"]').onclick = () => { openFile('src/config/rate-limit.ts', 10); setMode('compact'); };
+    await say('Añade un límite de ciento veinte peticiones por minuto por cliente. Una cosa a revisar: sin API key usa la IP, y detrás de un proxy todos compartirían el límite.');
+  }
+
+  /* ---------- 4. acciones sobre las aplicaciones ---------- */
+  async function tile() {
+    setMode('compact'); target().setState('thinking'); await wait(300);
+    const top = 44, h = innerHeight - top - 92;
+    Object.assign($('#wEd').style, { left: '12px', top: top + 'px', width: (innerWidth * .6 - 18) + 'px', height: h + 'px' });
+    Object.assign($('#wBr').style, { left: (innerWidth * .6 + 6) + 'px', top: top + 'px', width: (innerWidth * .4 - 18) + 'px', height: h + 'px' });
+    $('#wBr').classList.remove('min'); $('#wNo').classList.add('min'); paintDock();
+    await wait(650); target().express('feliz', 900);
+    await say('Listo: el editor a la izquierda y el PR a la derecha.');
+  }
+  async function freePort() {
+    setMode('expanded'); await think(700, 'Buscando quién usa el puerto 5173…');
+    answer(`<p>El puerto <b>5173</b> lo ocupa un servidor de desarrollo que quedó abierto:</p>
+      <div class="diff"><div class="ctx">PID    PROCESO        PUERTO   DESDE</div><div class="del">48211  node (tsx watch) 5173    hace 3 h</div><div class="ctx">31902  redis-server     6379    hace 3 h</div></div>
+      <div class="chips"><button class="chip primary" data-a="kill">Cerrar el proceso 48211</button><button class="chip" data-a="no">Dejarlo</button></div>`);
+    $('[data-a="kill"]').onclick = async () => {
+      tCmd('kill 48211'); proc('port', { t: 'Cerrando node', s: 'PID 48211', p: .4, c: '#86b2ff' }); await wait(600); proc('port', null);
+      tCmd('pnpm dev'); tPrint('<span class="ok">Server listening at http://0.0.0.0:5173</span>');
+      setMode('compact'); notify({ title: 'Puerto 5173 libre', body: 'Cerré el proceso viejo y arranqué pnpm dev de nuevo.' }); target().express('feliz', 1000);
+    };
+    $('[data-a="no"]').onclick = () => setMode('compact');
+    await say('Un node de hace tres horas lo está usando. ¿Lo cierro?', { then: 'listening' });
+  }
+  let focusTimer = null;
+  async function focusMode() {
+    if (focusTimer) return endFocus();
+    setMode('compact'); const end = Date.now() + 25 * 60e3;
+    $('#veil').classList.add('on'); target().focus(true, { blur: 10 });
+    await say('Modo concentración: silencio los avisos durante veinticinco minutos.');
+    focusWin($('#wEd')); $('#wEd').style.zIndex = 31;
+    const paint = () => { const s = Math.max(0, Math.round((end - Date.now()) / 1000)); proc('focus', { t: 'Concentración', s: `${(s / 60) | 0}:${String(s % 60).padStart(2, '0')} · avisos en silencio`, p: 1 - s / 1500, c: '#7d6cff' }); if (!s) endFocus(); };
+    paint(); focusTimer = setInterval(paint, 1000);
+    setTimeout(() => { if (focusTimer) $('#veil').classList.remove('on'); }, 2600);
+  }
+  function endFocus() { clearInterval(focusTimer); focusTimer = null; proc('focus', null); $('#veil').classList.remove('on'); $('#wEd').style.zIndex = ''; target().focus(false); notify({ title: 'Fin de la concentración', body: 'Tenías 2 avisos en espera: CI verde en #128 y una mención de Camila.' }); }
+
+  /* ---------- 5. voz: escucha (micrófono real si lo permites) y subtítulos de lo que dices ---------- */
+  let micOn = false;
+  async function dictate() {
+    if (micOn) return;
+    micOn = true; setMode('expanded'); $('#mic').setAttribute('aria-pressed', 'true');
+    const a = target(); a.setState('listening'); $('#nState').textContent = 'Escuchando';
+    let real = false;
+    try { await a.connectMicrophone(); real = true; } catch (e) {}
+    const phrase = '¿dónde se configura el límite de peticiones?';
+    answer(`<p style="color:#9aa1ad">${real ? 'Te escucho. La transcripción de esta demo es simulada: no se envía audio a ningún servicio.' : 'Sin micrófono: simulo la frase para mostrar la escucha.'}</p>`);
+    const words = caption('Tú', phrase);
+    liveOverride = { t: 'Escuchando', s: phrase, wave: true }; paintLive();
+    for (const w of words) { await wait(260 + Math.random() * 160); w.classList.add('on'); if (!real) { a.setSpeech?.(.6); level = .6 + Math.random() * .4; } }
+    await wait(500); if (real) a.disconnect?.();
+    a.setState(IDLE); level = 0; liveOverride = null; hideCaption();
+    micOn = false; $('#mic').setAttribute('aria-pressed', 'false');
+    await search('RATE_LIMIT_MAX');
+  }
+  $('#mic').onclick = () => dictate();
+
+  /* ---------- ventana independiente ---------- */
+  function detach() {
+    setMode('window'); $('#wBi').classList.remove('min'); focusWin($('#wBi'));
+    av.setState(IDLE); av2.setState(IDLE); av2.express('feliz', 1000);
+    if (!$('#bwLog').children.length) bwSay('Sigo aquí mientras trabajas. Escribe «pruebas», «busca algo» o «resume el PR».');
+  }
+  function attach() { $('#wBi').classList.add('min'); paintDock(); setMode('compact'); av.express('guino', 800); }
+  $('#detach').onclick = detach; $('#attach').onclick = attach;
+  $('#live').addEventListener('dblclick', detach);
+  function bwSay(t, you) { const p = document.createElement('p'); if (you) p.className = 'you'; p.textContent = t; $('#bwLog').appendChild(p); $('#bwLog').scrollTop = 1e6; }
+  $('#bwForm').addEventListener('submit', async e => {
+    e.preventDefault(); const q = $('#bwIn').value.trim(); if (!q) return; $('#bwIn').value = ''; bwSay(q, true);
+    const ql = q.toLowerCase();
+    const c = COMMANDS.find(c => c.words.some(w => ql.includes(w)));
+    if (!c) { await think(500); bwSay('En esta demo sé ejecutar pruebas, buscar en el proyecto, resumir el PR, ordenar ventanas, liberar un puerto y el modo concentración.'); return say('Eso no lo sé hacer en esta demo.'); }
+    bwSay('Voy: ' + c.t.toLowerCase() + '.');
+    if (c.id === 'search') { const m = q.match(/(?:busca|buscar|encuentra)\s+(.+)/i); return run({ id: 'find', q: m ? m[1] : 'rateLimit' }); }
+    run(c);
+  });
+
+  /* ---------- recorrido automático (para presentar la demo) ---------- */
+  let touring = false;
+  $('#tour').onclick = async () => {
+    if (touring) return; touring = true; $('#tour').textContent = 'Recorrido en curso…';
+    try {
+      setMode('expanded'); await wait(900);
+      await say('Hola, soy Bismuto. Vivo en la muesca y trabajo con tus aplicaciones.');
+      setMode('compact'); await wait(300);
+      fixed = false; FILES['src/services/reservas.ts'] = FILES['src/services/reservas.ts'].replace('b.inicio < a.fin', 'b.inicio > a.fin');
+      await runTests(); await wait(500);
+      await proposeFix(); await wait(800); await applyFix(); await wait(600);
+      await summarizePR(); await wait(600); await tile();
+    } finally { touring = false; $('#tour').textContent = '▶ Ver recorrido'; }
+  };
+
+  /* bienvenida */
+  setTimeout(() => { av.express('feliz', 1400); notch.classList.add('peek'); setTimeout(() => notch.classList.remove('peek'), 1800); }, 900);
+});
+</script>
+</body>
+</html>

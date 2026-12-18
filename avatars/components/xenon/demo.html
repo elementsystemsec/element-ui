@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xenón · demo</title>
+<!-- Demo aislada: solo carga los archivos del componente. -->
+<link rel="icon" href="../../../assets/favicon.svg">
+<link rel="stylesheet" href="element-xenon.css">
+<style>
+  html,body{margin:0;height:100%;background:#0e0e22}
+  .stage{width:100%;height:100%;min-height:320px}
+</style>
+<script defer src="element-xenon.js"></script>
+</head>
+<body>
+<div class="stage" data-element-xenon data-xenon-sleep="0"></div>
+<script>
+  // Recorre lo que hace Xenón: piensa, crea un agente con dos subagentes que salen a trabajar, habla y descansa.
+  addEventListener('DOMContentLoaded', () => {
+    const avatar = ElementUI.Xenon.get(document.querySelector('[data-element-xenon]'));
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    (async function loop() {
+      await wait(2200);
+      avatar.setState('thinking'); await wait(2600);
+      const agent = avatar.spawnAgent({ label: 'Agente', color: ['coral','azul','verde','violeta'][Math.floor(Math.random()*4)] });
+      avatar.setState('speaking'); await wait(900);
+      if (agent) {
+        await Promise.all([agent.spawnSubagent({ label: 'tarea', tasks: 1 }), wait(400).then(() => agent.spawnSubagent({ label: 'tarea', tasks: 1 }))]);
+        agent.release();
+      }
+      avatar.setState('idle');
+      loop();
+    })();
+  });
+</script>
+</body>
+</html>

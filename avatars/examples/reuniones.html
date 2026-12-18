@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Copiloto de reuniones · Xenón · Element Avatars</title>
+<link rel="icon" href="../../assets/favicon.svg">
+<script>
+  (function () {
+    var d = document.documentElement, t;
+    try { t = localStorage.getItem('eui-theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    d.dataset.theme = t;
+    addEventListener('message', function (e) { if (e.data && (e.data.euiTheme === 'light' || e.data.euiTheme === 'dark')) d.dataset.theme = e.data.euiTheme; });
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&family=Libre+Caslon+Text&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../components/xenon/element-xenon.css">
+<link rel="stylesheet" href="xenon-app.css">
+<style>
+  /* Copiloto de reuniones: Xenón escucha la llamada (lo que suena en otra pestaña, una grabación que subes o tu
+     micrófono) y reacciona a la voz real. En la reunión de prueba, mientras se habla, sus agentes toman notas,
+     apuntan tareas con responsable y agendan el seguimiento; al final te pide aprobación para enviar el resumen. */
+  .meet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;min-height:0}
+  .col{display:flex;flex-direction:column;gap:12px;min-height:0}
+  .sources{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .source{display:grid;gap:6px;justify-items:start;text-align:left;padding:12px;border:1px solid var(--rule);border-radius:12px;background:var(--surface-2);cursor:pointer;transition:border-color .2s,background .2s}
+  .source:hover{border-color:var(--rule-strong)}
+  .source[aria-pressed="true"]{border-color:var(--ink);background:var(--surface)}
+  .source svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .source b{font-size:.82rem;font-weight:600}
+  .source small{font-size:.72rem;color:var(--graphite);line-height:1.35}
+  .source:disabled{opacity:.45;cursor:default}
+  .live{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--rule)}
+  .bars{display:flex;align-items:flex-end;gap:2px;height:28px;flex:none}
+  .bars i{width:4px;height:8%;border-radius:2px;background:var(--ink);opacity:.75;transition:height .06s linear}
+  .live .what{flex:1;min-width:0;font-size:.8rem;color:var(--graphite);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .live time{font-size:.78rem;font-variant-numeric:tabular-nums;color:var(--faint)}
+  .note{margin:0;padding:10px 14px;font-size:.78rem;color:var(--graphite);border-top:1px solid var(--rule)}
+  .note:empty{display:none}
+
+  .tr{display:grid;gap:12px}
+  .line{display:grid;grid-template-columns:auto 1fr;gap:10px;animation:xe-in .35s}
+  .line .av{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:.72rem;font-weight:600;color:#fff;background:var(--c)}
+  .line b{font-size:.78rem;font-weight:600}
+  .line b span{font-weight:400;color:var(--faint);margin-left:6px}
+  .line p{margin:1px 0 0;font-size:.88rem;line-height:1.45}
+  .line.seg p{color:var(--graphite);font-size:.82rem}
+  .tr .empty{padding:24px 6px}
+
+  .notes{padding:20px clamp(16px,2.6vw,28px);background:var(--solid)}
+  .notes h2{margin:0;font:400 1.35rem/1.2 var(--display)}
+  .notes .meta{margin:2px 0 14px;font-size:.76rem;color:var(--faint)}
+  .notes h3{margin:16px 0 8px;font:600 .76rem/1.3 var(--body);text-transform:uppercase;letter-spacing:.07em;color:var(--graphite)}
+  .notes ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  .notes li{display:flex;gap:9px;align-items:flex-start;padding:7px 10px;border-radius:9px;background:var(--fill);font-size:.86rem;line-height:1.4;animation:xe-in .35s}
+  .notes li::before{content:"";flex:none;width:7px;height:7px;margin-top:6px;border-radius:2px;background:var(--ed,var(--faint))}
+  .notes li .who{margin-left:auto;flex:none;padding:1px 8px;border-radius:999px;background:var(--fill-2);font-size:.72rem;color:var(--graphite)}
+  .notes li.t-done{box-shadow:none}
+  .notes .sum{margin:0;font-size:.9rem;line-height:1.6;min-height:1.6em}
+  .notes .placeholder{font-size:.8rem;color:var(--faint);background:none;padding:0}
+  .notes .placeholder::before{display:none}
+  .event{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--rule);border-radius:12px;animation:xe-in .4s}
+  .event .day{display:grid;place-items:center;width:42px;height:46px;border-radius:9px;background:var(--fill-2);font-size:.66rem;text-transform:uppercase;color:var(--graphite);line-height:1.1}
+  .event .day b{font-size:1.1rem;color:var(--ink)}
+  .event small{display:block;color:var(--graphite);font-size:.76rem}
+  .sent{display:inline-flex;padding:3px 10px;border-radius:999px;font-size:.72rem;background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+  .reply{margin:0;padding:10px 12px;border-radius:12px;background:var(--fill);font-size:.84rem;line-height:1.45;animation:xe-in .4s}
+  .reply:empty{display:none}
+  .side-agents{flex:1}
+  @media (max-width:1300px){ .sources{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:1100px){ .meet{grid-template-columns:1fr} }
+</style>
+<script defer src="../components/xenon/element-xenon.js?v=1.5.1"></script>
+<script defer src="xenon-app.js"></script>
+</head>
+<body>
+<div class="xe-mesh" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="xe-app">
+  <header class="xe-head">
+    <div class="xe-id"><span class="xe-mark" aria-hidden="true">Xe</span><div><span class="xe-name">Xenón</span><span class="xe-where">Estudio Norte · reunión semanal de Aldea</span></div></div>
+    <nav class="xe-tabs" aria-label="Secciones">
+      <a href="orquestador.html">Orquestador</a>
+      <a href="codigo.html">Código</a>
+      <a href="investigacion.html">Investigación</a>
+      <a href="reuniones.html" aria-current="page">Reuniones</a>
+      <a href="escaner.html">Escáner</a>
+    </nav>
+    <div class="xe-tools">
+      <div class="xe-credits" id="credits"><span>Créditos</span><b>100</b><i><u></u></i><button type="button">Recargar</button></div>
+      <button class="xe-icon" type="button" id="theme" aria-label="Cambiar tema" title="Cambiar tema">
+        <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="xe-work">
+    <aside class="xe-side">
+      <section class="xe-card xe-who" aria-label="Xenón">
+        <div id="xenon" data-element-xenon data-xenon-face="true" data-xenon-label="Xenón" data-xenon-task-cost="1" data-xenon-sleep="90"></div>
+        <div class="xe-state" id="state" aria-hidden="true">En reposo</div>
+        <div class="xe-restrict" id="restrict"><strong>Sin créditos</strong><span>Los agentes quedan en pausa hasta recargar por completo.</span><button class="btn primary sm" type="button" id="refill">Recargar</button></div>
+      </section>
+      <section class="xe-card xe-pane">
+        <div class="xe-pane-b" style="display:grid;gap:10px">
+          <p class="reply" id="reply" aria-live="polite">Elige qué escucho: la reunión de prueba, el audio de tu llamada, una grabación o tu micrófono.</p>
+          <div class="chips"><button class="btn sm" type="button" id="stop" disabled><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>Dejar de escuchar</button>
+          <button class="btn sm" type="button" id="listen" disabled><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>Escuchar el resumen</button></div>
+        </div>
+      </section>
+      <section class="xe-card xe-pane side-agents">
+        <div class="xe-pane-h"><strong>Agentes</strong><span class="sp" id="agentCount">0 activos</span></div>
+        <div class="xe-pane-b"><div class="agents" id="agents"></div></div>
+      </section>
+    </aside>
+
+    <div class="meet">
+      <div class="col">
+        <section class="xe-card">
+          <div class="xe-pane-b">
+            <div class="sources" role="group" aria-label="Qué escucha Xenón">
+              <button class="source" type="button" data-src="demo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><b>Reunión de prueba</b><small>Voces del sistema · notas en vivo</small></button>
+              <button class="source" type="button" data-src="share"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><b>Audio de la llamada</b><small>Meet, Zoom o Teams en otra pestaña</small></button>
+              <button class="source" type="button" data-src="file"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><b>Subir grabación</b><small>Un audio de tu computadora</small></button>
+              <button class="source" type="button" data-src="mic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><b>Micrófono</b><small>Una reunión en persona</small></button>
+            </div>
+            <input type="file" id="file" accept="audio/*,video/*" hidden>
+          </div>
+          <div class="live"><span class="bars" id="bars" aria-hidden="true"></span><span class="what" id="what">Sin audio</span><time id="clock">0:00</time></div>
+          <p class="note" id="note"></p>
+        </section>
+        <section class="xe-card xe-pane" style="flex:1">
+          <div class="xe-pane-h"><strong>Transcripción</strong><span class="sp" id="trInfo">en vivo</span></div>
+          <div class="xe-pane-b"><div class="tr" id="tr"><p class="empty">Aquí aparece lo que se dice en la reunión.</p></div></div>
+        </section>
+      </div>
+      <section class="xe-card xe-pane">
+        <div class="xe-pane-h"><strong>Notas</strong><span class="sp" id="notesState">se escriben mientras hablan</span></div>
+        <div class="xe-pane-b notes" id="notes">
+          <h2>Lanzamiento del plan nocturno</h2>
+          <p class="meta">Reunión semanal · Laura, Andrés y Sofía</p>
+          <h3>Resumen</h3><p class="sum" id="sum"></p>
+          <h3>Decisiones</h3><ul id="dec"><li class="placeholder">Todavía nada.</li></ul>
+          <h3>Tareas</h3><ul id="tasks"><li class="placeholder">Todavía nada.</li></ul>
+          <h3>Preguntas abiertas</h3><ul id="open"><li class="placeholder">Todavía nada.</li></ul>
+          <h3>Seguimiento</h3><div id="follow"><p class="placeholder" style="margin:0;font-size:.8rem;color:var(--faint)">Todavía nada.</p></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="xe-approve" id="approve" role="dialog" aria-label="Aprobación">
+  <span class="sw"></span><p><span></span><small></small></p>
+  <div class="acts"><button class="btn sm" type="button" data-no>Ahora no</button><button class="btn sm primary" type="button" data-yes>Aprobar</button></div>
+</div>
+
+<script>
+addEventListener('DOMContentLoaded', () => {
+  const { $, wait, type, rgb } = IrApp;
+  const avatar = ElementUI.Xenon.get($('#xenon'));
+  const list = IrApp.agentList($('#agents')), ask = IrApp.approval($('#approve'));
+  const say = IrApp.stateLine(avatar, $('#state'));
+  IrApp.themeButton($('#theme')); IrApp.credits(avatar, $('#credits')); IrApp.marks(avatar);
+  avatar.on('agents', d => { $('#agentCount').textContent = `${d.agents.length} activo${d.agents.length === 1 ? '' : 's'}`; });
+  avatar.on('restricted', () => $('#restrict').classList.add('show'));
+  avatar.on('restored', () => $('#restrict').classList.remove('show'));
+  $('#refill').onclick = () => avatar.animateCredits(100, 1.6);
+  const reply = t => { $('#reply').textContent = t; };
+  const note = t => { $('#note').textContent = t || ''; };
+  const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+  /* ---------- barras en vivo: las 16 bandas que lee Xenón ---------- */
+  const bars = $('#bars'); bars.innerHTML = '<i></i>'.repeat(16);
+  let t0 = 0;
+  (function loop() {
+    const a = avatar.audio;
+    [...bars.children].forEach((b, i) => { b.style.height = (a ? 8 + a.bands[i] * 92 : 8) + '%'; });
+    if (a && t0) $('#clock').textContent = fmt((performance.now() - t0) / 1000);
+    requestAnimationFrame(loop);
+  })();
+
+  /* ---------- reunión de prueba: tres personas, con las voces del sistema ---------- */
+  const PEOPLE = { L: ['Laura', '#c46a8a', 190], A: ['Andrés', '#4f7fc4', 112], S: ['Sofía', '#3f9c7e', 220] };
+  // AQUÍ VA TU TRANSCRIPCIÓN: con audio real, tu servicio de voz a texto entregaría estas líneas
+  const SCRIPT = [
+    ['L', 'Bueno, arranquemos. La idea es lanzar el plan nocturno el 1 de diciembre.'],
+    ['A', 'Para eso necesitamos un vigilante extra de siete a dos. Ya pedí dos cotizaciones.', { task: ['Enviar las dos cotizaciones de vigilancia', 'Andrés · viernes'] }],
+    ['L', 'Perfecto. Andrés, mándamelas el viernes y decidimos.'],
+    ['S', 'Yo preparo la landing y una campaña para nómadas digitales.', { task: ['Landing y campaña para nómadas digitales', 'Sofía · 20 nov'] }],
+    ['L', 'Decidido entonces: probamos tres noches por semana durante dos meses.', { dec: 'Piloto de tres noches por semana durante dos meses, desde el 1 de diciembre.' }],
+    ['A', '¿Y el transporte? El metro cierra a las once.', { open: '¿Cómo vuelve la gente después de las 11 p. m.?' }],
+    ['S', 'Puedo hablar con una app de taxis para conseguir un descuento.', { task: ['Pedir descuento de transporte a una app de taxis', 'Sofía'] }],
+    ['L', 'Listo. Nos vemos el próximo martes para revisar los números.', { follow: true }],
+  ];
+  /* La reunión de prueba se reproduce con las voces del sistema (speechSynthesis): una voz distinta por persona cuando
+     el navegador las tiene, y la mejor disponible (las «natural» o «neural» de Edge, Chrome o macOS suenan humanas).
+     El navegador no deja analizar esa voz, así que Xenón recibe un nivel por palabra. Sin voces en español, la
+     reunión avanza en silencio con subtítulos. Para un audio real usa «Audio de la llamada», «Subir grabación» o el micrófono. */
+  function pickVoices() {
+    const vs = (window.speechSynthesis?.getVoices() || []).filter(v => /^es/i.test(v.lang));
+    const q = v => (/natural|neural|online/i.test(v.name) ? 0 : /google/i.test(v.name) ? 1 : 2);
+    vs.sort((a, b) => q(a) - q(b));
+    const fem = /paulina|m[oó]nica|sabina|helena|elvira|dalia|laura|luc[ií]a|paloma|elena|ximena|salom[eé]|camila|female|mujer|marisol|esperanza|lupe|catalina|renata/i;
+    const mal = /jorge|pablo|[aá]lvaro|ra[uú]l|diego|enrique|juan|carlos|pedro|gonzalo|tom[aá]s|male|hombre|jos[eé]|gerardo|alonso|andr[eé]s|liam/i;
+    const f = vs.filter(v => fem.test(v.name)), m = vs.filter(v => mal.test(v.name));
+    return { L: f[0] || vs[0], A: m[0] || vs[1] || vs[0], S: f[1] || f[0] || vs[2] || vs[0], any: vs.length > 0 };
+  }
+  function makeMeeting() {
+    const PITCH = { L: 1, A: .82, S: 1.18 }, RATE = { L: 1.02, A: .97, S: 1.06 };
+    const m = { time: 0, ended: false, starts: [], el: null, stopped: false, silent: false };
+    let t0 = 0, timer = null;
+    m.pause = () => { m.stopped = true; speechSynthesis?.cancel(); clearInterval(timer); avatar.setVoice(null); };
+    m.start = async () => {
+      const V = pickVoices(); m.silent = !V.any || !window.speechSynthesis;
+      t0 = performance.now(); timer = setInterval(() => { m.time = (performance.now() - t0) / 1000; }, 50);
+      avatar.setState('listening');
+      for (let i = 0; i < SCRIPT.length && !m.stopped; i++) {
+        const [who, text] = SCRIPT[i];
+        await wait(i ? 350 : 300); if (m.stopped) break;
+        m.starts[i] = (performance.now() - t0) / 1000;
+        let pulse = setInterval(() => avatar.setVoice(.25 + Math.random() * .45), 90);
+        if (m.silent) await wait(400 + text.length * 55);
+        else await new Promise(res => {
+          const u = new SpeechSynthesisUtterance(text); u.lang = (V[who] || {}).lang || 'es-ES'; if (V[who]) u.voice = V[who];
+          u.pitch = PITCH[who]; u.rate = RATE[who];
+          u.onboundary = () => avatar.setVoice(.9);
+          u.onend = u.onerror = res; speechSynthesis.speak(u);
+          setTimeout(res, 2500 + text.length * 120);   // por si el navegador no avisa del final
+        });
+        clearInterval(pulse); avatar.setVoice(.05);
+      }
+      clearInterval(timer); avatar.setVoice(null); m.ended = true;
+    };
+    return m;
+  }
+
+  /* ---------- notas ---------- */
+  const agents = {};
+  function ensure(key, label, color, task) {
+    if (agents[key] && avatar.agents.includes(agents[key])) return agents[key];
+    const a = avatar.spawnAgent({ label, color }); if (!a) return null;
+    agents[key] = a; list.add(a, { task, total: 0 }); return a;
+  }
+  function addRow(ul, who) {
+    ul.querySelector('.placeholder')?.remove();
+    const li = document.createElement('li'); li.innerHTML = '<span class="t"></span>' + (who ? `<span class="who">${who}</span>` : ''); ul.appendChild(li); return li;
+  }
+  async function noteRow(key, label, color, ul, text, who) {
+    const a = ensure(key, label, color, 'Escuchando'); if (!a) return;
+    const li = addRow(ul, who); li.style.setProperty('--ed', rgb(a.color));
+    const c = list; c.set(a, { total: (a._n = (a._n || 0) + 1), task: text });
+    await a.spawnSubagent({ label: label.toLowerCase(), targets: [li], work: async () => { await type(li.querySelector('.t'), text, { speed: 12 }); list.step(a, text); } });
+  }
+  function resetNotes() {
+    for (const id of ['dec', 'tasks', 'open']) $('#' + id).innerHTML = '<li class="placeholder">Todavía nada.</li>';
+    $('#follow').innerHTML = '<p class="placeholder" style="margin:0;font-size:.8rem;color:var(--faint)">Todavía nada.</p>';
+    $('#sum').textContent = ''; $('#notesState').textContent = 'se escriben mientras hablan';
+    list.clear(); for (const k in agents) delete agents[k];
+  }
+
+  /* ---------- fuentes ---------- */
+  let mode = null, segs = [], segOn = false, quietSince = 0, segTimer = 0, meeting = null;
+  const sources = [...document.querySelectorAll('.source')];
+  const press = m => sources.forEach(b => b.setAttribute('aria-pressed', b.dataset.src === m));
+  const canShare = !!navigator.mediaDevices?.getDisplayMedia && !matchMedia('(pointer: coarse)').matches;
+  if (!canShare) { const b = $('[data-src="share"]'); b.disabled = true; b.querySelector('small').textContent = 'Solo en Chrome o Edge de escritorio'; }
+
+  function begin(m, what) {
+    mode = m; press(m); t0 = performance.now(); $('#what').textContent = what; $('#stop').disabled = false;
+    avatar.setState('listening');
+  }
+  function end(text) {
+    clearInterval(segTimer); segTimer = 0;
+    if (mode === 'demo' && meeting && !meeting.ended) meeting.pause();
+    if (avatar.audio) avatar.disconnect();
+    if (avatar.getState() === 'listening') avatar.setState('idle');
+    mode = null; press(null); t0 = 0; $('#what').textContent = 'Sin audio'; $('#stop').disabled = true;
+    if (text) reply(text);
+  }
+  avatar.on('audio-end', () => { if (mode && mode !== 'demo') end(segs.length ? `Terminó el audio: ${segs.length} intervención${segs.length > 1 ? 'es' : ''} detectada${segs.length > 1 ? 's' : ''}.` : 'Terminó el audio.'); });
+
+  // Con audio real: Xenón reacciona a la voz y marca cada intervención (cuándo alguien habla y cuánto)
+  function trackSpeech() {
+    segs = []; segOn = false; $('#tr').innerHTML = '<p class="empty">Escuchando… cada vez que alguien hable aparece aquí.</p>'; $('#trInfo').textContent = 'intervenciones';
+    clearInterval(segTimer);
+    segTimer = setInterval(() => {
+      const a = avatar.audio; if (!a) return;
+      const t = (performance.now() - t0) / 1000;
+      if (!segOn && a.level > .14) { segOn = true; segs.push({ a: t, b: t }); quietSince = 0; }
+      else if (segOn) {
+        segs[segs.length - 1].b = t;
+        if (a.level < .06) { quietSince ||= t; if (t - quietSince > .7) { segOn = false; drawSeg(segs[segs.length - 1]); } } else quietSince = 0;
+      }
+    }, 100);
+  }
+  function drawSeg(s) {
+    if (s.b - s.a < .6) return;
+    $('#tr .empty')?.remove();
+    const d = document.createElement('div'); d.className = 'line seg'; d.style.setProperty('--c', 'var(--faint)');
+    d.innerHTML = `<span class="av">${$('#tr').children.length + 1}</span><div><b>Intervención<span>${fmt(s.a)} – ${fmt(s.b)}</span></b><p>${Math.round(s.b - s.a)} s de voz. Con tu servicio de voz a texto, aquí iría lo que se dijo.</p></div>`;
+    $('#tr').prepend(d);
+  }
+
+  async function start(m) {
+    if (avatar.restricted) return reply('No tengo créditos: recarga para seguir.');
+    if (mode === m) return end('Dejé de escuchar.');
+    end(); note('');
+    try {
+      if (m === 'demo') return demo();
+      if (m === 'share') {
+        reply('Elige la pestaña de tu llamada y deja activado «Compartir audio de la pestaña».');
+        await avatar.shareAudio({ range: 'voz' });
+        begin('share', 'Audio de la llamada'); trackSpeech(); reply('Escuchando la llamada.');
+      } else if (m === 'mic') {
+        await avatar.useMicrophone(); begin('mic', 'Micrófono'); trackSpeech(); reply('Escuchando por el micrófono.');
+      } else if (m === 'file') { $('#file').click(); }
+    } catch (e) {
+      end(); note(e?.name === 'NotAllowedError' ? 'No se compartió nada. Vuelve a intentarlo y elige qué escuchar.' : e.message);
+      reply('No pude escuchar eso.');
+    }
+  }
+  $('#file').addEventListener('change', e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try { avatar.playAudio(f, { range: 'voz' }); begin('file', f.name); trackSpeech(); reply(`Escuchando «${f.name}».`); }
+    catch (err) { note(err.message); }
+  });
+  sources.forEach(b => b.addEventListener('click', () => start(b.dataset.src)));
+  $('#stop').onclick = () => { meeting?.pause(); end('Dejé de escuchar.'); };
+
+  /* ---------- la reunión de prueba de principio a fin ---------- */
+  async function demo() {
+    resetNotes(); $('#tr').innerHTML = ''; $('#trInfo').textContent = 'en vivo'; $('#listen').disabled = true;
+    reply('Escucho la reunión y tomo notas mientras hablan.');
+    if (meeting) meeting.pause();
+    meeting = makeMeeting(); const el = meeting;
+    begin('demo', 'Reunión de prueba'); meeting.start();
+    if (meeting.silent) reply('Este navegador no tiene voces en español: sigo la reunión con subtítulos.');
+    const shown = new Set(), jobs = [];
+    await new Promise(done => {
+      const tick = () => {
+        if (mode !== 'demo') return done();
+        SCRIPT.forEach(([who, text, x], i) => {
+          if (shown.has(i) || meeting.starts[i] == null) return;
+          shown.add(i);
+          const [name, col] = PEOPLE[who];
+          const d = document.createElement('div'); d.className = 'line'; d.style.setProperty('--c', col);
+          d.innerHTML = `<span class="av">${name[0]}</span><div><b>${name}<span>${fmt(meeting.starts[i])}</span></b><p></p></div>`;
+          $('#tr').appendChild(d); type(d.querySelector('p'), text, { speed: 24 });
+          d.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          if (x?.task) jobs.push(wait(900).then(() => noteRow('tareas', 'Tareas', 'coral', $('#tasks'), x.task[0], x.task[1])));
+          if (x?.dec) jobs.push(wait(900).then(() => noteRow('notas', 'Notas', 'violeta', $('#dec'), x.dec)));
+          if (x?.open) jobs.push(wait(900).then(() => noteRow('notas', 'Notas', 'violeta', $('#open'), x.open)));
+          if (x?.follow) jobs.push(wait(900).then(followUp));
+        });
+        if (el.ended) return done();
+        requestAnimationFrame(tick);
+      };
+      tick();
+    });
+    if (mode !== 'demo') return;
+    await Promise.all(jobs);
+    end();
+    // Al terminar: resumen, aprobación para enviarlo y lectura en voz alta
+    avatar.setState('thinking'); say('Escribiendo el resumen'); await wait(1300); say(); avatar.setState('idle');
+    const n = ensure('notas', 'Notas', 'violeta', 'Resumen');
+    if (n) {
+      list.set(n, { total: (n._n = (n._n || 0) + 1), task: 'Resumen' });
+      await n.spawnSubagent({ label: 'resumen', targets: [$('#sum')], work: async () => { await type($('#sum'), 'El plan nocturno arranca el 1 de diciembre como piloto de tres noches por semana. Falta resolver el transporte de regreso; Sofía lo explora con una app de taxis.', { speed: 9, color: n.color }); list.step(n, 'Resumen listo'); } });
+    }
+    Object.values(agents).forEach(a => list.set(a, { finished: true, task: 'Listo' }));
+    const owner = agents.notas || n;
+    if (owner) {
+      reply('Las notas están listas. ¿Las envío a los tres?');
+      list.set(owner, { waiting: true, task: 'Espera tu aprobación' });
+      const ok = await ask(owner, { text: 'Enviar las notas a Laura, Andrés y Sofía', detail: '1 decisión · 3 tareas con responsable · 1 pregunta abierta · seguimiento el martes', yesText: 'Enviar', noText: 'Solo guardarlas' });
+      list.set(owner, { waiting: false, finished: true, task: ok ? 'Enviadas' : 'Guardadas' });
+      $('#notesState').innerHTML = ok ? '<span class="sent">Enviadas a 3 personas</span>' : 'guardadas';
+      reply(ok ? 'Enviadas. Puedes escuchar el resumen.' : 'Las guardé. Puedes escuchar el resumen.');
+    }
+    for (const a of avatar.agents) a.release();
+    $('#listen').disabled = false;
+  }
+  async function followUp() {
+    const a = ensure('seg', 'Seguimiento', 'azul', 'Agendando'); if (!a) return;
+    const f = $('#follow'); f.innerHTML = '';
+    const ev = document.createElement('div'); ev.className = 'event'; ev.style.setProperty('--ed', rgb(a.color));
+    ev.innerHTML = '<span class="day">mar<b>17</b></span><div><b class="t"></b><small>10:00 a. m. · Laura, Andrés y Sofía</small></div>';
+    f.appendChild(ev);
+    list.set(a, { total: 1 });
+    await a.spawnSubagent({ label: 'agenda', targets: [ev], work: async () => { await type(ev.querySelector('.t'), 'Revisar números del plan nocturno', { speed: 14 }); list.step(a, 'Reunión agendada'); } });
+  }
+
+  // Escuchar el resumen: la voz del sistema con un nivel por palabra (con tu servicio de voz: avatar.speakAudio(url))
+  $('#listen').onclick = () => {
+    const text = $('#sum').textContent;
+    if (!('speechSynthesis' in window)) { avatar.setState('speaking'); setTimeout(() => avatar.setState('idle'), 3000); return; }
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'es-CO'; let pulse;
+    u.onstart = () => { avatar.setState('speaking'); pulse = setInterval(() => avatar.setVoice(.3 + Math.random() * .5), 90); };
+    u.onboundary = () => avatar.setVoice(1);
+    u.onend = u.onerror = () => { clearInterval(pulse); avatar.setVoice(null); avatar.setState('idle'); };
+    speechSynthesis.speak(u);
+  };
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Agente de investigación · Xenón · Element Avatars</title>
+<link rel="icon" href="../../assets/favicon.svg">
+<script>
+  (function () {
+    var d = document.documentElement, t;
+    try { t = localStorage.getItem('eui-theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    d.dataset.theme = t;
+    addEventListener('message', function (e) { if (e.data && (e.data.euiTheme === 'light' || e.data.euiTheme === 'dark')) d.dataset.theme = e.data.euiTheme; });
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&family=Libre+Caslon+Text:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../components/xenon/element-xenon.css">
+<link rel="stylesheet" href="xenon-app.css">
+<style>
+  /* Investigación con subagentes. Xenón reparte el trabajo en cuatro agentes y se ve cada aporte:
+     Exploración lanza tres búsquedas en paralelo y decide qué documentos sirven (y por qué descarta los demás);
+     Extracción visita cada fuente aceptada y llena la tabla de evidencias celda por celda, con su cita;
+     Contraste encuentra que dos fuentes no coinciden, revisa la metodología y deja fuera la que no es comparable;
+     Redacción convierte la tabla en un informe con gráfico, recomendación y confianza.
+     El corpus es local (14 documentos de prueba); no se consulta Internet. */
+  .res{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.2fr);gap:16px;min-height:0;align-content:start}
+  .col{display:grid;gap:16px;align-content:start;min-width:0}
+  .lanes{display:grid;gap:10px}
+  .lane{border:1px solid var(--rule);border-radius:12px;background:var(--surface-2);overflow:hidden}
+  .lane-h{display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:.78rem;border-bottom:1px solid var(--rule)}
+  .lane-h code{font:500 .74rem/1 ui-monospace,monospace;color:var(--ink);background:var(--fill-2);padding:3px 7px;border-radius:6px}
+  .lane-h .sp{margin-left:auto;color:var(--faint)}
+  .lane-h i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--faint))}
+  .hits{list-style:none;margin:0;padding:4px 0;min-height:40px;max-height:400px;overflow:hidden;transition:max-height .6s ease,padding .6s}
+  .lanes.collapsed .hits{max-height:0;min-height:0;padding:0}
+  .lanes.collapsed .lane-h{cursor:pointer;border-bottom:0}
+  .lanes.collapsed .lane.open .hits{max-height:400px;padding:4px 0}
+  .hits li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:5px 12px;font-size:.76rem;animation:xe-in .35s}
+  .hits li b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hits li small{grid-column:1/-1;color:var(--faint);font-size:.7rem}
+  .hits li em{font-style:normal;font:500 .68rem/1 ui-monospace,monospace;padding:3px 7px;border-radius:999px;align-self:center}
+  .hits li.ok em{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+  .hits li.no{opacity:.62}.hits li.no b{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--faint) 70%,transparent)}
+  .hits li.no em{background:var(--fill-2);color:var(--graphite)}
+  .pool{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .src{position:relative;display:grid;gap:3px;padding:10px 11px;border:1px solid var(--rule);border-radius:11px;background:var(--surface);animation:xe-in .4s;font-size:.75rem}
+  .src .n{position:absolute;right:9px;top:8px;font:600 .68rem/1 ui-monospace,monospace;color:var(--faint)}
+  .src b{font-size:.8rem;font-weight:600;padding-right:22px;line-height:1.3}
+  .src span{color:var(--graphite)}
+  .src.done{border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+  .src.flag{border-color:color-mix(in srgb,var(--warn) 60%,transparent)}
+  .src.out{opacity:.5}
+  .empty-s{grid-column:1/-1;padding:16px;text-align:center;color:var(--faint);font-size:.78rem;border:1px dashed var(--rule);border-radius:11px}
+  table.ev{width:100%;border-collapse:separate;border-spacing:0;font-size:.8rem}
+  .ev th{text-align:left;font:600 .68rem/1.2 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--faint);padding:6px 8px;border-bottom:1px solid var(--rule)}
+  .ev td{padding:8px;border-bottom:1px solid var(--rule);vertical-align:top;transition:background .3s}
+  .ev td:first-child{font-weight:600}
+  .ev td.c{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ev td.c:empty::before{content:"";display:inline-block;width:46px;height:9px;border-radius:4px;background:var(--fill-2);vertical-align:middle}
+  .ev td.c.t-busy{background:color-mix(in srgb,var(--ed,var(--ink)) 12%,transparent)}
+  .ev td.conflict{background:color-mix(in srgb,var(--warn) 16%,transparent)}
+  .ev td.excluded{text-decoration:line-through;color:var(--faint)}
+  .ev tr.best td{background:color-mix(in srgb,var(--ok) 9%,transparent)}
+  .cite{display:inline-grid;place-items:center;min-width:17px;height:16px;margin-left:4px;padding:0 4px;border-radius:5px;background:var(--fill-2);font-size:.64rem;font-weight:600;vertical-align:1px;color:var(--graphite)}
+  .note{margin:10px 0 0;padding:9px 11px;border-radius:10px;background:color-mix(in srgb,var(--warn) 12%,transparent);font-size:.78rem;line-height:1.45;animation:xe-in .4s}
+  .note b{font-weight:600}
+  .doc{padding:22px clamp(16px,2.6vw,30px) 24px;background:var(--solid);font-size:.9rem;line-height:1.6}
+  .doc h2{margin:0 0 4px;font:400 1.45rem/1.2 var(--display);letter-spacing:-.01em}
+  .doc .meta{margin:0 0 14px;font-size:.74rem;color:var(--faint)}
+  .doc h3{margin:16px 0 6px;font:600 .78rem/1.3 var(--body);text-transform:uppercase;letter-spacing:.06em;color:var(--graphite)}
+  .doc p{margin:0 0 4px;min-height:1.5em}
+  .doc p:empty::before{content:"";display:block;height:.55em;margin-top:.5em;width:var(--w,80%);border-radius:4px;background:var(--fill-2)}
+  .chart{display:grid;gap:7px;margin:6px 0 2px}
+  .chart .r{display:grid;grid-template-columns:150px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:.78rem}
+  .chart u{height:12px;border-radius:4px;background:var(--fill-2);position:relative;overflow:hidden;display:block}
+  .chart u::after{content:"";position:absolute;inset:0;width:var(--v,0%);background:var(--c,var(--ink));border-radius:inherit;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+  .chart b{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+  .verdict{margin-top:14px;padding:12px 14px;border-left:3px solid var(--ed,var(--ink));background:var(--fill);border-radius:0 10px 10px 0;font:italic 400 .98rem/1.5 var(--display)}
+  .verdict:empty{display:none}
+  .conf{display:flex;align-items:center;gap:10px;font-size:.76rem;color:var(--graphite);margin-top:10px}
+  .conf u{flex:1;max-width:200px;height:5px;border-radius:3px;background:var(--fill-2);position:relative}.conf u::after{content:"";position:absolute;inset:0;width:var(--v,0%);background:var(--ok);border-radius:inherit;transition:width .8s}
+  .shared{display:inline-flex;gap:6px;align-items:center;padding:3px 10px;border-radius:999px;font-size:.72rem;background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+  .reply{margin:0;padding:10px 12px;border-radius:12px;background:var(--fill);font-size:.84rem;line-height:1.45;animation:xe-in .4s}
+  .reply:empty{display:none}
+  .side-agents{flex:1}
+  .stage{display:flex;gap:6px;flex-wrap:wrap}
+  .stage span{font-size:.7rem;padding:4px 9px;border-radius:999px;background:var(--fill-2);color:var(--faint)}
+  .stage span.on{background:var(--btn);color:var(--btn-ink)}
+  .stage span.done{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+  @media (max-width:1250px){ .res{grid-template-columns:1fr} }
+</style>
+<script defer src="../components/xenon/element-xenon.js?v=1.5.1"></script>
+<script defer src="xenon-app.js"></script>
+</head>
+<body>
+<div class="xe-mesh" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="xe-app">
+  <header class="xe-head">
+    <div class="xe-id"><span class="xe-mark" aria-hidden="true">Xe</span><div><span class="xe-name">Xenón</span><span class="xe-where">DevLab · investigación técnica</span></div></div>
+    <nav class="xe-tabs" aria-label="Secciones">
+      <a href="orquestador.html">Orquestador</a>
+      <a href="codigo.html">Código</a>
+      <a href="investigacion.html" aria-current="page">Investigación</a>
+      <a href="reuniones.html">Reuniones</a>
+      <a href="escaner.html">Escáner</a>
+    </nav>
+    <div class="xe-tools">
+      <div class="xe-credits" id="credits"><span>Créditos</span><b>100</b><i><u></u></i><button type="button">Recargar</button></div>
+      <button class="xe-icon" type="button" id="theme" aria-label="Cambiar tema" title="Cambiar tema">
+        <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="xe-work">
+    <aside class="xe-side">
+      <section class="xe-card xe-who" aria-label="Xenón">
+        <div id="xenon" data-element-xenon data-xenon-face="true" data-xenon-label="Xenón" data-xenon-task-cost="1.5" data-xenon-sleep="60"></div>
+        <div class="xe-state" id="state" aria-hidden="true">En reposo</div>
+        <div class="xe-restrict" id="restrict"><strong>Sin créditos</strong><span>Los agentes quedan en pausa hasta recargar por completo.</span><button class="btn primary sm" type="button" id="refill">Recargar</button></div>
+      </section>
+      <section class="xe-card xe-pane">
+        <div class="xe-pane-b" style="display:grid;gap:10px">
+          <p class="reply" id="reply" aria-live="polite"></p>
+          <form class="xe-ask-box" id="ask">
+            <textarea id="goal" rows="1" aria-label="Pregunta de demostración" readonly>¿Qué estrategia de caché conviene para la API?</textarea>
+            <button class="btn primary" type="submit" aria-label="Investigar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg></button>
+          </form>
+          <div class="chips"><button class="btn sm" type="button" id="listen" disabled><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>Escuchar el resumen</button></div>
+        </div>
+      </section>
+      <section class="xe-card xe-pane side-agents">
+        <div class="xe-pane-h"><strong>Agentes</strong><span class="sp" id="agentCount">0 activos</span></div>
+        <div class="xe-pane-b"><div class="agents" id="agents"></div></div>
+      </section>
+    </aside>
+
+    <div class="res">
+      <div class="col">
+        <section class="xe-card xe-pane">
+          <div class="xe-pane-h"><strong>Exploración</strong><span class="sp" id="exCount">3 búsquedas en paralelo</span></div>
+          <div class="xe-pane-b"><div class="stage" id="stage"><span data-s="0">1 · Explorar</span><span data-s="1">2 · Extraer</span><span data-s="2">3 · Contrastar</span><span data-s="3">4 · Concluir</span></div><div class="lanes" id="lanes" style="margin-top:10px"></div></div>
+        </section>
+        <section class="xe-card xe-pane">
+          <div class="xe-pane-h"><strong>Fuentes aceptadas</strong><span class="sp" id="srcCount">0 de 14 documentos</span></div>
+          <div class="xe-pane-b"><div class="pool" id="pool"><div class="empty-s">Aquí llegan las fuentes que Exploración decide usar.</div></div>
+          <p class="fict" style="margin:10px 2px 0;font-size:.72rem;color:var(--faint)">Corpus local de 14 documentos de prueba. No se consulta Internet; todas las cifras del informe se calculan sobre las celdas extraídas.</p></div>
+        </section>
+      </div>
+      <div class="col">
+        <section class="xe-card xe-pane">
+          <div class="xe-pane-h"><strong>Evidencia</strong><span class="sp" id="evState">esperando fuentes</span></div>
+          <div class="xe-pane-b"><table class="ev" id="ev"><thead><tr><th>Opción</th><th>p95</th><th>Consultas/min</th><th>Memoria</th><th>Riesgo</th></tr></thead><tbody></tbody></table><div id="notes"></div></div>
+        </section>
+        <section class="xe-card xe-pane">
+          <div class="xe-pane-h"><strong>Informe</strong><span class="sp" id="docState">borrador</span></div>
+          <div class="xe-pane-b doc" id="doc">
+            <h2 id="docTitle">¿Qué estrategia de caché conviene para la API?</h2>
+            <p class="meta" id="docMeta">Investigación técnica · corpus local</p>
+            <h3>Latencia p95 por opción</h3><div class="chart" id="chart"></div>
+            <h3>Hallazgos</h3><p data-p="0" style="--w:92%"></p><p data-p="1" style="--w:86%"></p>
+            <h3>Riesgos</h3><p data-p="2" style="--w:80%"></p>
+            <h3>Recomendación</h3><p data-p="3" style="--w:74%"></p>
+            <div class="verdict" id="verdict"></div>
+            <div class="conf" id="conf" hidden>Confianza <u id="confBar"></u><span id="confTxt"></span></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="xe-approve" id="approve" role="dialog" aria-label="Aprobación">
+  <span class="sw"></span><p><span></span><small></small></p>
+  <div class="acts"><button class="btn sm" type="button" data-no>Ahora no</button><button class="btn sm primary" type="button" data-yes>Aprobar</button></div>
+</div>
+
+<script>
+addEventListener('DOMContentLoaded', () => {
+  const { $, wait, type, rgb } = IrApp;
+  const $$ = s => [...document.querySelectorAll(s)];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const avatar = ElementUI.Xenon.get($('#xenon'));
+  const list = IrApp.agentList($('#agents')), ask = IrApp.approval($('#approve'));
+  const say = IrApp.stateLine(avatar, $('#state'));
+  IrApp.themeButton($('#theme')); IrApp.credits(avatar, $('#credits')); IrApp.marks(avatar); IrApp.autosize($('#goal'));
+  avatar.on('agents', d => { $('#agentCount').textContent = `${d.agents.length} activo${d.agents.length === 1 ? '' : 's'}`; });
+  avatar.on('restricted', () => $('#restrict').classList.add('show'));
+  avatar.on('restored', () => $('#restrict').classList.remove('show'));
+  $('#refill').onclick = () => avatar.animateCredits(100, 1.6);
+  const reply = t => { $('#reply').textContent = t; };
+
+  /* ---------- corpus local: 14 documentos, no todos sirven ---------- */
+  const DOCS = [
+    { id: 1, q: 0, t: 'Benchmark interno · API sin caché', y: 2026, k: 'base', rel: 94, data: { opt: 'Sin caché', p95: 480, qpm: 900, mem: '—', risk: 'Carga alta en la BD' } },
+    { id: 2, q: 0, t: 'Benchmark interno · Redis con TTL 60 s', y: 2026, k: 'redis', rel: 97, data: { opt: 'Redis (TTL 60 s)', p95: 120, qpm: 270, mem: 64, risk: '' } },
+    { id: 3, q: 0, t: 'Benchmark interno · caché en memoria', y: 2026, k: 'mem', rel: 91, data: { opt: 'En memoria por proceso', p95: 165, qpm: 360, mem: 240, risk: 'Datos distintos por réplica' } },
+    { id: 4, q: 0, t: 'Blog: 10 trucos de caché que debes conocer', y: 2021, no: 'genérico, sin mediciones' },
+    { id: 12, q: 0, t: 'Benchmark interno · Redis TTL 60 s (copia)', y: 2026, no: 'duplicado de #2' },
+    { id: 7, q: 1, t: 'Benchmark 2025 · Redis', y: 2025, k: 'redis-old', rel: 78, data: { opt: 'Redis (medición 2025)', p95: 250, qpm: 310, mem: 64, risk: '' } },
+    { id: 6, q: 1, t: 'Prueba de consistencia tras escritura', y: 2026, k: 'cons', rel: 88, data: { stale: 60 } },
+    { id: 10, q: 1, t: 'Postmortem INC-1873: caché caída', y: 2025, k: 'pm', rel: 86, data: { outage: 4 } },
+    { id: 8, q: 1, t: 'Informe de proveedor: caché gestionada', y: 2026, no: 'muro de pago' },
+    { id: 9, q: 1, t: 'Foro: Memcached vs Redis', y: 2018, no: 'de 2018, versiones obsoletas' },
+    { id: 13, q: 2, t: 'CDN · caché en el borde para GET públicos', y: 2026, k: 'cdn', rel: 82, data: { opt: 'CDN en el borde', p95: 60, qpm: 540, mem: '—', risk: 'Solo GET públicos (40 %)' } },
+    { id: 11, q: 2, t: 'ioredis · reconexión y fallback', y: 2026, k: 'fb', rel: 80, data: { fallback: true } },
+    { id: 14, q: 2, t: 'Hilo de Slack: «Redis siempre»', y: 2026, no: 'opinión sin medición' },
+    { id: 5, q: 2, t: 'Perfil de recursos de Redis', y: 2026, k: 'res', rel: 84, data: { mem: 64 } }
+  ];
+  const QUERIES = ['benchmark caché api p95', 'redis riesgos producción', 'alternativas de caché http'];
+  let accepted = [], rows = {}, cites = {};
+
+  function reset() {
+    accepted = []; rows = {}; cites = {};
+    $('#lanes').innerHTML = QUERIES.map((q, i) => `<div class="lane" data-q="${i}"><div class="lane-h"><i></i><code>${q}</code><span class="sp">esperando</span></div><ul class="hits"></ul></div>`).join('');
+    $('#pool').innerHTML = '<div class="empty-s">Aquí llegan las fuentes que Exploración decide usar.</div>'; $('#srcCount').textContent = '0 de 14 documentos';
+    $('#ev tbody').innerHTML = ''; $('#notes').innerHTML = ''; $('#evState').textContent = 'esperando fuentes';
+    $('#chart').innerHTML = ''; $$('#doc [data-p]').forEach(p => p.innerHTML = ''); $('#verdict').textContent = ''; $('#conf').hidden = true; $('#docState').textContent = 'borrador'; $('#listen').disabled = true;
+    $$('#stage span').forEach(s => s.className = ''); $('#lanes').classList.remove('collapsed'); $('#exCount').textContent = '3 búsquedas en paralelo';
+  }
+  $('#lanes').addEventListener('click', e => { const h = e.target.closest('.lane-h'); if (h && $('#lanes').classList.contains('collapsed')) h.parentElement.classList.toggle('open'); });
+  const stage = i => $$('#stage span').forEach((s, k) => s.className = k < i ? 'done' : k === i ? 'on' : '');
+  reset();
+
+  /* ---------- 1 · Exploración: tres subagentes buscan a la vez y deciden ---------- */
+  async function explore() {
+    stage(0);
+    const ex = avatar.spawnAgent({ label: 'Exploración', color: 'ambar' }); if (!ex) return false;
+    list.add(ex, { task: '3 búsquedas · 14 documentos', total: DOCS.length });
+    const lanes = $$('.lane');
+    await Promise.all(QUERIES.map(async (q, i) => {
+      await wait(i * 220);
+      const lane = lanes[i], hits = lane.querySelector('.hits'), docs = DOCS.filter(d => d.q === i);
+      lane.style.setProperty('--c', rgb(ex.color)); lane.querySelector('.sp').textContent = 'buscando…';
+      await ex.spawnSubagent({ label: 'búsqueda ' + (i + 1), targets: [lane.querySelector('code')], action: 'type', taskTime: 160, work: async () => {
+        for (const d of docs) {
+          await wait(300 + Math.random() * 220);
+          const li = document.createElement('li'); li.className = d.no ? 'no' : 'ok';
+          li.innerHTML = `<b>${esc(d.t)}</b><em>${d.no ? 'descartada' : d.rel + ' %'}</em><small>${d.y} · ${d.no ? esc(d.no) : 'relevante · aceptada'}</small>`;
+          hits.appendChild(li); list.step(ex);
+          if (!d.no) addSource(d);
+        }
+      } });
+      lane.querySelector('.sp').textContent = `${docs.filter(d => !d.no).length} de ${docs.length} útiles`;
+    }));
+    list.set(ex, { finished: true, task: `${accepted.length} aceptadas · ${DOCS.length - accepted.length} descartadas` });
+    await wait(700); $('#lanes').classList.add('collapsed');   // se pliegan para dejar ver las fuentes; tócalas para abrirlas
+    $('#exCount').textContent = `${accepted.length} aceptadas · ${DOCS.length - accepted.length} descartadas`;
+    return !avatar.restricted;
+  }
+  function addSource(d) {
+    if ($('#pool .empty-s')) $('#pool').innerHTML = '';
+    accepted.push(d); cites[d.k] = accepted.length;
+    const el = document.createElement('article'); el.className = 'src'; el.dataset.k = d.k;
+    el.innerHTML = `<span class="n">[${accepted.length}]</span><b>${esc(d.t)}</b><span>${d.y} · relevancia ${d.rel} %</span>`;
+    $('#pool').appendChild(el); $('#srcCount').textContent = `${accepted.length} de 14 documentos`;
+  }
+
+  /* ---------- 2 · Extracción: cada subagente visita fuentes y llena celdas reales ---------- */
+  function row(key, opt) {
+    if (rows[key]) return rows[key];
+    const tr = document.createElement('tr'); tr.dataset.k = key;
+    tr.innerHTML = `<td>${esc(opt)}</td><td class="c" data-f="p95"></td><td class="c" data-f="qpm"></td><td class="c" data-f="mem"></td><td data-f="risk" style="font-size:.74rem;color:var(--graphite)"></td>`;
+    $('#ev tbody').appendChild(tr); rows[key] = tr; return tr;
+  }
+  const cite = k => `<span class="cite" title="${esc(DOCS.find(d => d.k === k).t)}">${cites[k]}</span>`;
+  async function extract() {
+    stage(1); $('#evState').textContent = 'extrayendo';
+    const xt = avatar.spawnAgent({ label: 'Extracción', color: 'turquesa' }); if (!xt) return false;
+    const srcs = $$('#pool .src'); list.add(xt, { task: 'Leyendo ' + srcs.length + ' fuentes', total: srcs.length });
+    // primero se crean las filas de las opciones medidas; después llegan riesgos y recursos a sus celdas
+    ['base', 'redis', 'mem', 'cdn', 'redis-old'].forEach(k => { const d = DOCS.find(x => x.k === k); if (cites[k]) row(k, d.data.opt); });
+    const half = Math.ceil(srcs.length / 2);
+    await Promise.all([srcs.slice(0, half), srcs.slice(half)].map(async (group, g) => {
+      await wait(g * 260);
+      await xt.spawnSubagent({ label: 'lectura ' + (g + 1), targets: group, action: 'select', taskTime: 140, work: async ({ target }) => {
+        const d = DOCS.find(x => x.k === target.dataset.k), D = d.data;
+        await wait(380);
+        if (D.opt) {
+          const tr = rows[d.k];
+          for (const f of ['p95', 'qpm', 'mem']) { const td = tr.querySelector(`[data-f="${f}"]`); td.style.setProperty('--ed', rgb(xt.color)); td.classList.add('t-busy'); await wait(150); td.classList.remove('t-busy'); td.innerHTML = D[f] === '—' ? '—' : `${D[f]}${f === 'p95' ? ' ms' : f === 'mem' ? ' MiB' : ''}${cite(d.k)}`; }
+          if (D.risk) tr.querySelector('[data-f="risk"]').innerHTML = esc(D.risk) + cite(d.k);
+        } else if (D.stale) rows.redis.querySelector('[data-f="risk"]').innerHTML += `Datos viejos hasta ${D.stale} s sin invalidar${cite(d.k)}<br>`;
+        else if (D.outage) rows.redis.querySelector('[data-f="risk"]').innerHTML += `Caída sin fallback: ${D.outage} min fuera${cite(d.k)}<br>`;
+        else if (D.fallback) rows.redis.querySelector('[data-f="risk"]').innerHTML += `Mitigable con fallback a la BD${cite(d.k)}`;
+        else if (D.mem) rows.redis.querySelector('[data-f="mem"]').innerHTML += cite(d.k);
+        target.classList.add('done'); list.step(xt);
+      } });
+    }));
+    list.set(xt, { finished: true, task: 'Tabla de evidencia completa' });
+    $('#evState').textContent = `${Object.keys(rows).length} opciones · ${accepted.length} fuentes citadas`;
+    return !avatar.restricted;
+  }
+
+  /* ---------- 3 · Contraste: dos fuentes no coinciden; se revisa la metodología ---------- */
+  async function contrast() {
+    stage(2);
+    const ct = avatar.spawnAgent({ label: 'Contraste', color: 'violeta' }); if (!ct) return false;
+    list.add(ct, { task: 'Comparando fuentes', total: 3 });
+    const a = rows.redis.querySelector('[data-f="p95"]'), b = rows['redis-old'].querySelector('[data-f="p95"]');
+    await ct.spawnSubagent({ label: 'conflicto', targets: [a, b], action: 'select', taskTime: 200, work: async ({ index }) => { await wait(500); [a, b][index].classList.add('conflict'); list.step(ct); } });
+    $('#notes').insertAdjacentHTML('beforeend', `<p class="note"><b>Conflicto:</b> Redis mide 120 ms ${cite('redis')} y 250 ms ${cite('redis-old')}. Reviso cómo se midió…</p>`);
+    $(`#pool .src[data-k="redis-old"]`).classList.add('flag');
+    await wait(1500);
+    await ct.spawnSubagent({ label: 'metodología', targets: [$(`#pool .src[data-k="redis-old"]`)], action: 'select', taskTime: 200, work: async () => { await wait(800); list.step(ct); } });
+    rows['redis-old'].querySelectorAll('td').forEach(td => td.classList.add('excluded')); b.classList.remove('conflict'); a.classList.remove('conflict');
+    $(`#pool .src[data-k="redis-old"]`).classList.add('out');
+    $('#notes').insertAdjacentHTML('beforeend', `<p class="note" style="background:var(--fill)"><b>Resuelto:</b> la medición de 2025 usó 3× menos memoria en Redis y otra carga. No es comparable: queda fuera del cálculo.</p>`);
+    // la mejor opción para toda la API (la CDN solo cubre GET públicos)
+    rows.redis.classList.add('best'); list.step(ct, 'Redis es la mejor opción para toda la API');
+    list.set(ct, { finished: true, task: '1 fuente excluida · Redis gana en tráfico total' });
+    return !avatar.restricted;
+  }
+
+  /* ---------- 4 · Redacción: el informe sale de la tabla, no de un texto fijo ---------- */
+  async function write() {
+    stage(3);
+    const wr = avatar.spawnAgent({ label: 'Redacción', color: 'rosa' }); if (!wr) return false;
+    list.add(wr, { task: 'Informe con gráfico y citas', total: 5 });
+    const opts = ['base', 'mem', 'redis', 'cdn'].map(k => ({ k, ...DOCS.find(d => d.k === k).data }));
+    const max = Math.max(...opts.map(o => o.p95));
+    $('#chart').innerHTML = opts.map(o => `<div class="r"><span>${esc(o.opt)}</span><u style="--c:${o.k === 'redis' ? rgb(wr.color) : 'var(--faint)'}"></u><b>${o.p95} ms</b></div>`).join('');
+    await wait(60); $$('#chart u').forEach((u, i) => u.style.setProperty('--v', opts[i].p95 / max * 100 + '%')); list.step(wr);
+    const base = opts[0], redis = opts[2], mem = opts[1], cdn = opts[3];
+    const dl = Math.round((1 - redis.p95 / base.p95) * 100), dq = Math.round((1 - redis.qpm / base.qpm) * 100);
+    const PARAS = [
+      [`Redis baja el p95 de ${base.p95} a ${redis.p95} ms (−${dl} %) y las consultas a la base de datos de ${base.qpm} a ${redis.qpm} por minuto (−${dq} %)`, 'redis', '.'],
+      [`La caché en memoria queda cerca (${mem.p95} ms) pero ocupa ${mem.mem} MiB repartidos en 6 réplicas y cada una puede responder distinto`, 'mem', '. La CDN es la más rápida (', String(cdn.p95), ' ms) pero solo cubre el 40 % del tráfico', 'cdn', '.'],
+      ['Sin invalidar al escribir, Redis puede servir datos de hace 60 s', 'cons', '. En 2025 una caída sin fallback dejó la API 4 min fuera', 'pm', '.'],
+      ['Usar Redis con invalidación al escribir y fallback a la base de datos', 'fb', '; sumar la CDN para los GET públicos. Medir p95 y tasa de aciertos durante una semana antes de retirar la medición actual.']
+    ];
+    const ps = $$('#doc [data-p]');
+    await wr.spawnSubagent({ label: 'informe', targets: ps, action: 'type', taskTime: 160, work: async ({ target, index }) => {
+      target.innerHTML = '';
+      for (const part of PARAS[index]) {
+        if (cites[part]) { const c = document.createElement('span'); c.className = 'cite'; c.textContent = cites[part]; target.appendChild(c); await wait(90); }
+        else { const s = document.createElement('span'); target.appendChild(s); await type(s, part, { speed: 9, color: wr.color }); }
+      }
+      list.step(wr);
+    } });
+    const v = $('#verdict'); v.style.setProperty('--ed', rgb(wr.color));
+    await type(v, 'Redis con invalidación y fallback, más CDN para lo público: −75 % de latencia sin arriesgar la disponibilidad.', { speed: 11, color: wr.color });
+    $('#conf').hidden = false; await wait(50); $('#confBar').style.setProperty('--v', '82%'); $('#confTxt').textContent = '82 % · 9 fuentes, 1 excluida';
+    $('#docMeta').textContent = `Investigación técnica · ${accepted.length} fuentes citadas · 1 excluida · ${DOCS.length - accepted.length} descartadas`;
+    list.set(wr, { finished: true, task: 'Informe listo' });
+    stage(4); return true;
+  }
+
+  let busy = false;
+  async function research() {
+    if (busy) return; if (avatar.restricted) return reply('No tengo créditos: recarga para seguir.');
+    busy = true; $('#ask').classList.add('is-off'); reset(); list.clear();
+    avatar.setState('thinking'); say('Planificando'); reply('');
+    await wait(1300); say(); avatar.setState('idle');
+    reply('Reparto el trabajo: Exploración busca, Extracción llena la tabla, Contraste revisa los datos y Redacción escribe.');
+    const ok = await explore() && await extract() && await contrast() && await write();
+    if (!ok) return stop();
+    $('#listen').disabled = false;
+    reply('Listo. Revisé 14 documentos, usé 9 y excluí una medición que no era comparable. ¿Exporto el informe?');
+    const wr = avatar.agents.find(a => a.label === 'Redacción');
+    list.set(wr, { waiting: true, task: 'Espera tu aprobación' });
+    const yes = await ask(wr, { text: 'Exportar el informe de investigación', detail: `4 secciones · ${accepted.length} fuentes citadas · tabla de evidencia incluida`, yesText: 'Exportar', noText: 'Solo guardarlo' });
+    list.set(wr, { waiting: false, finished: true, task: yes ? 'Exportado' : 'Guardado' });
+    $('#docState').innerHTML = yes ? '<span class="shared">Exportado como Markdown</span>' : 'guardado';
+    for (const a of avatar.agents) a.release();
+    if (yes) {
+      const tbl = ['| Opción | p95 | Consultas/min | Memoria |', '|---|---|---|---|', ...$$('#ev tbody tr').map(tr => '| ' + [...tr.children].slice(0, 4).map(td => td.textContent.replace(/\d+$/, '')).join(' | ') + ' |')].join('\n');
+      const md = `# ${$('#docTitle').textContent}\n\n${tbl}\n\n` + [...$('#doc').querySelectorAll('h3,[data-p],#verdict')].map(el => (el.tagName === 'H3' ? '## ' : '') + el.textContent).join('\n\n') + '\n\n## Fuentes (corpus de prueba)\n' + accepted.map((d, i) => `${i + 1}. ${d.t} (${d.y})`).join('\n');
+      const url = URL.createObjectURL(new Blob([md], { type: 'text/markdown' })); const a = document.createElement('a'); a.href = url; a.download = 'informe-cache.md'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    reply(yes ? 'Informe exportado. Puedes escuchar el resumen.' : 'Informe disponible en pantalla.');
+    busy = false; $('#ask').classList.remove('is-off');
+  }
+  function stop() { reply('Me quedé sin créditos a mitad de la investigación. Recarga para seguir.'); for (const a of avatar.agents) a.release(); busy = false; $('#ask').classList.remove('is-off'); }
+
+  // Escuchar: voz del sistema (no se puede analizar), Xenón recibe un nivel por palabra
+  $('#listen').onclick = () => {
+    const text = $('#verdict').textContent;
+    if (!('speechSynthesis' in window)) { avatar.setState('speaking'); setTimeout(() => avatar.setState('idle'), 3000); return; }
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'es';
+    const v = speechSynthesis.getVoices().filter(x => /^es/i.test(x.lang)).sort((a, b) => /natural|neural|online/i.test(b.name) - /natural|neural|online/i.test(a.name))[0]; if (v) u.voice = v;
+    let pulse; u.onstart = () => { avatar.setState('speaking'); pulse = setInterval(() => avatar.setVoice(.3 + Math.random() * .5), 90); };
+    u.onboundary = () => avatar.setVoice(1);
+    u.onend = u.onerror = () => { clearInterval(pulse); avatar.setVoice(null); avatar.setState('idle'); };
+    speechSynthesis.speak(u);
+  };
+  $('#ask').addEventListener('submit', e => { e.preventDefault(); research(); });
+  $('#goal').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#ask').requestSubmit(); } });
+});
+</script>
+</body>
+</html>

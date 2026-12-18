@@ -1,9 +1,14 @@
+# Sistema
 .DS_Store
 Thumbs.db
-__pycache__/
+desktop.ini
+
+# Herramientas
 node_modules/
+.vscode/
+.idea/
+
+# Paquetes y temporales
+*.zip
 *.log
-
-# Originales de las fotografías (scripts/photos.py genera los recortes)
-assets/photos/src/
-
+tmp/

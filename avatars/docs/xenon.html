@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xenón · Element Avatars</title>
+<meta name="description" content="Xenón, el avatar de un agente que crea agentes y subagentes: una esfera de cubos que salen a trabajar en tu página, muestra su estado y sus créditos. Sin dependencias.">
+<meta name="theme-color" content="#f4f3f6">
+<link rel="icon" href="../../assets/favicon.svg">
+<script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem('eui-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('motion');setTimeout(function(){if(!window.EUImotion)d.classList.remove('motion')},2600)}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200;300;400;500&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../components/xenon/element-xenon.css">
+<link rel="stylesheet" href="../../site/site.css?v=20261218b">
+<link rel="stylesheet" href="../theme.css?v=20261217">
+<!-- El catálogo de Element Avatars en lugar del de Element UI: menú, búsqueda y rutas del CDN -->
+<script defer src="../registry.js"></script>
+<script defer src="../components/xenon/element-xenon.js?v=1.5.1"></script>
+<script defer src="../examples/pista-demo.js"></script>
+<script defer src="../../site/site.js?v=20261218b"></script>
+<script defer src="../../site/smooth.js"></script>
+<script defer src="../../site/docs.js"></script>
+<!-- GSAP solo anima el sitio. Los componentes siguen sin dependencias. -->
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrambleTextPlugin.min.js"></script>
+<script defer src="../../site/motion.js"></script>
+</head>
+<body data-base="../" data-page="xenon">
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="logo" href="../index.html" aria-label="Element Avatars, inicio"><svg aria-hidden="true" focusable="false" viewBox="132.92 87 120.84 96"><path class="c" d="M136.32,87h6.42v2.83h3.39v15.49h-3.39v2.83h-6.42v-2.83h-3.4V89.87h3.4Zm107.62,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V89.87h3.4Zm-107.62,23h6.42v2.83h3.39v15.48h-3.39v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm21.52,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm43,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm21.53,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83H219V112.91h3.4Zm21.52,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm-107.62,23h6.42v2.83h3.39v15.49h-3.39v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm21.53,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83H176V135.94h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm43.05,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm-64.57,28.7h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83H176V164.64h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83h-3.4V164.64h3.4Zm21.53,0h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83H219V164.64h3.4Z"></path><path class="b" d="M222.42,133.11h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83H219V135.94h3.4Z"></path></svg></a>
+    <span class="ver" data-version>v2</span>
+    <nav class="top-nav" aria-label="Principal">
+      <a href="../index.html#componentes">Avatares</a>
+      <a href="../index.html#uso">Instalación</a>
+      <a href="../docs/xenon.html" aria-current="page">Docs</a>
+      <a href="../../index.html">Element UI ↗</a>
+    </nav>
+    <div class="top-tools">
+      <a class="gh-btn" data-gh href="https://github.com/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg><span>GitHub</span></a>
+      <button class="icon-btn" id="theme" type="button" aria-label="Cambiar entre tema claro y oscuro"><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg></button>
+    </div>
+  </div>
+</header>
+
+
+<div class="wrap docs">
+  <aside class="side" id="side" aria-label="Documentación"></aside>
+
+  <main class="doc">
+    <header class="doc-head">
+      <h1>Xenón</h1>
+      <p>El avatar de un agente que crea agentes y subagentes: una esfera de cubos alrededor de un orbe de perla. Los cubos sólidos son agentes; los subagentes son octaedros que salen a tu página como prismas, seleccionan, dan clic, arrastran y escriben sobre elementos reales y vuelven a rearmarse. Muestra lo que hace, sus créditos y lo que le pasa.</p>
+      <div class="meta" id="doc-meta"></div>
+    </header>
+
+    <div class="play">
+      <div class="stage-wrap">
+        <div class="stage" id="stage"></div>
+        <div class="stage-bar" id="pg-acts">
+          <button type="button" data-act="agents">Lanzar agentes</button>
+          <button type="button" data-act="approval">Pedir aprobación</button>
+          <button type="button" data-act="spend">Gastar</button>
+          <button type="button" data-act="refill">Recargar</button>
+          <button type="button" data-act="music">Pista de prueba</button>
+          <button type="button" data-act="build">Construir</button>
+          <button type="button" id="pg-full">Pantalla completa</button>
+        </div>
+        <div class="stage-bar xe-ask" id="pg-ask" hidden>
+          <span id="pg-ask-text"></span>
+          <button type="button" data-ask="no">Rechazar</button>
+          <button type="button" data-ask="yes">Aprobar</button>
+        </div>
+      </div>
+      <div class="controls" id="controls"></div>
+    </div>
+    <div class="code play-code">
+      <div class="code-bar" role="tablist">
+        <button class="code-tab" role="tab" data-tab="html" aria-selected="true">HTML</button>
+        <button class="code-tab" role="tab" data-tab="cdn" aria-selected="false">HTML con CDN</button>
+        <button class="code-tab" role="tab" data-tab="js" aria-selected="false">JavaScript</button>
+        <button class="copy" type="button" data-copy="#pg-code">Copiar</button>
+      </div>
+      <pre id="pg-code"></pre>
+    </div>
+
+    <h2 id="agentes">Agentes y subagentes</h2>
+    <p>Un <b>agente</b> es un cubo sólido que toma un color nacarado cuando recibe una tarea. Un <b>subagente</b> es un cubo vecino que se convierte en un octaedro (un rombo en 3D), sólido y del color de su agente. Sale a la página como un prisma pequeño y cambia de forma según lo que va a hacer. A medida que gasta su presupuesto (y con poco saldo), primero sus caras pierden el color hasta quedar solo los bordes, y después los bordes se acortan hacia los vértices, como los cubos con los créditos. Al terminar vuelve a la esfera y el cubo se rearma.</p>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Acción</th><th>Prisma</th><th>Qué hace</th></tr></thead>
+      <tbody>
+        <tr><td><code>select</code></td><td>Octaedro</td><td>Arrastra una selección desde la esquina del elemento hasta la opuesta</td></tr>
+        <tr><td><code>click</code></td><td>Tetraedro (punta abajo)</td><td>Baja, toca (un anillo y el elemento se hunde un instante) y sube. Con <code>click: true</code> también llama a <code>element.click()</code></td></tr>
+        <tr><td><code>drag</code></td><td>Caja</td><td>Levanta el elemento real y lo lleva: sin <code>to</code>, lo intercambia con su vecino; con <code>to</code> (un elemento, un punto o una función), lo deja allí. <code>drop: 'insert'</code> lo mueve en el DOM con una transición FLIP; <code>'return'</code> lo devuelve a su lugar</td></tr>
+        <tr><td><code>type</code></td><td>Cuña</td><td>Avanza por los renglones marcando lo escrito. En un <code>&lt;input&gt;</code>, <code>&lt;textarea&gt;</code> o <code>contenteditable</code> con <code>text</code>, lo escribe de verdad, letra por letra (y lo deshace si la tarea falla)</td></tr>
+        <tr><td><code>auto</code></td><td>—</td><td>Por defecto: escribe en los campos, da clic en botones y enlaces, y en lo demás alterna seleccionar, escribir y dar clic</td></tr>
+      </tbody>
+    </table></div>
+    <div class="code code-solo"><pre id="agents-code" data-hl="js">const avatar = ElementUI.Xenon.get(document.querySelector('[data-element-xenon]'));
+
+const agente = avatar.spawnAgent({ label: 'Código', color: 'azul' });
+await agente.spawnSubagent({
+  label: 'tests',
+  targets: [...document.querySelectorAll('.archivo')],   // los visita en orden
+  work: async ({ target, action }) =&gt; { await correrTests(target); }  // espera a que termine
+});
+
+// arrastrar: reordena tarjetas reales
+await agente.spawnSubagent({ action: 'drag', targets: '.tarjeta', tasks: 2 });
+await agente.spawnSubagent({ action: 'drag', targets: '#tarea', to: document.querySelector('#hecho'), drop: 'insert' });
+
+// escribir y dar clic: una acción por destino, en orden
+await agente.spawnSubagent({
+  targets: [campo, boton], action: ['type', 'click'],
+  text: 'Trabaja de noche en Aldea', click: true
+});
+agente.release();
+
+avatar.on('click', ({ target }) =&gt; {});
+avatar.on('drop', ({ target, to, moved }) =&gt; {});</pre><button class="copy" type="button" data-copy="#agents-code">Copiar</button></div>
+    <p>Sin <code>targets</code>, los subagentes usan los destinos del avatar (<code>avatar.targets</code>: un selector, una lista o una función) y, si tampoco hay, un hueco libre de la pantalla. <code>action</code> acepta un nombre, una lista que se recorre en orden o una función <code>(target, i) =&gt; acción</code>; <code>text</code> y <code>to</code> también aceptan funciones. Los eventos <code>task-start</code>, <code>task</code> y <code>task-error</code> traen la <code>action</code>. Los colores son <code>coral</code>, <code>azul</code>, <code>verde</code>, <code>violeta</code>, <code>ambar</code>, <code>turquesa</code> y <code>rosa</code>, o cualquier color de CSS. Con más de cuatro subagentes fuera, solo se etiqueta el que está trabajando; las demás etiquetas aparecen al acercar el cursor. Los prismas son caras planas con una luz simple y trazos en una capa compartida, sin sombras ni desenfoques, así que muchos a la vez no pesan.</p>
+
+    <h2 id="estados">Estados</h2>
+    <p>El estado lo muestra el orbe. Se elige con <code>data-xenon-state</code> o con <code>setState()</code>, y el componente lo refleja en ese mismo atributo. Al escuchar, pensar, hablar o en error, la capa de cubos se abre delante del orbe para mostrarlo.</p>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Estado</th><th>Cómo se ve</th></tr></thead>
+      <tbody>
+        <tr><td><code>idle</code></td><td>En reposo: la capa cerrada respira despacio</td></tr>
+        <tr><td><code>listening</code></td><td>El orbe crece y suelta ondas al ritmo de la voz (el micrófono, <code>setVoice()</code> o una voz simulada)</td></tr>
+        <tr><td><code>thinking</code></td><td>El orbe se encoge, sus reflejos giran rápido y una franja recorre la capa</td></tr>
+        <tr><td><code>speaking</code></td><td>El orbe late con la voz y su halo se enciende</td></tr>
+        <tr><td><code>error</code></td><td>El orbe se tiñe de rojo y la capa tiembla un momento. También con <code>fail()</code></td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="situaciones">Situaciones</h2>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Situación</th><th>Cómo se ve</th><th>Cómo se activa</th></tr></thead>
+      <tbody>
+        <tr><td>Aparición</td><td>Al cargar, el orbe crece y los cubos salen de él</td><td>sola · <code>appear()</code> la repite · <code>data-xenon-intro="false"</code> la quita</td></tr>
+        <tr><td>Esperando aprobación</td><td>El cubo del agente se eleva y late, y el orbe toma su color</td><td><code>agente.requestApproval()</code> → <code>true</code> o <code>false</code></td></tr>
+        <tr><td>Tarea que falla</td><td>El subagente se pone rojo, vuelve y su cubo queda agrietado unos segundos</td><td>la promesa de <code>work</code> falla</td></tr>
+        <tr><td>Sin conexión</td><td>La capa se congela y se vuelve gris, con un anillo punteado. Los subagentes vuelven</td><td><code>data-xenon-offline="true"</code> o <code>setOffline()</code></td></tr>
+        <tr><td>Dormido</td><td>Gira muy lento, respira hondo y se atenúa. Cualquier actividad lo despierta</td><td>tras <code>data-xenon-sleep</code> segundos · <code>sleep()</code> · <code>wake()</code></td></tr>
+      </tbody>
+    </table></div>
+    <div class="code code-solo"><pre id="approve-code" data-hl="js">const ok = await agente.requestApproval({ title: 'Código quiere modificar 3 archivos' });
+if (!ok) return agente.release();
+
+// tu diálogo responde con:
+avatar.on('approval', ({ agent, title }) =&gt; mostrarDialogo(title, () =&gt; agent.approve(), () =&gt; agent.reject()));</pre><button class="copy" type="button" data-copy="#approve-code">Copiar</button></div>
+
+    <h2 id="creditos">Créditos</h2>
+    <p>La capa de cubos es el saldo. Al gastar, los agentes pasan a subagentes y los subagentes pierden esquinas al mismo tiempo (los octaedros que están trabajando pierden el color de sus caras y luego acortan sus aristas); los espacios quedan vacíos (<code>gaps</code>) o los cubos que quedan se reorganizan (<code>reflow</code>). Por debajo de <code>data-xenon-low</code> el orbe toma un tono ámbar con un doble latido. En 0 solo queda el orbe gris con un anillo de progreso, y no se pueden lanzar agentes hasta llegar al 100 %. Al recargar, primero se dibujan las esquinas trazo a trazo y luego se rearman los sólidos.</p>
+    <div class="code code-solo"><pre id="credits-code" data-hl="js">avatar.setCredits(40);               // al instante
+await avatar.animateCredits(100, 12); // recarga animada, en segundos
+avatar.spend(2);                      // gasta 2 puntos
+avatar.on('credits', ({ credits, low, restricted }) =&gt; {});
+avatar.on('restricted', () =&gt; mostrarRecarga());</pre><button class="copy" type="button" data-copy="#credits-code">Copiar</button></div>
+    <p>Con <code>data-xenon-task-cost</code>, cada tarea terminada gasta ese porcentaje sola.</p>
+
+    <h2 id="construir">Construir</h2>
+    <p>Con <code>build</code> los subagentes levantan contenido de verdad, no una animación aparte. Sirve como carga de una página o de una sección, y para mostrar en vivo lo que genera tu modelo.</p>
+    <ul>
+      <li><b>Lo que ya está</b>: <code>build(contenedor)</code> deja cada bloque como plano (sus cajas reales en gris, con el layout intacto) y cada subagente lo arma. Pinta cada parte con un barrido; las imágenes, videos e iframes se pintan solo cuando de verdad cargaron y se decodificaron. Un bloque con <code>data-xenon-src="parcial.html"</code> trae ese HTML y lo construye.</li>
+      <li><b>HTML</b>: <code>build(contenedor, fuente)</code> acepta un texto, una URL, una promesa, un <code>Response</code> (lo lee en streaming) o cualquier iterable asíncrono de trozos, como la respuesta de un modelo. Cada bloque de primer nivel aparece en cuanto está completo y se crea en el DOM nodo por nodo, con su texto escrito carácter a carácter. Los <code>&lt;script&gt;</code> no se ejecutan.</li>
+    </ul>
+    <p>Los subagentes piden el siguiente bloque al terminar, así un stream los mantiene trabajando mientras llegan trozos. Si se acaban los créditos o se pierde la conexión, lo que faltaba se termina al instante: el contenido nunca queda oculto.</p>
+    <div class="code code-solo"><pre id="build-code" data-hl="js">// carga de una sección que ya está en la página
+await avatar.build('#precios', { workers: 3 });
+
+// la respuesta de tu modelo, en streaming
+const res = await fetch('/api/generar', { method: 'POST', body: pedido });
+const { built, ms } = await avatar.build('#resultado', res, { color: 'violeta' });
+
+// tu propio trabajo antes de pintar cada bloque (datos, gráficos…)
+await avatar.build('#tablero', { render: async bloque =&gt; dibujar(bloque, await datos(bloque.id)) });</pre><button class="copy" type="button" data-copy="#build-code">Copiar</button></div>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Opción</th><th>Qué hace</th><th>Por defecto</th></tr></thead>
+      <tbody>
+        <tr><td><code>workers</code></td><td>Subagentes construyendo a la vez (1 a 8)</td><td><code>3</code></td></tr>
+        <tr><td><code>speed</code></td><td>Velocidad del barrido y de la escritura</td><td><code>1</code></td></tr>
+        <tr><td><code>blocks</code></td><td>Selector de los bloques dentro del contenedor (con lo que ya está)</td><td>sus hijos directos</td></tr>
+        <tr><td><code>agent</code></td><td>Un agente tuyo; si no, crea uno y lo suelta al terminar</td><td>—</td></tr>
+        <tr><td><code>label</code> · <code>color</code></td><td>Nombre y color del agente que crea</td><td><code>Construcción</code></td></tr>
+        <tr><td><code>render(bloque, { agent })</code></td><td>Tu trabajo real en cada bloque; se espera antes de pintarlo</td><td>—</td></tr>
+        <tr><td><code>onBlock(bloque, { done, total })</code></td><td>Cada bloque terminado</td><td>—</td></tr>
+      </tbody>
+    </table></div>
+    <p>Devuelve <code>{ blocks, built, skipped, ms }</code>. Mientras construye, el contenedor tiene <code>aria-busy="true"</code>. Los planos usan <code>--eui-build-ghost</code> y <code>--eui-build-line</code>.</p>
+
+    <h2 id="escanear">Escanear</h2>
+    <p>Con <code>scan</code> los subagentes recorren contenido real: cada uno toma un bloque, una línea de escaneo lo atraviesa y cada hallazgo se marca donde está en el momento en que la línea pasa por él. Las marcas viven en una capa aparte, siguen el scroll (también dentro de paneles) y no tocan tu página.</p>
+    <ul>
+      <li><b>Lo que hay en pantalla</b>: busca en los nodos de texto con detectores incluidos (<code>tarjeta</code> con verificación de Luhn, <code>correo</code>, <code>enlace</code>, <code>documento</code> como NIT, CC, RUT o DNI, <code>fecha</code>, <code>monto</code>, <code>telefono</code>) o con los tuyos. Encuentra un dato aunque esté partido entre etiquetas, y no junta textos de bloques distintos.</li>
+      <li><b>Imágenes</b> (<code>img</code>, <code>canvas</code>, <code>video</code>): sin nada más, encuentra las líneas de texto leyendo los píxeles (umbral de Otsu y perfiles por filas y columnas). Si el navegador tiene <code>TextDetector</code>, además lee el texto. Con <code>detect</code> usas tu OCR o tu modelo de visión, y los detectores dicen qué es cada texto que devuelva.</li>
+    </ul>
+    <div class="code code-solo"><pre id="scan-code" data-hl="js">const { items, counts } = await avatar.scan('#factura');
+// items: [{ type: 'monto', label: 'Monto', text: '$ 480.760', range, element }]
+
+// solo datos personales, y ocultarlos
+const r = await avatar.scan('#conversacion', { find: ['tarjeta', 'correo', 'telefono'] });
+r.items.forEach(it =&gt; { it.range.deleteContents(); it.range.insertNode(document.createTextNode('••••')); });
+
+// tus patrones
+await avatar.scan('main', { find: ['correo', /FAC-\d+/, { type: 'placa', label: 'Placa', pattern: /\b[A-Z]{3}\d{3}\b/ }] });
+
+// tu OCR para la foto de un documento: regiones en píxeles de la imagen
+await avatar.scan('#foto', { detect: async img =&gt; (await miOCR(img)).map(l =&gt; ({ x: l.x, y: l.y, w: l.w, h: l.h, text: l.text })) });
+
+avatar.clearScan();</pre><button class="copy" type="button" data-copy="#scan-code">Copiar</button></div>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Opción</th><th>Qué hace</th><th>Por defecto</th></tr></thead>
+      <tbody>
+        <tr><td><code>find</code></td><td>Detectores: sus nombres, expresiones regulares, <code>{ type, label, pattern, test }</code> o una función <code>texto =&gt; [{ index, length, label }]</code></td><td>todos</td></tr>
+        <tr><td><code>detect(imagen, { agent })</code></td><td>Tu OCR o modelo de visión para imágenes</td><td>líneas por píxeles</td></tr>
+        <tr><td><code>workers</code> · <code>speed</code></td><td>Subagentes a la vez · velocidad de la línea</td><td><code>3</code> · <code>1</code></td></tr>
+        <tr><td><code>blocks</code></td><td>Selector de los bloques que reparte entre subagentes</td><td>los hijos directos</td></tr>
+        <tr><td><code>colors</code></td><td>Color por tipo, <code>{ monto: '#c98a2b' }</code>; si no, el del agente</td><td>—</td></tr>
+        <tr><td><code>tags</code></td><td>Etiquetas: aparecen y se van (por defecto), <code>true</code> se quedan, <code>false</code> nunca</td><td>—</td></tr>
+        <tr><td><code>images</code></td><td><code>false</code>: no marca las imágenes dentro de un bloque de texto</td><td><code>true</code></td></tr>
+        <tr><td><code>clear</code></td><td><code>false</code>: conserva las marcas del escaneo anterior</td><td><code>true</code></td></tr>
+        <tr><td><code>agent</code> · <code>label</code> · <code>color</code> · <code>onItem(item)</code></td><td>Como en <code>build</code></td><td>—</td></tr>
+      </tbody>
+    </table></div>
+    <p>Devuelve <code>{ items, counts, blocks, scanned, skipped, ms, clear }</code>. Cada hallazgo de texto trae su <code>Range</code> vivo: puedes resaltarlo, copiarlo u ocultarlo en la página. Las imágenes de otro dominio necesitan CORS para leer sus píxeles; si no, se marca la imagen entera.</p>
+
+    <h2 id="audio">Audio</h2>
+    <p>Xenón escucha cualquier fuente de audio del navegador: un archivo que el usuario sube, una URL, tu propio <code>&lt;audio&gt;</code> o <code>&lt;video&gt;</code>, lo que suena en otra pestaña (Chrome y Edge de escritorio), el micrófono, un <code>MediaStream</code> o un nodo de Web Audio. Lo lee de dos maneras:</p>
+    <ul>
+      <li><b><code>musica</code></b>: 16 bandas de 45 Hz a 12 kHz repartidas en la esfera, los graves abajo y los agudos arriba. Cada golpe de graves empuja la capa, enciende el orbe y suelta una onda. No cambia el estado: sigue la música en reposo o mientras sus agentes trabajan.</li>
+      <li><b><code>voz</code></b>: el volumen mueve las ondas al escuchar (<code>listening</code>) y el latido al hablar (<code>speaking</code>). Es la que usa el micrófono.</li>
+    </ul>
+    <div class="code code-solo"><pre id="audio-code" data-hl="js">// un archivo de &lt;input type="file"&gt;, un Blob o una URL: devuelve el &lt;audio&gt; que suena
+const el = avatar.playAudio(archivo, { range: 'musica', loop: false });
+
+// lo que suena en otra pestaña (una llamada, Spotify web…)
+await avatar.shareAudio({ range: 'voz' });
+
+// tu propio reproductor, un MediaStream o un AudioNode
+avatar.connect(miAudio, { range: 'musica' });
+
+// la respuesta de tu servicio de voz: «hablando» con la voz real y vuelve al estado anterior
+await avatar.speakAudio(url);
+
+avatar.setAudioRange('voz');   avatar.disconnect();
+avatar.audio;   // { kind, range, level, beat, bands[16], element } o null
+avatar.on('beat', ({ strength }) =&gt; pulso(strength));</pre><button class="copy" type="button" data-copy="#audio-code">Copiar</button></div>
+    <p>Un <code>&lt;audio&gt;</code> se conecta a Web Audio una sola vez y sigue sonando por los parlantes. Un archivo de otro dominio necesita CORS para poder analizarlo. El audio compartido se detiene solo cuando el usuario deja de compartir.</p>
+
+    <h2 id="atributos">Atributos</h2>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Atributo</th><th>Qué hace</th><th>Por defecto</th></tr></thead>
+      <tbody>
+        <tr><td><code>data-xenon-state</code></td><td>El estado (ver arriba)</td><td><code>idle</code></td></tr>
+        <tr><td><code>data-xenon-credits</code></td><td>Saldo, de 0 a 100</td><td><code>100</code></td></tr>
+        <tr><td><code>data-xenon-loss</code></td><td>Al perder cubos: dejar huecos (<code>gaps</code>) o reorganizar (<code>reflow</code>)</td><td><code>gaps</code></td></tr>
+        <tr><td><code>data-xenon-low</code></td><td>% por debajo del cual avisa saldo bajo</td><td><code>15</code></td></tr>
+        <tr><td><code>data-xenon-task-cost</code></td><td>% que gasta cada tarea terminada</td><td><code>0</code></td></tr>
+        <tr><td><code>data-xenon-cubes</code></td><td>Cantidad aproximada de cubos (40 a 600)</td><td><code>180</code></td></tr>
+        <tr><td><code>data-xenon-ink</code></td><td>Trazo de las esquinas: <code>silver</code> u <code>orange</code></td><td><code>silver</code></td></tr>
+        <tr><td><code>data-xenon-pointer</code></td><td><code>false</code>: los cubos no se apartan del cursor ni del dedo</td><td><code>true</code></td></tr>
+        <tr><td><code>data-xenon-force</code> · <code>data-xenon-reach</code></td><td>Fuerza y alcance de esa repulsión</td><td><code>1</code> · <code>1</code></td></tr>
+        <tr><td><code>data-xenon-offline</code></td><td><code>true</code>: sin conexión</td><td><code>false</code></td></tr>
+        <tr><td><code>data-xenon-sleep</code></td><td>Segundos sin actividad para dormirse (<code>0</code>: nunca)</td><td><code>45</code></td></tr>
+        <tr><td><code>data-xenon-face</code></td><td>Rostro: dos ojos sobre el orbe (no sobre los cubos, que se apartan para dejarlos ver). Viene activado; <code>false</code> lo quita</td><td><code>eyes</code> (con rostro)</td></tr>
+        <tr><td><code>data-xenon-face-opacity</code></td><td>Opacidad de los ojos, de 0 a 1</td><td><code>1</code></td></tr>
+        <tr><td><code>data-xenon-intro</code></td><td><code>false</code>: sin animación de aparición</td><td><code>true</code></td></tr>
+        <tr><td><code>data-xenon-theme</code></td><td><code>dark</code> (perla) o <code>light</code> (negro mate); si no, sigue a <code>data-theme</code> de la página</td><td>el tema de la página</td></tr>
+        <tr><td><code>data-xenon-label</code></td><td>Su nombre para lectores de pantalla</td><td><code>Xenón</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>El tamaño lo decide su caja: dale ancho al contenedor. El detalle se adapta solo: grande, mediano, pequeño (por ejemplo, acoplado en una barra) e ícono, donde queda el orbe con un aro de cubos.</p>
+
+    <h2 id="api">JavaScript</h2>
+    <div class="code code-solo"><pre id="api-code" data-hl="js">const avatar = ElementUI.Xenon.get(document.querySelector('[data-element-xenon]'));
+
+avatar.setState('thinking');  avatar.getState();
+avatar.setVoice(0.6);          // nivel de voz que mides tú (null: simulada)
+await avatar.useMicrophone();  avatar.stopMicrophone();
+avatar.playAudio(archivo);     await avatar.shareAudio();   avatar.disconnect();
+avatar.targets = '.bloque';    // destinos por defecto de los subagentes
+avatar.agents;  avatar.activity;  avatar.recall();
+avatar.appear();  avatar.sleep();  avatar.wake();  avatar.fail();  avatar.setOffline(true);
+avatar.update({ cubes: 240, loss: 'reflow', ink: 'orange' });
+avatar.update({ face: true });   avatar.express('sorpresa');   avatar.blink();   // rostro sobre el orbe
+avatar.on('task', ({ target, agent }) =&gt; {});
+avatar.destroy();
+
+ElementUI.Xenon.create(el, opciones);   // con opciones en JavaScript
+ElementUI.Xenon.mount(el);              // para avatares añadidos después de cargar la página</pre><button class="copy" type="button" data-copy="#api-code">Copiar</button></div>
+
+    <p>Con el rostro (<code>data-xenon-face="eyes"</code>), los ojos van sobre el orbe y reaccionan a lo que pasa: miran al cursor, al subagente que trabaja en la página o al agente que pide aprobación; buscan al pensar, se preocupan con un error, se cansan con pocos créditos, se entrecierran sin conexión y se cierran al dormir. <code>express(nombre, ms)</code> pone una expresión por un momento: <code>feliz</code>, <code>sorpresa</code>, <code>duda</code>, <code>guino</code>, <code>triste</code>, <code>enojo</code> o <code>sueno</code>.</p>
+
+    <h2 id="eventos">Eventos</h2>
+    <p>Con <code>avatar.on(nombre, fn)</code> o en el elemento como <code>eui-xenon:nombre</code>.</p>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Evento</th><th>Trae</th><th>Cuándo</th></tr></thead>
+      <tbody>
+        <tr><td><code>state</code></td><td><code>{ state }</code></td><td>Cambia el estado</td></tr>
+        <tr><td><code>agents</code></td><td><code>{ agents }</code></td><td>Cambian los agentes: para tu leyenda</td></tr>
+        <tr><td><code>work-start</code> · <code>work-end</code></td><td><code>{ waitUntil(promesa) }</code> · —</td><td>Sale el primer subagente (espera a tu promesa, por ejemplo para acoplar el avatar) · volvieron todos</td></tr>
+        <tr><td><code>task-start</code> · <code>task</code> · <code>task-error</code></td><td><code>{ target, agent, subagent, index, error }</code></td><td>Un subagente empieza, termina o falla una tarea</td></tr>
+        <tr><td><code>approval</code> · <code>approval-end</code></td><td><code>{ agent, title, text }</code> · <code>{ agent, approved }</code></td><td>Un agente pide aprobación · se respondió</td></tr>
+        <tr><td><code>credits</code></td><td><code>{ credits, low, restricted, filling }</code></td><td>Cambia el saldo</td></tr>
+        <tr><td><code>restricted</code> · <code>restored</code></td><td>—</td><td>Se agota · se completa</td></tr>
+        <tr><td><code>sleep</code> · <code>wake</code> · <code>offline</code> · <code>online</code></td><td>—</td><td>Situaciones</td></tr>
+        <tr><td><code>audio</code> · <code>audio-end</code></td><td><code>{ kind, range }</code> · <code>{ kind }</code></td><td>Empieza a escuchar una fuente (<code>micro</code>, <code>archivo</code>, <code>compartido</code>, <code>voz</code>, <code>nodo</code>) · se terminó o se desconectó</td></tr>
+        <tr><td><code>beat</code></td><td><code>{ strength }</code></td><td>Un golpe de graves, con música</td></tr>
+        <tr><td><code>scan-start</code> · <code>scan-item</code> · <code>scan-block</code> · <code>scan-end</code></td><td><code>{ blocks }</code> · el hallazgo y su <code>agent</code> · <code>{ block, items, done, total }</code> · <code>{ items, counts, ms }</code></td><td>Escaneo: empieza, aparece un hallazgo, termina un bloque, termina</td></tr>
+        <tr><td><code>build-start</code> · <code>build-block</code> · <code>build-end</code></td><td><code>{ container }</code> · <code>{ block, agent, phase, done, total }</code> · <code>{ blocks, built, skipped, ms }</code></td><td>Construcción: empieza, cada bloque empieza (<code>start</code>) y termina (<code>end</code>), termina</td></tr>
+        <tr><td><code>audio-error</code></td><td><code>{ message }</code></td><td>El navegador no dejó reproducir el archivo</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="accesibilidad">Accesibilidad y rendimiento</h2>
+    <p>El avatar se anuncia como imagen con un resumen («Xenón: pensando · 2 agentes activos · créditos 64 %») y anuncia en voz los cambios importantes: estado, saldo bajo, sin créditos, aprobación pendiente. Con <code>prefers-reduced-motion</code> todo va más lento, la aparición es casi inmediata y los cubos no se apartan del cursor. Tocar el orbe aparta los cubos bajo el dedo sin bloquear el scroll vertical. Deja de dibujar fuera de la pantalla (salvo con subagentes fuera) y varios avatares comparten una sola capa para los punteros. <code>destroy()</code> suelta todo.</p>
+
+    <h2 id="ejemplos">Ejemplos</h2>
+    <div class="examples">
+      <a href="../examples/orquestador.html"><b>Orquestador de agentes</b><span>Reparte un cambio de un sitio entre Contenido, Diseño y Revisión; Revisión encuentra un error y para publicar te pide aprobación.</span></a>
+      <a href="../examples/codigo.html"><b>Agente de código</b><span>Escribe el cambio y sus pruebas línea por línea, corrige la que falla y abre el pull request.</span></a>
+      <a href="../examples/investigacion.html"><b>Agente de investigación</b><span>Subagentes que buscan, descartan fuentes, extraen evidencias con citas, resuelven un conflicto y escriben el informe.</span></a>
+      <a href="../examples/escaner.html"><b>Escáner</b><span>Saca los datos de una factura, oculta datos personales antes de compartir pantalla y busca el texto en la foto de un documento.</span></a>
+      <a href="../examples/reuniones.html"><b>Copiloto de reuniones</b><span>Escucha tu llamada, una grabación o el micrófono, y toma notas, tareas y seguimiento.</span></a>
+    </div>
+  </main>
+</div>
+
+<!-- Playground: cada control cambia un atributo del componente. "def" es el valor por defecto
+     del componente: si el control lo tiene, el atributo no aparece en el código generado. -->
+<script type="application/json" id="pg">
+{
+  "id": "xenon", "api": "Xenón", "selector": "[data-element-xenon]",
+  "files": ["element-xenon.css", "element-xenon.js"], "indent": 5,
+  "controls": [
+    { "attr": "data-xenon-state", "label": "Estado", "type": "select", "options": [["idle", "Reposo"], ["listening", "Escucha"], ["thinking", "Piensa"], ["speaking", "Habla"], ["error", "Error"]], "value": "idle", "def": "idle" },
+    { "attr": "data-xenon-credits", "label": "Créditos", "type": "range", "min": 0, "max": 100, "step": 1, "value": 100, "def": 100, "unit": " %" },
+    { "attr": "data-xenon-loss", "label": "Al perder cubos", "type": "select", "options": [["gaps", "Huecos"], ["reflow", "Reorganizar"]], "value": "gaps", "def": "gaps" },
+    { "attr": "data-xenon-cubes", "label": "Cantidad de cubos", "type": "range", "min": 80, "max": 400, "step": 10, "value": 180, "def": 180 },
+    { "attr": "data-xenon-ink", "label": "Trazo de las esquinas", "type": "select", "options": [["silver", "Plata"], ["orange", "Naranja"]], "value": "silver", "def": "silver" },
+    { "attr": "data-xenon-pointer", "label": "Se aparta del cursor", "type": "toggle", "value": true, "def": true },
+    { "attr": "data-xenon-force", "label": "Fuerza", "type": "range", "min": 0, "max": 2, "step": 0.05, "value": 1, "def": 1, "unit": "×" },
+    { "attr": "data-xenon-reach", "label": "Alcance", "type": "range", "min": 0.4, "max": 2, "step": 0.05, "value": 1, "def": 1, "unit": "×" },
+    { "attr": "data-xenon-face", "label": "Rostro (ojos)", "type": "toggle", "value": true, "def": true },
+    { "attr": "data-xenon-offline", "label": "Sin conexión", "type": "toggle", "value": false, "def": false },
+    { "attr": "data-xenon-sleep", "label": "Dormir tras (s)", "type": "range", "min": 0, "max": 120, "step": 5, "value": 45, "def": 45, "unit": " s" }
+  ]
+}
+</script>
+<script type="text/plain" id="pg-markup">
+<div class="eui-xenon" data-element-xenon{{attrs}}></div>
+</script>
+<script type="text/plain" id="pg-js">
+const avatar = ElementUI.Xenon.get(document.querySelector('[data-element-xenon]'));
+avatar.setState('thinking');
+const agente = avatar.spawnAgent({ label: 'Código', color: 'azul' });
+if (await agente.requestApproval({ title: 'Código quiere modificar 3 archivos' })) {
+  await agente.spawnSubagent({ label: 'tests', targets: '.archivo', tasks: 3 });
+}
+agente.release();
+</script>
+<script>
+  /* Acciones del playground. docs.js vuelve a montar el avatar con cada ajuste: siempre se usa el actual.
+     Los subagentes trabajan sobre los propios controles del panel. */
+  addEventListener('DOMContentLoaded', () => {
+    const stage = document.getElementById('stage'), acts = document.getElementById('pg-acts'), ask = document.getElementById('pg-ask');
+    const avatar = () => ElementUI.Xenon.get(stage.querySelector('[data-element-xenon]'));
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const targets = () => [...document.querySelectorAll('#controls .ctl')].filter(el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
+    let pending = null;
+    // la pregunta de aprobación, en la barra del escenario
+    new MutationObserver(() => {
+      const a = avatar(); if (!a || a._askBound) return; a._askBound = true;
+      a.on('approval', ({ agent, title }) => { pending = agent; document.getElementById('pg-ask-text').textContent = title; ask.hidden = false; acts.hidden = true; });
+      a.on('approval-end', () => { pending = null; ask.hidden = true; acts.hidden = false; });
+    }).observe(stage, { childList: true, subtree: true });
+    ask.addEventListener('click', e => { const b = e.target.closest('[data-ask]'); if (b && pending) b.dataset.ask === 'yes' ? pending.approve() : pending.reject(); });
+    acts.addEventListener('click', async e => {
+      const b = e.target.closest('[data-act]'); const a = avatar(); if (!b || !a) return;
+      if (b.dataset.act === 'music') {
+        if (a.audio) { a.audio.element?.pause(); a.disconnect(); b.textContent = 'Pista de prueba'; return; }
+        a.playAudio(window.__irTrack ||= crearPistaDemo(), { loop: true }); b.textContent = 'Detener pista'; return;
+      }
+      if (b.dataset.act === 'build') {
+        const sec = document.createElement('div'); sec.style.cssText = 'display:grid;gap:10px;margin:16px 0';
+        document.querySelector('#construir').after(sec);
+        sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        await a.build(sec, '<p>Este bloque lo construyó Xenón desde HTML, nodo por nodo.</p><ul><li>Un subagente por bloque</li><li>El texto se escribe de verdad en el DOM</li></ul>', { workers: 2, color: 'turquesa' });
+        await wait(2500); sec.remove(); return;
+      }
+      if (b.dataset.act === 'spend') return a.animateCredits(0, 14 * a.getCredits() / 100);
+      if (b.dataset.act === 'refill') return a.animateCredits(100, 12 * (100 - a.getCredits()) / 100);
+      if (b.dataset.act === 'agents') {
+        a.setState('thinking'); await wait(1200); a.setState('speaking');
+        const agente = a.spawnAgent({ label: 'Ajustes', color: 'violeta' }); await wait(700);
+        if (!agente) return a.setState('idle');
+        a.setState('idle');
+        await Promise.all([0, 1].map(async k => { await wait(k * 700); await agente.spawnSubagent({ label: k ? 'revisión' : 'controles', tasks: 2, targets: targets }); }));
+        agente.release();
+      }
+      if (b.dataset.act === 'approval') {
+        const agente = a.spawnAgent({ label: 'Publicación', color: 'coral' }); if (!agente) return;
+        await wait(700);
+        const ok = await agente.requestApproval({ title: 'Publicación quiere publicar la página' });
+        if (ok) await agente.spawnSubagent({ label: 'publicar', tasks: 1, targets: targets });
+        await wait(300); agente.release();
+      }
+    });
+  });
+</script>
+<style>
+  .stage-bar[hidden]{display:none}
+  .xe-ask{gap:10px;align-items:center;font:500 12px/1.3 var(--sans, inherit)}
+  .xe-ask span{max-width:280px;padding:0 6px}
+  .stage .eui-xenon{--eui-xenon-bg:transparent}
+</style>
+</body>
+</html>

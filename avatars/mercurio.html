@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mercurio · Element Avatars · el avatar de metal líquido</title>
+<meta name="description" content="Mercurio, el avatar de metal líquido para asistentes de IA: gotas que orbitan y se funden con su núcleo, en cuatro acabados de metal (espejo, mate, granulado y perforado), con luces que se mueven. HTML, CSS y JavaScript sin dependencias.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mercurio · Element Avatars · el avatar de metal líquido">
+<meta property="og:description" content="Mercurio, el avatar de metal líquido para asistentes de IA: gotas que orbitan y se funden con su núcleo, en cuatro acabados de metal (espejo, mate, granulado y perforado), con luces que se mueven. HTML, CSS y JavaScript sin dependencias.">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#f4f3f6">
+<link rel="icon" href="../assets/favicon.svg">
+<script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem('eui-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('motion');try{if(sessionStorage.getItem('eui-intro'))d.classList.add('seen')}catch(e){}setTimeout(function(){if(!window.EUImotion)d.classList.remove('motion')},2600)}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200;300;400;500&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="components/mercurio/element-mercurio.css">
+<link rel="stylesheet" href="../site/site.css?v=20261218b">
+<link rel="stylesheet" href="theme.css?v=20261217">
+<link rel="stylesheet" href="avatars.css?v=20261218b">
+<!-- Esta sección usa su propio catálogo (registry.js) con el mismo sitio de Element UI -->
+<script defer src="registry.js"></script>
+<script defer src="components/mercurio/element-mercurio.js?v=1.5.1"></script>
+<script defer src="examples/pista-demo.js"></script>
+<script defer src="../site/site.js?v=20261218b"></script>
+<script defer src="mercurio-scene.js"></script>
+<script defer src="face-demo.js?v=3"></script>
+<script defer src="../site/smooth.js"></script>
+<!-- GSAP anima el sitio y mueve a Mercurio con el scroll. El componente sigue sin dependencias. -->
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrambleTextPlugin.min.js"></script>
+<script defer src="../site/motion.js"></script>
+<script defer src="mercurio-motion.js"></script>
+</head>
+<body data-base="" class="avatars-home mercurio-home">
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="logo" href="index.html" aria-label="Element Avatars, inicio"><svg aria-hidden="true" focusable="false" viewBox="132.92 87 120.84 96"><path class="c" d="M136.32,87h6.42v2.83h3.39v15.49h-3.39v2.83h-6.42v-2.83h-3.4V89.87h3.4Zm107.62,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V89.87h3.4Zm-107.62,23h6.42v2.83h3.39v15.48h-3.39v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm21.52,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm43,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm21.53,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83H219V112.91h3.4Zm21.52,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm-107.62,23h6.42v2.83h3.39v15.49h-3.39v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm21.53,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83H176V135.94h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm43.05,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm-64.57,28.7h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83H176V164.64h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83h-3.4V164.64h3.4Zm21.53,0h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83H219V164.64h3.4Z"></path><path class="b" d="M222.42,133.11h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83H219V135.94h3.4Z"></path></svg></a>
+    <span class="ver" data-version>v2</span>
+    <nav class="top-nav" aria-label="Principal">
+      <a href="index.html" data-av-tab="bismuto">Bismuto</a>
+      <a href="xenon.html" data-av-tab="xenon">Xenón</a>
+      <a href="mercurio.html" data-av-tab="mercurio" aria-current="page">Mercurio</a>
+      <a href="ascii.html" data-av-tab="ascii">ASCII</a>
+      <a href="grafito.html" data-av-tab="grafito">Grafito</a>
+      <a href="mercurio.html#uso">Instalación</a>
+      <a href="docs/mercurio.html">Docs</a>
+      <a href="../index.html">Element UI ↗</a>
+    </nav>
+    <div class="top-tools">
+      <a class="gh-btn" data-gh href="https://github.com/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg><span>GitHub</span></a>
+      <button class="icon-btn" id="theme" type="button" aria-label="Cambiar entre tema claro y oscuro"><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ============ Escena: Mercurio queda fijo y lo que sabe hacer pasa por delante ============ -->
+  <div class="av-scene hg-scene" id="escena">
+    <div class="av-sticky">
+      <div class="av-orb-wrap" id="av-orb-wrap">
+        <p class="av-word" aria-hidden="true"><span id="av-word">Mercurio</span></p>
+        <div class="av-orb" id="av-orb" data-element-mercurio data-mercurio-label="Mercurio, el avatar de metal líquido de Element Avatars"></div>
+      </div>
+      <ol class="av-rail" aria-label="Recorrido por Mercurio">
+        <li><a href="#reposo" data-step="reposo">Reposo</a></li>
+        <li><a href="#rostro" data-step="rostro">Rostro</a></li>
+        <li><a href="#estados" data-step="estados">Estados</a></li>
+        <li><a href="#metal" data-step="metal">Metal líquido</a></li>
+        <li><a href="#musica" data-step="musica">Música</a></li>
+        <li><a href="#luz" data-step="luz">Luz</a></li>
+        <li><a href="#tono" data-step="tono">Acabado</a></li>
+        <li><a href="#gotas" data-step="gotas">Gotas</a></li>
+        <li><a href="#situaciones" data-step="situaciones">Situaciones</a></li>
+        <li><a href="#tamano" data-step="tamano">Tamaño</a></li>
+        <li><a href="#tema" data-step="tema">Tema</a></li>
+      </ol>
+    </div>
+
+    <nav class="av-prog" id="av-prog" aria-label="Avance del recorrido" hidden>
+      <span class="av-prog-n"><b id="av-prog-i">01</b><span>/11</span></span>
+      <span class="av-prog-t" id="av-prog-t">Reposo</span>
+      <span class="av-prog-bar" id="av-prog-bar"></span>
+      <span class="av-prog-sig" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+    </nav>
+    <div class="av-layer">
+      <section class="av-hero" id="inicio" aria-labelledby="hero-title">
+        <div class="wrap">
+          <h1 id="hero-title" class="av-title" data-split-hero><span class="w">Mercurio</span></h1>
+          <p class="av-lede av-in">El avatar de metal líquido. Un planeta de platino con gotas que lo orbitan, se funden con él y salen a buscar tu cursor. Metal líquido pulido como un espejo (o mate, granulado o perforado), con luces que nunca se quedan quietas.</p>
+          <div class="av-acts av-in">
+            <a class="btn btn-primary mag" href="docs/mercurio.html">Abrir Mercurio<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <div class="install">
+              <code id="hero-cdn" data-cdn>&lt;script src="<b>{{cdn}}/components/mercurio/element-mercurio.js</b>"&gt;&lt;/script&gt;</code>
+              <button class="copy" type="button" data-copy="#hero-cdn"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copiar</button>
+            </div>
+          </div>
+          <div class="av-tabs av-in" role="navigation" aria-label="Elegir avatar">
+            <a class="av-tab" href="index.html" data-av-tab="bismuto"><span class="av-tab-s"><b>01</b>Bi</span><span>Bismuto</span></a>
+            <a class="av-tab" href="xenon.html" data-av-tab="xenon"><span class="av-tab-s"><b>02</b>Xe</span><span>Xenón</span></a>
+            <a class="av-tab" href="mercurio.html" data-av-tab="mercurio" aria-current="page"><span class="av-tab-s"><b>03</b>Hg</span><span>Mercurio</span></a>
+            <a class="av-tab" href="ascii.html" data-av-tab="ascii"><span class="av-tab-s"><b>04</b>As</span><span>ASCII</span></a>
+            <a class="av-tab" href="grafito.html" data-av-tab="grafito"><span class="av-tab-s"><b>05</b>C</span><span>Grafito</span></a>
+          </div>
+          <a class="av-hint av-in" href="#ejemplos" aria-label="Ver ejemplos de aplicaciones"><i></i>Ver ejemplos</a>
+        </div>
+      </section>
+
+      <section class="av-step" id="reposo" data-step="reposo" data-state="idle" data-word="Reposo" aria-labelledby="t-reposo">
+        <div class="wrap"><div class="av-note">
+          <h2 id="t-reposo">Reposo</h2>
+          <p>En reposo sus gotas orbitan a distintas velocidades, entran al núcleo y vuelven a salir. Acerca el cursor: una gota sale a buscarlo y, si te alejas, regresa. Tócalo y salpica.</p>
+          <code>data-mercurio-state="<b>idle</b>"</code>
+        </div></div>
+      </section>
+
+      <section class="av-step" id="rostro" data-step="rostro" data-state="idle" data-word="Rostro" aria-labelledby="t-rostro">
+        <div class="wrap"><div class="av-note">
+          <h2 id="t-rostro">Rostro <small class="av-beta">opcional</small></h2>
+          <p>Los mismos ojos de píldora de Bismuto y Xenón, sobre el núcleo. Miran a la gota que sigue tu cursor, bajan la vista mientras escribe, persiguen a la gota que explora y se cierran cuando se vuelve charco.</p>
+          <div class="av-face" id="av-face">
+            <button class="av-act" type="button" data-face aria-pressed="false"><span class="dot"></span><span>Ponerle ojos</span></button>
+            <div class="av-chips" role="group" aria-label="Expresiones">
+              <button class="av-chip" type="button" data-expr="feliz">Feliz</button>
+              <button class="av-chip" type="button" data-expr="sorpresa">Sorpresa</button>
+              <button class="av-chip" type="button" data-expr="duda">Duda</button>
+              <button class="av-chip" type="button" data-expr="guino">Guiño</button>
+              <button class="av-chip" type="button" data-expr="triste">Triste</button>
+              <button class="av-chip" type="button" data-expr="enojo">Enojo</button>
+            </div>
+          </div>
+          <code id="av-face-code">data-mercurio-face="<b>eyes</b>"</code>
+        </div></div>
+      </section>
+
+      <section class="av-step" id="estados" data-step="estados" data-state="listening" data-word="Escucha" aria-labelledby="t-estados">
+        <div class="wrap"><div class="av-note">
+          <h2 id="t-estados">Escucha, piensa, habla</h2>
+          <p>Los estados de cualquier asistente. Al escuchar se calma y se hincha con tu voz; al pensar sus gotas forman un anillo que gira y la luz da vueltas con él; al hablar late y salpica con cada sílaba. Si algo falla, tiembla, se tiñe y sus gotas caen.</p>
+          <div class="av-seg-mini hg-seg" id="hg-states" role="group" aria-label="Estado">
+            <button type="button" data-st="listening" aria-pressed="true">Escucha</button>
+            <button type="button" data-st="thinking" aria-pressed="false">Piensa</button>
+            <button type="button" data-st="speaking" aria-pressed="false">Habla</button>
+            <button type="button" data-st="error" aria-pressed="false">Error</button>
+          </div>
+          <button class="av-act" type="button" id="hg-mic" aria-pressed="false"><span class="dot"></span>Escuchar tu voz</button>
+          <p class="av-src-note" id="hg-mic-note" aria-live="polite"></p>
+          <code>avatar.setState('<b id="hg-state-code">listening</b>')</code>
+        </div></div>
+      </section>
+
+      <section class="av-step" id="metal" data-step="metal" data-state="writing" data-word="Escribe" aria-labelledby="t-metal">
+        <div class="wrap"><div class="av-note">
+          <h2 id="t-metal">Lo que hace el metal</h2>
+          <p>Estados que solo tienen sentido en algo líquido. <b>Escribe</b>: tres gotas bajo el núcleo, como unos puntos suspensivos. <b>Busca</b>: sus gotas salen a explorar de una en una. <b>Carga</b>: cada parte del progreso es una gota que el núcleo absorbe. <b>Listo</b>: se junta, salpica y sonríe.</p>
+          <div class="av-seg-mini hg-seg" id="hg-own" role="group" aria-label="Estado propio">
+            <button type="button" data-st="writing" aria-pressed="true">Escribe</button>
+            <button type="button" data-st="searching" aria-pressed="false">Busca</button>
+            <button type="button" data-st="loading" aria-pressed="false">Carga</button>
+            <button type="button" data-st="success" aria-pressed="false">Listo</button>
+          </div>
+          <div class="av-glass hg-load" id="hg-load" hidden>
+            <label class="av-range"><span>Progreso <output id="hg-prog-out">40 %</output></span><input type="range" min="0" max="100" step="1" value="40" id="hg-prog"></label>
+            <div class="av-acts-row">
+              <button class="av-act" type="button" data-load="run"><span class="dot"></span>Simular una descarga</button>
+              <button class="av-act" type="button" data-load="unknown" aria-pressed="false"><span class="dot"></span>Sin saber cuánto falta</button>
+            </div>
+          </div>
+          <code id="hg-own-code">avatar.setState('<b>writing</b>')</code>
+        </div></div>
+      </section>
+
+      <section class="av-step" id="musica" data-step="musica" data-state="music" data-word="Música" aria-labelledby="t-musica">
+        <div class="wrap"><div class="av-note">
+          <h2 id="t-musica">Música</h2>
+          <p>Con música se vuelve un ecualizador líquido en dos capas: todo el cuerpo respira con los graves y la superficie ondula con los medios y agudos. Elige la sensibilidad según lo que suene; también puede seguir el audio de tu computadora. Sin audio sigue un ritmo de prueba.</p>
+          <div class="av-acts-row" role="group" aria-label="Qué escucha">
+            <button class="av-act" type="button" data-au="demo" aria-pressed="false"><span class="dot"></span>Pista de prueba</button>
+            <button class="av-act" type="button" data-au="file" aria-pressed="false"><span class="dot"></span>Tu audio</button>
+            <button class="av-act" type="button" data-au="share" aria-pressed="false"><span class="dot"></span>Compartir audio</button>
+          </div>
+          <input type="file" id="hg-file" accept="audio/*,video/*" hidden>
+          <div class="av-acts-row" id="hg-sens" role="group" aria-label="Sensibilidad según el audio">
+            <button class="av-act" type="button" data-sens="auto" aria-pressed="true"><span class="dot"></span>Auto</button>
+            <button class="av-act" type="button" data-sens="voz" aria-pressed="false"><span class="dot"></span>Voz</button>
+            <button class="av-act" type="button" data-sens="graves" aria-pressed="false"><span class="dot"></span>Graves</button>
+            <button class="av-act" type="button" data-sens="suave" aria-pressed="false"><span class="dot"></span>Suave</button>
+            <button class="av-act" type="button" data-sens="fuerte" aria-pressed="false"><span class="dot"></span>Fuerte</button>
+          </div>
+          <p class="av-src-note" id="hg-au-note" aria-live="polite"></p>
+          <code id="hg-au-code">avatar.setState('<b>music</b>')</code>
+        </div></div>
+      </section>
+
+      <section class="av-step" id="luz" data-step="luz" data-state="idle" data-word="Luz" aria-labelledby="t-luz">
+        <div class="wrap"><div class="av-note">
+          <h2 id="t-luz">Las luces se mueven</h2>
+          <p>La sombra y el brillo salen de fuentes en el espacio que se desplazan, no de una que gira como una manecilla. La <b>principal</b> recorre su propio camino y se acerca y aleja: cuando pasa por delante, el brillo de cada gota va hacia su centro; cuando se va al costado, hacia el borde. Si una gota sale a buscarte, viene desde tu cursor. El <b>relleno</b> va por otro camino, el <b>cielo</b> se inclina y sube y baja el horizonte, y en cada gota el <b>rebote</b> viene del núcleo.</p>
+          <div class="av-seg-mini hg-seg" id="hg-light" role="group" aria-label="La luz">
+            <button type="button" data-light="auto" aria-pressed="true">Viva</button>
+            <button type="button" data-light="fixed" aria-pressed="false">Fija</button>
+            <button type="button" data-light="angle" aria-pressed="false">Elegir</button>
+          </div>
+          <label class="av-range" id="hg-angle-row" hidden><span>Desde <output id="hg-angle-out">315°</output></span><input type="range" min="0" max="359" step="1" value="315" id="hg-angle"></label>
+          <div class="av-glass hg-lightctl">
+            <label class="av-range"><span>Fuerza de la luz <output id="hg-int-out">1×</output></span><input type="range" min="0" max="2" step="0.05" value="1" id="hg-int"></label>
+            <label class="av-range"><span>Fundido <output id="hg-blend-out">60 %</output></span><input type="range" min="0" max="1" step="0.05" value="0.6" id="hg-blend"></label>
+          </div>
+          <code>data-mercurio-light="<b id="hg-light-code">auto</b>" data-mercurio-intensity="<b id="hg-int-code">1</b>" data-mercurio-blend="<b id="hg-blend-code">0.6</b>"</code>
+        </div></div>
+      </section>
+
+      <section class="av-step" id="tono" data-step="tono" data-state="speaking" data-word="Platino" aria-labelledby="t-tono">
+        <div class="wrap"><div class="av-note">
+          <h2 id="t-tono">Tono y acabado</h2>
+          <p>Siempre plano, sin degradados: cada reflejo es una forma con su color. <b>Espejo</b>: pulido como una bola cromada, refleja el cielo, un horizonte nítido y curvo y el suelo, con un destello fino. <b>Mate</b> casi no brilla. <b>Granulado</b> es metal arenado, con un grano fino que brilla del lado de la luz. <b>Perforado</b> es una chapa con micro agujeros cuyo canto sigue a la luz. Platino celeste de fábrica, o el color de tu marca.</p>
+          <div class="av-seg-mini hg-seg" id="hg-finish" role="group" aria-label="Acabado">
+            <button type="button" data-finish="pulido" aria-pressed="true">Espejo</button>
+            <button type="button" data-finish="mate" aria-pressed="false">Mate</button>
+            <button type="button" data-finish="granulado" aria-pressed="false">Granulado</button>
+            <button type="button" data-finish="perforado" aria-pressed="false">Perforado</button>
+          </div>
+          <div class="av-swatches" id="hg-tones" role="radiogroup" aria-label="Tono">
+            <button type="button" class="av-sw is-on" data-tone="mercurio" data-word="Platino" style="--c:#c3d8ea" role="radio" aria-checked="true" aria-label="Platino"></button>
+            <button type="button" class="av-sw" data-tone="plata" data-word="Plata" style="--c:#c4c8d1" role="radio" aria-checked="false" aria-label="Plata"></button>
+            <button type="button" class="av-sw" data-tone="naranja" data-word="Naranja" style="--c:#ff7a01" role="radio" aria-checked="false" aria-label="Naranja"></button>
+            <button type="button" class="av-sw" data-tone="oro" data-word="Oro" style="--c:#e6b54c" role="radio" aria-checked="false" aria-label="Oro"></button>
+            <button type="button" class="av-sw" data-tone="cobalto" data-word="Cobalto" style="--c:#6383f2" role="radio" aria-checked="false" aria-label="Cobalto"></button>
+            <label class="av-sw av-sw-pick" aria-label="Tu color"><input type="color" id="hg-pick" value="#2bb673"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></label>
+          </div>
+          <code>data-mercurio-finish="<b id="hg-finish-code">pulido</b>" data-mercurio-tone="<b id="hg-tone-code">mercurio</b>"</code>
+        </div></div>
+      </section>
+
+      <section class="av-step" id="gotas" data-step="gotas" data-state="idle" data-word="Gotas" aria-labelledby="t-gotas">
+        <div class="wrap"><div class="av-note">
+          <h2 id="t-gotas">Gotas</h2>
+          <p>De ninguna a dieciséis. Dos gotas que se acercan se unen con un puente y se separan al alejarse; el sombreado sigue a cada forma mientras se funde.</p>
+          <div class="av-glass">
+            <label class="av-range"><span>Gotas <output id="hg-drops-out">8</output></span><input type="range" min="0" max="16" step="1" value="8" id="hg-drops"></label>
+            <label class="av-range"><span>Velocidad <output id="hg-speed-out">1×</output></span><input type="range" min="0.3" max="2" step="0.05" value="1" id="hg-speed"></label>
+            <button class="av-act" type="button" id="hg-splash"><span class="dot"></span>Salpicar</button>
+          </div>
+          <code>data-mercurio-drops="<b id="hg-drops-code">8</b>"</code>
+        </div></div>
+      </section>
+
+      <section class="av-step" id="situaciones" data-step="situaciones" data-state="idle" data-word="Situaciones" aria-labelledby="t-situaciones">
+        <div class="wrap"><div class="av-note">
+          <h2 id="t-situaciones">Lo que le pasa</h2>
+          <p>Aparece desde el centro, se duerme como un charco si nadie lo usa, se enfría y casi se detiene sin conexión. Prueba cada una.</p>
+          <div class="av-acts-row" id="hg-situations" role="group" aria-label="Situaciones">
+            <button class="av-act" type="button" data-si="appear"><span class="dot"></span>Aparición</button>
+            <button class="av-act" type="button" data-si="sleep"><span class="dot"></span>Dormir</button>
+            <button class="av-act" type="button" data-si="offline" aria-pressed="false"><span class="dot"></span>Sin conexión</button>
+            <button class="av-act" type="button" data-si="fail"><span class="dot"></span>Error</button>
+            <button class="av-act" type="button" data-si="succeed"><span class="dot"></span>Listo</button>
+          </div>
+          <code>avatar.<b id="hg-si-code">appear</b>()</code>
+        </div></div>
+      </section>
+
+      <section class="av-step" id="tamano" data-step="tamano" data-state="speaking" data-word="Tamaño" aria-labelledby="t-tamano">
+        <div class="wrap"><div class="av-note">
+          <h2 id="t-tamano">A cualquier tamaño</h2>
+          <p>Las formas se calculan para cada tamaño: nítido en grande y legible como ícono, con la misma luz y las mismas gotas.</p>
+          <div class="av-seg-mini hg-seg" id="hg-sizes" role="group" aria-label="Tamaño">
+            <button type="button" data-size="1" aria-pressed="true">Grande</button>
+            <button type="button" data-size=".5" aria-pressed="false">Mediano</button>
+            <button type="button" data-size=".26" aria-pressed="false">Pequeño</button>
+            <button type="button" data-size=".1" aria-pressed="false">Ícono</button>
+          </div>
+          <code>.eui-mercurio{ width: <b id="hg-size-code">640px</b> }</code>
+        </div></div>
+      </section>
+
+      <section class="av-step" id="tema" data-step="tema" data-state="speaking" data-word="Claro" aria-labelledby="t-tema">
+        <div class="wrap"><div class="av-note">
+          <h2 id="t-tema">Claro y oscuro</h2>
+          <p>Cada tono tiene dos versiones: más luminoso sobre fondo oscuro y un poco más profundo sobre fondo claro, para que el metal nunca se pierda. Sigue al tema de tu página.</p>
+          <button class="av-switch" type="button" id="av-theme"><span>Ver en oscuro</span><i><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></i></button>
+        </div></div>
+      </section>
+      <div class="av-dock-zone" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <!-- La isla: Mercurio arriba al centro cuando dejas atrás la escena -->
+  <div class="av-island" id="av-island" aria-hidden="true" role="region" aria-label="Mercurio">
+    <button class="av-isl-back" id="av-isl-back" type="button" aria-label="Volver con Mercurio"><span class="av-isl-av" id="hg-isl-av" data-element-mercurio data-mercurio-pointer="false" data-mercurio-intro="false" data-mercurio-drops="5" data-mercurio-label="Mercurio en la isla"></span></button>
+    <span class="av-isl-txt"><b id="av-isl-title">Mercurio</b><small id="av-isl-sub">Te acompaño mientras lees</small></span>
+    <span class="av-isl-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <button class="av-isl-b" id="av-isl-pp" type="button" aria-label="Pausar" hidden></button>
+    <button class="av-isl-b" id="hg-isl-go" type="button" aria-label="Buscar en esta página" title="Buscar en esta página"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/></svg></button>
+    <button class="av-isl-b" id="av-isl-stop" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+  </div>
+
+  <div class="av-after">
+  <!-- ============ Catálogo de avatares ============ -->
+  <section class="section" id="componentes" aria-labelledby="list-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="list-title" data-split>Avatares <sup data-count-pad>03</sup></h2>
+        <p>Cada avatar es un componente de Element UI, con su ficha, su documentación y su playground. Bismuto escucha, habla y sigue la música; Xenón orquesta agentes que trabajan en tu página; Mercurio es metal líquido que orbita, se funde y sale a buscar tu cursor.</p>
+      </div>
+      <ol class="index av-list" id="av-list"></ol>
+    </div>
+  </section>
+
+  <!-- ============ Cómo se usa ============ -->
+  <section aria-labelledby="fx-title" class="section" id="ejemplos"><div class="wrap"><div class="sec-head"><h2 data-split="" id="fx-title">Avatares en <em>contexto.</em></h2><p>Aplicaciones interactivas que puedes abrir, probar e integrar.</p></div><div class="bento av-bento"><article class="fx fx-wide"><a aria-label="Abrir ejemplo: Mercurio en el escritorio" class="fx-frame" href="examples/escritorio.html"><img alt="" class="fx-shot" height="450" loading="lazy" src="examples/thumbs/escritorio.webp" width="720"/></a><div class="fx-info"><span class="ficha-mini"><b>03</b>Hg</span><div><h3><a href="examples/escritorio.html">Mercurio en el escritorio</a></h3><p>Una gota pegada al borde que absorbe archivos y los procesa de verdad: convierte imágenes, resume textos, analiza CSV.</p></div><span class="fx-one">Mercurio</span></div></article><article class="fx"><a aria-label="Abrir ejemplo: Forja · comunidad de agentes" class="fx-frame" href="examples/chat-mercurio.html"><img alt="" class="fx-shot" height="450" loading="lazy" src="examples/thumbs/chat-mercurio.webp" width="720"/></a><div class="fx-info"><span class="ficha-mini"><b>03</b>Hg</span><div><h3><a href="examples/chat-mercurio.html">Forja · comunidad de agentes</a></h3><p>Feed, mensajes y un creador de agentes: cada personalidad es Mercurio con otro acabado, tono y gotas.</p></div><span class="fx-one">Mercurio</span></div></article><article class="fx fx-wide"><a aria-label="Abrir ejemplo: Concepto: Mercurio como avatar de Grok Bot" class="fx-frame" href="examples/grok-bot.html"><img alt="" class="fx-shot" height="540" loading="lazy" src="examples/thumbs/grok-bot.webp" width="1440"/></a><div class="fx-info"><span class="ficha-mini"><b>03</b>Hg</span><div><h3><a href="examples/grok-bot.html">Concepto: Mercurio como avatar de Grok Bot</a></h3><p>Un equipo de compañeros que trabajan en su propia computadora: cada uno es Mercurio con otro acabado y tono, se pasan el trabajo y solo te escriben para aprobar. Demo no oficial, sin relación con xAI.</p></div><span class="fx-one">Mercurio</span></div></article></div></div></section>
+<section class="section" id="uso" aria-labelledby="uso-title">
+    <div class="wrap av-uso">
+      <div class="sec-head sec-head-tight">
+        <h2 id="uso-title" data-split>Cómo se usa</h2>
+        <p>Igual que cualquier componente de Element UI: dos archivos y un atributo. Los estados, el progreso y el audio se manejan con JavaScript.</p>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <span class="step-n">01</span>
+          <h3>Incluye los archivos</h3><p>Desde el CDN o copiando la carpeta del avatar a tu proyecto.</p>
+          <div class="code code-solo"><pre id="s1" data-hl data-cdn>&lt;link rel="stylesheet" href="{{cdn}}/components/mercurio/element-mercurio.css"&gt;
+&lt;script defer src="{{cdn}}/components/mercurio/element-mercurio.js?v=1.5.1"&gt;&lt;/script&gt;</pre><button class="copy" type="button" data-copy="#s1">Copiar</button></div>
+        </li>
+        <li class="step">
+          <span class="step-n">02</span>
+          <h3>Escribe el HTML</h3><p>Un atributo <code>data-element-mercurio</code> lo activa. Dale ancho al contenedor; si no le das alto, queda cuadrado.</p>
+          <div class="code code-solo"><pre id="s2" data-hl>&lt;div class="eui-mercurio" data-element-mercurio
+     data-mercurio-face="eyes"&gt;&lt;/div&gt;</pre><button class="copy" type="button" data-copy="#s2">Copiar</button></div>
+        </li>
+        <li class="step">
+          <span class="step-n">03</span>
+          <h3>Cuéntale qué pasa</h3><p>Un estado para cada momento de tu asistente, y el progreso cuando algo tarda.</p>
+          <div class="code code-solo"><pre id="s3" data-hl="js">const avatar = ElementUI.Mercurio.get(el);
+avatar.setState('thinking');
+avatar.setState('writing');          // mientras llega la respuesta
+avatar.setState('loading').setProgress(40);
+avatar.succeed();                    // listo, y vuelve al reposo</pre><button class="copy" type="button" data-copy="#s3">Copiar</button></div>
+        </li>
+        <li class="step">
+          <span class="step-n">04</span>
+          <h3>Dale algo que escuchar</h3><p>El micrófono, tu propio <code>&lt;audio&gt;</code> o una URL. Con música, cada gota es una banda.</p>
+          <div class="code code-solo"><pre id="s4" data-hl="js">await avatar.useMicrophone();
+avatar.playAudio(url, { loop: true });
+avatar.setState('music');
+avatar.on('beat', e =&gt; pulso(e.strength));</pre><button class="copy" type="button" data-copy="#s4">Copiar</button></div>
+        </li>
+      </ol>
+    </div>
+  </section>
+  </div>
+</main>
+
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="foot-mark" aria-label="ELEMENT SYSTEMS"><span>Element</span> <span>Systems</span></p>
+    <div class="foot-row">
+      <span>Element Avatars <span data-version></span>, parte de <a href="../index.html">Element UI</a>, por ELEMENT SYSTEMS. Código bajo licencia MIT.</span>
+      <span class="foot-links"><a data-gh href="https://github.com/" target="_blank" rel="noopener">Repositorio ↗</a><a data-gh-profile href="https://github.com/elementsystemsec" target="_blank" rel="noopener">@elementsystemsec ↗</a><a href="https://elementsystems.org/" target="_blank" rel="noopener">elementsystems.org ↗</a></span>
+    </div>
+  </div>
+</footer>
+<script defer src="music-sources.js?v=7"></script><script defer src="music-panel.js?v=10"></script><script defer src="music-cover.js?v=8"></script>
+<script src="step-index.js?v=2" defer></script>
+</body>
+</html>

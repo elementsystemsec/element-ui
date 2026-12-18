@@ -1,94 +1,116 @@
-# Element UI
+# Element UI · Element Avatars
 
-Componentes con movimiento para la web, de **ELEMENT SYSTEMS**. HTML, CSS y JavaScript sin frameworks ni dependencias: cada componente son dos archivos y funciona por separado.
+**Interfaces con rostro / Expressive interfaces for digital products.**
 
-![Ejemplos hechos con Element UI](media/preview.jpg)
+Element UI es una colección de componentes visuales en HTML, CSS y JavaScript. Element Avatars añade cinco avatares
+interactivos para asistentes, agentes de IA, herramientas de desarrollo y audio. Cada uno es un CSS y un JS sin
+dependencias, y no necesita ningún servicio de IA: tu código le dice qué está pasando y el avatar lo muestra.
 
-[English](README_EN.md)
+Element UI ships animated grids, isometric cubes and waves. Element Avatars ships five interactive avatar engines
+(Bismuto, Xenón, Mercurio, ASCII, Grafito) for assistants, AI agents and developer tools. Plain CSS + JS, no dependencies.
 
-## Componentes
+## Avatares / Avatars
 
-| Componente | Qué hace | Peso |
+| Avatar | Qué lo hace distinto | Demos |
 |---|---|---|
-| [**Grilla viva**](components/grid/README.md) | Retícula en canvas: una celda crece y dentro aparece una imagen o un texto, sin tapar tu contenido | ~5.8 kB gzip |
-| [**Cubos isométricos**](components/cubes/README.md) | Cubos 3D que se despliegan con el cursor, con logotipos, fotos y enlaces; también como fondo o indicador de carga | ~10.8 kB gzip |
-| [**Olas**](components/waves/README.md) | Agua animada que llena un espacio hasta un nivel; sirve de fondo, de carga con progreso y de transición entre escenas | ~3.5 kB gzip |
+| **Bismuto** | Teseracto de cristal con núcleo; voz, música y vidrio empañado | Asistente de escritorio con muesca dinámica · Copiloto de incidentes · Reproductor · *Concepto: modo de voz de ChatGPT* |
+| **Xenón** | Orbe de cubos que crea agentes y subagentes, gasta créditos, construye y escanea | Orquestador · Agente de código · Investigación con subagentes · Reuniones · Escáner · *Concepto: Gemini Deep Research* |
+| **Mercurio** | Metal líquido con acabados, tonos y gotas que escriben, buscan y cargan | Mercurio en el escritorio · Forja, comunidad de agentes · *Concepto: Grok Bot* |
+| **ASCII** | Matriz modular: figuras, materiales, densidad, materialización y ecualizador | bit, agente de terminal · Signal, panel de infraestructura · *Concepto: Claude Code* |
+| **Grafito** | Línea dibujada a mano que se transforma en formas con función (flecha, lupa, ✓) | Tour guiado · Lección dibujada «De la URL a la página» · *Concepto: Claude en Chrome* |
 
-Cada carpeta trae su `README.md` con todos los atributos y la API, y un `demo.html` que se abre sin servidor.
+## Probar localmente / Run locally
 
-## Uso
+No hay paso de compilación. Sirve la raíz del repositorio con cualquier servidor estático:
 
-**Desde el CDN** (cada versión etiquetada en GitHub queda disponible en jsDelivr):
-
-```html
-<!-- Todo el paquete -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/elementsystemsec/element-ui@v2.0.0/dist/element-ui.css">
-<script defer src="https://cdn.jsdelivr.net/gh/elementsystemsec/element-ui@v2.0.0/dist/element-ui.js"></script>
-
-<!-- O un solo componente -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/elementsystemsec/element-ui@v2.0.0/components/waves/element-waves.css">
-<script defer src="https://cdn.jsdelivr.net/gh/elementsystemsec/element-ui@v2.0.0/components/waves/element-waves.js"></script>
+```sh
+python3 -m http.server 8000
+# o: npx serve .
 ```
 
-**Copiando archivos:** lleva la carpeta `components/<id>/` a tu proyecto y enlaza sus dos archivos.
+- `http://localhost:8000/`: Element UI
+- `http://localhost:8000/avatars/`: Element Avatars (portada de Bismuto; el selector lleva a los demás)
+- Galería de demos: botón **Ver ejemplos** de cada portada, o `avatars/examples/`
+- Demos «concepto» (no oficiales): cada avatar imaginado en un agente conocido, como Claude Code, Grok Bot, el modo de voz de ChatGPT, Gemini Deep Research o Claude en Chrome. Ver el aviso de marcas en `THIRD-PARTY.md`.
 
-Después, un atributo `data-element-*` activa el componente:
+El micrófono y compartir audio piden permiso y un contexto seguro (`localhost` o HTTPS). Abierta como `file://`, la página no puede usar el micrófono.
 
-```html
-<section data-element-waves data-waves-level="40" data-waves-tide="true">
-  <h1>Tu título</h1>
-</section>
+## Publicar / Deploy
+
+### 1. Repositorio en GitHub
+
+```sh
+git init && git add . && git commit -m "Element UI 2.4.0 · Element Avatars 1.5.0"
+git branch -M main
+git remote add origin https://github.com/elementsystemsec/element-ui.git
+git push -u origin main
+git tag v2.4.0 && git push --tags      # las rutas CDN apuntan a este tag
 ```
 
-Todos se montan solos al cargar la página, respetan `prefers-reduced-motion`, se detienen fuera de pantalla y tienen tema claro y oscuro.
+`.gitignore` deja fuera archivos del sistema, `node_modules/` y los `.zip`.
 
-## Ejemplos
+### 2. Web pública
 
-En [`examples/`](examples/) hay páginas completas hechas con los componentes, agrupadas por uso y con variantes para comparar: hero, inicio de sesión, pantalla de carga, banner de perfil, banners en cuatro formatos, pie de página, transición entre escenas, portafolio e integraciones. Ábrelas, copia el HTML y adáptalo.
+- **GitHub Pages**: actívalo una vez en *Settings → Pages → Source: Deploy from a branch → `main` / (root)*; se publica en cada push a `main` (`.nojekyll` ya está incluido). Queda en `https://elementsystemsec.github.io/element-ui/`. Desde la rama se publica todo el repo, incluidos `tests/` y los `.md`. `404.html` es la página de error.
+- **Tu propio servidor (Apache)**: sube la carpeta tal cual (por ejemplo a `/ui`). `.htaccess` ya pone el índice, la compresión, la caché y bloquea los archivos de trabajo (`.md`, `.json`, `.zip`…).
+- Todas las rutas son relativas: el sitio funciona en la raíz de un dominio o dentro de una subcarpeta.
+- Necesita HTTPS para el micrófono, compartir audio y la cámara.
 
-Para verlas en línea, activa **Settings → Pages → Deploy from a branch → `main` / `(root)`**: quedan en `https://elementsystemsec.github.io/element-ui/examples/`. En local: `npm run serve`.
+## Integración rápida / Quick start
+
+```html
+<link rel="stylesheet" href="avatars/components/mercurio/element-mercurio.css">
+<div data-element-mercurio data-mercurio-face="eyes" style="width:280px;height:280px"></div>
+<script src="avatars/components/mercurio/element-mercurio.js"></script>
+<script>
+  addEventListener('DOMContentLoaded', () => {
+    const avatar = ElementUI.Mercurio.get(document.querySelector('[data-element-mercurio]'));
+    avatar.setState('thinking');
+  });
+</script>
+```
+
+Por CDN (con el tag `v2.4.0` publicado):
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/elementsystemsec/element-ui@v2.4.0/avatars/components/mercurio/element-mercurio.css">
+<script src="https://cdn.jsdelivr.net/gh/elementsystemsec/element-ui@v2.4.0/avatars/components/mercurio/element-mercurio.js"></script>
+```
+
+- `avatars/INTEGRACION.md`: recetas reutilizables (ciclo de un agente, streaming, voz, música, equipos de agentes, guías con flechas).
+- `avatars/docs/`: la API completa de cada avatar, con playground.
+- `avatars/extras/`: ayudas opcionales (flechas de Grafito). `avatars/music-panel.js`: el panel «Música para probar».
 
 ## Estructura
 
 ```
-components/<id>/       ← el componente: element-<id>.css · element-<id>.js · README.md · demo.html
-components.json        ← registro: nombre, descripción, categorías, archivos, API
-dist/                  ← todo el paquete en un archivo (generado)
-examples/              ← los componentes en páginas reales
-assets/                ← fotografías e iconos de los ejemplos (ver sus CREDITS.md)
-templates/component/   ← plantilla para componentes nuevos
-scripts/               ← new · build · check · serve (Node 18+, sin dependencias) · photos.py
+index.html, components/, docs/, examples/, site/   Element UI
+avatars/
+  index.html, xenon.html, mercurio.html, ascii.html, grafito.html   portadas
+  components/<avatar>/        el motor de cada avatar (CSS + JS)
+  docs/<avatar>.html          documentación y playground
+  examples/                   demos de producto (ver avatars/examples/README.md)
+  extras/, music-*.js         ayudas opcionales
+  registry.js                 catálogo de avatares (se edita a mano)
+tests/bismuto/                prueba de fidelidad píxel a píxel de Bismuto (no se publica en la web)
+404.html                      página de error
 ```
 
-## Añadir un componente
+`site/registry.js` y `avatars/registry.js` se editan a mano: no hay `npm run build`.
 
-```bash
-npm run new -- tabs "Pestañas" "Pestañas accesibles con indicador animado." "Navegación"
-```
+## Versiones
 
-Crea `components/tabs/` (CSS, JS, README y demo) y lo registra como `experimental`. Después:
+- Element Avatars **1.5.0**, publicado en el tag de repositorio **`v2.4.0`**. Las rutas CDN de los dos catálogos apuntan a ese tag; créalo al publicar (`git tag v2.4.0 && git push --tags`).
+- Cambios: `CHANGELOG.md`.
 
-1. Programa el componente: `npm run serve` → `http://localhost:5173/components/tabs/demo.html`.
-2. Documenta atributos y API en su `README.md`.
-3. `npm run check && npm run build`.
-4. Anota el cambio en `CHANGELOG.md`, sube la versión en `package.json` y publica.
+## Licencia / License
 
-Las reglas de cada componente están en [CONTRIBUTING.md](CONTRIBUTING.md).
+Código bajo licencia **MIT** (`LICENSE`). Las fotografías, fuentes, bibliotecas de CDN y la música enlazada desde las
+demos tienen sus propias condiciones: `THIRD-PARTY.md`. **Antes de hacer público el repositorio, revisa las tres
+fotografías de Magnific** (ver `THIRD-PARTY.md`).
 
-## Publicar una versión
+## Notas
 
-```bash
-npm run check && npm run build
-git add -A && git commit -m "Componente Pestañas"
-git tag v2.1.0 && git push && git push --tags
-```
-
-Versiones semánticas: **parche** (2.0.1) para correcciones, **menor** (2.1.0) para componentes u opciones nuevas, **mayor** (3.0.0) si cambian clases, atributos o archivos que otras webs ya usan.
-
-Si publicas el repositorio en otra cuenta o con otro nombre, cambia `elementUI.repo` en `package.json` y los enlaces del CDN de este README.
-
-## Créditos y licencia
-
-Fotografías de los ejemplos generadas con ChatGPT y de Magnific (designed by wirestock - Magnific.com y designed by rawpixel.com - Magnific.com); iconos de Simple Icons. Detalle en [`assets/photos/CREDITS.md`](assets/photos/CREDITS.md) y [`assets/icons/CREDITS.md`](assets/icons/CREDITS.md). Los ejemplos usan Hanken Grotesk y JetBrains Mono de Google Fonts; los componentes no cargan fuentes.
-
-Código bajo licencia MIT ([LICENSE](LICENSE)). La marca y el isotipo de ELEMENT SYSTEMS se usan como autoría y no se ofrecen como recursos reutilizables.
+- Las demos simulan agentes, servicios y datos, y lo dicen en pantalla. Lo que sí es real (búsquedas sobre los archivos de ejemplo, conversión de imágenes, resúmenes, análisis de CSV, micrófono, audio compartido) está marcado.
+- Los motores de los avatares no cambiaron su API. Hay dos ajustes de comportamiento: una limpieza de seguridad en `Xenon.build()` y nuevos valores por defecto de Bismuto (rostro activado y ecualizador «Equilibrado»). Detalles en `CHANGELOG.md`.
+- Las demos «concepto» llevan `noindex` para no aparecer en buscadores y una marquesina que aclara que no son oficiales.

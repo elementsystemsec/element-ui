@@ -1,0 +1,95 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<!--EUI:fonts--><!--EUI:base--><!--EUI:css:components/xenon/element-xenon.css-->
+<style>
+  body{background:#f2f2f7}
+  .app{position:absolute;inset:50px 0 0;display:flex;flex-direction:column;padding:4px 16px 0}
+  .lt{display:flex;align-items:flex-end;justify-content:space-between;padding:4px 4px 10px}
+  .lt h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.025em}
+  .lt small{display:block;font-size:13px;color:var(--gray);margin-bottom:2px}
+  .lt .cr{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:6px 10px;border-radius:99px;background:#fff}
+  .ring{width:16px;height:16px}
+  .seg{display:flex;background:rgba(118,118,128,.12);border-radius:9px;padding:2px;margin:0 0 12px}
+  .seg span{flex:1;text-align:center;font-size:13px;font-weight:500;padding:6px 0;border-radius:7px}
+  .seg span.on{background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}
+  .card{background:#fff;border-radius:16px}
+  .who{display:flex;align-items:center;gap:14px;padding:10px 14px 10px 10px;margin-bottom:12px}
+  .hold{width:92px;height:92px;flex:none;position:relative;overflow:hidden}
+  .hold .xe{position:absolute;left:50%;top:50%;width:560px;height:560px;transform:translate(-50%,-50%) scale(.2)}
+  .who b{display:block;font-size:17px;font-weight:600}.who small{display:block;font-size:14px;color:var(--gray);margin-top:2px}
+  .who .st{display:inline-flex;align-items:center;gap:6px}.who .st i{width:7px;height:7px;border-radius:50%;background:var(--green)}
+  .prev{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;margin-bottom:96px}
+  .url{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:#3c3c43;padding:9px;border-bottom:.5px solid var(--sep)}
+  .url svg{width:11px;height:11px;fill:#8e8e93}
+  .site{flex:1;padding:14px;display:flex;flex-direction:column;gap:12px}
+  .blk{border-radius:12px;background:#f2f2f7;position:relative;overflow:hidden;transition:background .6s}
+  .blk>*{opacity:0;transform:translateY(8px);transition:opacity .55s,transform .7s cubic-bezier(.32,.72,0,1)}
+  .blk.built{background:transparent}.blk.built>*{opacity:1;transform:none}
+  .nav{height:26px;display:flex;align-items:center;gap:14px;padding:0 2px}
+  .nav b{font-size:15px;font-weight:700;margin-right:auto;letter-spacing:-.02em}.nav span{font-size:12px;color:var(--gray)}
+  .hero{height:150px;padding:4px 2px}
+  .hero h3{margin:0;font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.02}
+  .hero p{margin:8px 0 0;font-size:14px;color:var(--gray);max-width:28ch}
+  .hero .cta{display:inline-block;margin-top:12px;padding:8px 16px;border-radius:99px;background:#000;color:#fff;font-size:13px;font-weight:600}
+  .img{height:130px}.img.built{background:#1d2550}
+  .img .m{position:absolute;bottom:0;left:0;right:0;height:56%;background:#d8dcf6;clip-path:polygon(0 100%,0 60%,18% 30%,34% 55%,52% 10%,72% 50%,86% 28%,100% 48%,100% 100%)}
+  .img .s{position:absolute;width:38px;height:38px;border-radius:50%;background:#ffb547;right:22%;top:18%}
+  .feats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .ft{height:76px;padding:10px}.ft.built{background:#f7f7fa}
+  .ft svg{width:20px;height:20px;fill:none;stroke:#000;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .ft b{display:block;font-size:12.5px;font-weight:600;margin-top:8px}.ft small{font-size:11px;color:var(--gray)}
+  .ask{position:absolute;left:12px;right:12px;bottom:30px;display:flex;align-items:center;gap:8px;background:#fff;border-radius:22px;padding:6px 6px 6px 16px;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+  .ask .in{flex:1;font-size:16px}.ask .in:empty::before{content:"Pídele algo a Xenón";color:#c4c4c7}
+  .ask .go{width:32px;height:32px;border-radius:50%;background:#d1d1d6;display:grid;place-items:center;transition:background .25s}.ask .go.on{background:var(--blue)}
+  .ask svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  .ag{display:none}
+  @media (min-width:900px){
+    .app{inset:30px 0 0;display:grid;grid-template-columns:340px 1fr;grid-template-rows:auto auto 1fr;gap:0 24px;padding:14px 28px 0}
+    .lt{grid-column:1/3}.seg{display:none}
+    .side{grid-column:1;display:flex;flex-direction:column;gap:12px}
+    .who{flex-direction:column;align-items:flex-start;padding:14px;margin:0}.hold{width:100%;height:220px}.hold .xe{transform:translate(-50%,-50%) scale(.42)}
+    .ag{display:block;padding:6px 14px}.ag .r{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:15px}.ag .r+.r{border-top:.5px solid var(--sep)}
+    .ag .r i{width:10px;height:10px;border-radius:50%}.ag .r em{margin-left:auto;font-style:normal;color:var(--gray);font-variant-numeric:tabular-nums}
+    .prev{grid-column:2;grid-row:2/4;margin-bottom:26px}
+    .ask{left:28px;right:auto;width:340px;bottom:26px}
+    .hero{height:230px}.hero h3{font-size:52px}.hero p{font-size:17px}.img{height:200px}.ft{height:120px;padding:16px}.ft b{font-size:15px}.ft small{font-size:13px}.nav b{font-size:18px}.nav span{font-size:14px}
+  }
+</style></head><body>
+<div class="app">
+  <div class="lt"><div><small>Estudio · Aldea Quito</small><h1>Landing</h1></div><span class="cr"><svg class="ring" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="#e5e5ea" stroke-width="3"/><circle cx="8" cy="8" r="6" fill="none" stroke="#007aff" stroke-width="3" stroke-dasharray="24 38" stroke-linecap="round" transform="rotate(-90 8 8)"/></svg>64</span></div>
+  <div class="seg"><span class="on">Vista previa</span><span>Agentes</span><span>Código</span></div>
+  <div class="side" style="display:contents">
+    <div class="card who"><div class="hold"><div class="xe" id="xe" data-element-xenon data-xenon-face="eyes" data-xenon-theme="light" data-xenon-credits="64" data-xenon-task-cost="0" data-xenon-sleep="0" data-xenon-pointer="false" data-xenon-intro="false"></div></div>
+      <div><b>Xenón</b><small class="st"><i></i><span id="st">Listo para trabajar</span></small></div></div>
+    <div class="card ag"><div class="r"><i style="background:#ff9500"></i>Contenido<em id="a0">0/3</em></div><div class="r"><i style="background:#007aff"></i>Diseño<em id="a1">0/3</em></div><div class="r"><i style="background:#34c759"></i>Revisión<em id="a2">0/2</em></div></div>
+  </div>
+  <div class="card prev"><div class="url"><svg viewBox="0 0 12 12"><path d="M3 5V4a3 3 0 0 1 6 0v1h1v6H2V5zm1.5 0h3V4a1.5 1.5 0 0 0-3 0z"/></svg>aldea.ec</div>
+    <div class="site">
+      <div class="blk nav" id="b-nav"><b>Aldea</b><span>Espacios</span><span>Planes</span><span>Contacto</span></div>
+      <div class="blk hero" id="b-hero"><h3>Trabaja de noche en Quito.</h3><p>Escritorios, salas y café de Loja hasta las 2 a. m.</p><span class="cta">Reservar</span></div>
+      <div class="blk img" id="b-img"><svg viewBox="0 0 400 140" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%"><rect width="400" height="140" fill="#1d2550"/><circle cx="300" cy="58" r="26" fill="#ffb547"/><circle cx="300" cy="58" r="40" fill="#ffb547" opacity=".18"/><path d="M0 140V92l46-30 34 18 52-46 44 34 30-16 54 40 40-22 52 30 48-26v66z" fill="#2f3a78"/><path d="M0 140v-24l60-18 50 12 70-26 60 22 50-14 60 18 50-10v40z" fill="#47539a"/><g fill="#ffd27a"><rect x="40" y="120" width="3" height="3"/><rect x="90" y="116" width="3" height="3"/><rect x="150" y="122" width="3" height="3"/><rect x="230" y="118" width="3" height="3"/><rect x="320" y="121" width="3" height="3"/></g></svg></div>
+      <div class="feats"><div class="blk ft" id="b-f1"><svg viewBox="0 0 24 24"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.6a10 10 0 0 1 14 0M8.5 16.3a5 5 0 0 1 7 0"/></svg><b>1 Gbps</b><small>Fibra</small></div>
+        <div class="blk ft" id="b-f2"><svg viewBox="0 0 24 24"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17"/></svg><b>Café</b><small>De Loja</small></div>
+        <div class="blk ft" id="b-f3"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M15 12h.01"/></svg><b>Salas</b><small>Por hora</small></div></div>
+    </div></div>
+</div>
+<div class="ask"><span class="in" id="in"></span><span class="go" id="go"><svg viewBox="0 0 14 14"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5"/></svg></span></div>
+<!--EUI:js:components/xenon/element-xenon.js--><!--EUI:lib-->
+<script>
+  if (innerWidth >= 900) { const s = document.querySelector('.side'); s.style.display = 'flex'; }
+  const done = [0, 0, 0], tot = [3, 3, 2];
+  const build = (i, el) => async () => { await D.W8(120); if (!el || el.classList.contains('built')) return; el.classList.add('built'); done[i] = Math.min(tot[i], done[i] + 1); const a = D.$('#a' + i); if (a) a.textContent = `${done[i]}/${tot[i]}`; };
+  window.demo = { async start() {
+    const xe = ElementUI.Xenon.get(D.$('#xe'));
+    await D.W8(700); await D.type(D.$('#in'), 'Arma la landing nocturna de Aldea', 1300);
+    D.$('#go').classList.add('on'); await D.W8(300); D.press(D.$('#go'));
+    D.$('#in').textContent = ''; D.$('#go').classList.remove('on'); D.$('#st').textContent = '3 agentes trabajando';
+    // la página se arma a su ritmo (aunque algún prisma tarde) y los subagentes la recorren
+    [['#b-nav', 2], ['#b-hero', 0], ['#b-img', 1], ['#b-f1', 0], ['#b-f2', 0], ['#b-f3', 1]].forEach(([sel, i], k) => setTimeout(() => build(i, D.$(sel))(), 1900 + k * 800));
+    setTimeout(() => { D.$('#st').textContent = 'Landing lista · publicar'; }, 1900 + 6 * 800 + 400);
+    const plan = [[0, 'Contenido', 'ambar', ['#b-hero', '#b-f1', '#b-f2'], 'select'], [1, 'Diseño', 'azul', ['#b-img', '#b-f3', '#b-hero'], 'click'], [2, 'Revisión', 'verde', ['#b-nav', '#b-img'], 'select']];
+    plan.forEach(([i, label, color, sels, action], k) => setTimeout(() => {
+      const ag = xe.spawnAgent({ label, color }), els = sels.map(s => D.$(s));
+      setTimeout(() => ag.spawnSubagent({ label: action === 'click' ? 'diseña' : 'escribe', targets: els, action, tasks: els.length, taskTime: 420, work: ({ target }) => build(i, target)() }), 80);
+    }, k * 140));
+  } };
+</script></body></html>

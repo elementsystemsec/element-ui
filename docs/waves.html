@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Olas · Element UI</title>
+<meta name="description" content="Agua animada que llena un espacio hasta el nivel que elijas, con oleaje en capas y marea. Para fondos, banners, pies de página y cargas con progreso.">
+<meta name="theme-color" content="#f4f3f6">
+<link rel="icon" href="../assets/favicon.svg">
+<script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem('eui-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('motion');setTimeout(function(){if(!window.EUImotion)d.classList.remove('motion')},2600)}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200;300;400;500&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../components/waves/element-waves.css">
+<link rel="stylesheet" href="../site/site.css?v=20261218b">
+<script defer src="../site/registry.js"></script>
+<script defer src="../components/waves/element-waves.js"></script>
+<script defer src="../site/site.js?v=20261218b"></script>
+<script defer src="../site/smooth.js"></script>
+<script defer src="../site/docs.js"></script>
+<!-- GSAP solo anima el sitio. Los componentes siguen sin dependencias. -->
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrambleTextPlugin.min.js"></script>
+<script defer src="../site/motion.js"></script>
+</head>
+<body data-base="../" data-page="waves">
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="logo" href="../index.html" aria-label="Element UI, inicio"><svg aria-hidden="true" focusable="false" viewBox="132.92 87 120.84 96"><path class="c" d="M136.32,87h6.42v2.83h3.39v15.49h-3.39v2.83h-6.42v-2.83h-3.4V89.87h3.4Zm107.62,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V89.87h3.4Zm-107.62,23h6.42v2.83h3.39v15.48h-3.39v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm21.52,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm43,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm21.53,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83H219V112.91h3.4Zm21.52,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm-107.62,23h6.42v2.83h3.39v15.49h-3.39v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm21.53,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83H176V135.94h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm43.05,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm-64.57,28.7h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83H176V164.64h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83h-3.4V164.64h3.4Zm21.53,0h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83H219V164.64h3.4Z"></path><path class="b" d="M222.42,133.11h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83H219V135.94h3.4Z"></path></svg><span class="wordmark">Element UI</span></a>
+    <span class="ver" data-version>v2</span>
+    <nav class="top-nav" aria-label="Principal">
+      <a href="../index.html#componentes">Componentes</a>
+      <a href="../index.html#uso">Instalación</a>
+      <a href="../avatars/index.html">Avatares</a>
+      <a href="grid.html">Docs</a>
+    </nav>
+    <div class="top-tools">
+      <a class="gh-btn" data-gh href="https://github.com/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg><span>GitHub</span></a>
+      <button class="search-btn" type="button" data-open-search><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Buscar</span><kbd class="k-mod">⌘K</kbd></button>
+      <button class="icon-btn" id="theme" type="button" aria-label="Cambiar entre tema claro y oscuro"><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap docs">
+  <aside class="side" id="side" aria-label="Documentación"></aside>
+
+  <main class="doc">
+    <header class="doc-head">
+      <h1>Olas</h1>
+      <p>Agua animada que llena un espacio hasta el nivel que elijas, con oleaje en capas y marea. Para fondos, banners, pies de página y cargas con progreso.</p>
+      <div class="meta" id="doc-meta"></div>
+    </header>
+
+    <div class="play">
+      <div class="stage-wrap">
+        <div class="stage" id="stage"></div>
+        <div class="stage-bar"><button type="button" id="pg-full">Pantalla completa</button></div>
+      </div>
+      <div class="controls" id="controls"></div>
+    </div>
+    <div class="code play-code">
+      <div class="code-bar" role="tablist">
+        <button class="code-tab" role="tab" data-tab="html" aria-selected="true">HTML</button>
+        <button class="code-tab" role="tab" data-tab="cdn" aria-selected="false">HTML con CDN</button>
+        <button class="code-tab" role="tab" data-tab="js" aria-selected="false">JavaScript</button>
+        <button class="copy" type="button" data-copy="#pg-code">Copiar</button>
+      </div>
+      <pre id="pg-code"></pre>
+    </div>
+
+    <h2 id="nivel">Nivel y movimiento</h2>
+    <p>El agua llena el componente desde abajo hasta <code>data-waves-level</code> (0 a 100). Tres bloques enormes y redondeados giran a distinto ritmo sobre la superficie: el primero es el agua y los otros dos, translúcidos, son las olas de atrás. Nada pinta el aire, así que el fondo puede ser transparente. Con <code>data-waves-tide="true"</code> el nivel sube y baja como una marea. Tu contenido va dentro y queda siempre por encima.</p>
+
+    <h2 id="atributos">Atributos</h2>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Atributo</th><th>Qué hace</th><th>Por defecto</th></tr></thead>
+      <tbody>
+        <tr><td><code>data-waves-level</code></td><td>Línea del agua, de 0 a 100 (de -25 a 125 la saca del todo, para transiciones)</td><td><code>50</code></td></tr>
+        <tr><td><code>data-waves-curve</code></td><td>Forma de la ola: <code>soft</code>, <code>medium</code> o <code>strong</code></td><td><code>medium</code></td></tr>
+        <tr><td><code>data-waves-speed</code></td><td>Multiplicador de velocidad, de 0.2 a 4</td><td><code>1</code></td></tr>
+        <tr><td><code>data-waves-tide</code></td><td><code>true</code>: el nivel sube y baja</td><td><code>false</code></td></tr>
+        <tr><td><code>data-waves-tide-amp</code> · <code>data-waves-tide-time</code></td><td>Cuánto sube la marea (en %) y cuánto tarda (en s)</td><td><code>6</code> · <code>6</code></td></tr>
+        <tr><td><code>data-waves-direction</code></td><td><code>down</code>: el agua cuelga desde arriba (para cabeceras y banners)</td><td><code>up</code></td></tr>
+        <tr><td><code>data-waves-rise</code></td><td>Duración del cambio de nivel, en ms</td><td><code>1200</code></td></tr>
+        <tr><td><code>data-waves-paused</code></td><td><code>true</code>: empieza quieto</td><td><code>false</code></td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="estilos">Colores</h2>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Variable</th><th>Qué colorea</th><th>Claro</th></tr></thead>
+      <tbody>
+        <tr><td><code>--eui-waves-bg</code></td><td>El fondo sobre el agua; admite <code>transparent</code></td><td><code>#f7f3ef</code></td></tr>
+        <tr><td><code>--eui-waves-water</code></td><td>El agua</td><td><code>#dd6330</code></td></tr>
+        <tr><td><code>--eui-waves-foam</code> · <code>--eui-waves-foam-2</code></td><td>Las dos olas de atrás</td><td>el agua al 55 % y al 30 %</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="api">JavaScript</h2>
+    <div class="code code-solo"><pre id="api-code" data-hl="js">const waves = ElementUI.Waves.get(document.querySelector('[data-element-waves]'));
+
+waves.setLevel(80);   // sube el agua con transición: ideal para una carga con progreso
+await waves.cover();  // transición entre escenas: el agua tapa todo ({ from: 'top' } la hace caer)…
+await waves.uncover({ exit: 'up' });  // …y sale por arriba ('down': se vacía hacia abajo)
+waves.pause();  waves.resume();
+waves.update({ curve: 'soft', speed: 1.4, tide: true });
+waves.destroy();
+
+ElementUI.Waves.mount(el);   // para olas añadidas después de cargar la página</pre><button class="copy" type="button" data-copy="#api-code">Copiar</button></div>
+
+    <h2 id="accesibilidad">Accesibilidad</h2>
+    <p>El agua es decorativa (<code>aria-hidden</code>). Fuera de pantalla deja de girar y con <code>prefers-reduced-motion</code> queda quieta en su nivel. Si usas el nivel como progreso, acompáñalo de un texto o de <code>role="progressbar"</code> con <code>aria-valuenow</code>.</p>
+
+    <h2 id="ejemplos">Ejemplos</h2>
+    <div class="examples">
+      <a href="../examples/login-olas.html"><b>Inicio de sesión</b><span>Tarjeta flotando sobre el agua.</span></a>
+      <a href="../examples/carga-olas.html"><b>Pantalla de carga</b><span>Una casilla que se llena con el progreso.</span></a>
+      <a href="../examples/hero-olas.html"><b>Hero</b><span>El agua sube bajo el titular.</span></a>
+      <a href="../examples/perfil-olas.html"><b>Banner de perfil</b><span>Cabecera con olas que cuelgan.</span></a>
+      <a href="../examples/banners-olas.html"><b>Banners</b><span>Formatos horizontal, cuadrado y vertical.</span></a>
+      <a href="../examples/footer-olas.html"><b>Pie de página</b><span>La ola separa el contenido del pie.</span></a>
+      <a href="../examples/transicion-olas.html"><b>Transición entre escenas</b><span>El agua tapa, cambia la escena y sale.</span></a>
+    </div>
+  </main>
+</div>
+
+<!-- Playground: cada control cambia un atributo del componente. "def" es el valor por defecto
+     del componente: si el control lo tiene, el atributo no aparece en el código generado. -->
+<script type="application/json" id="pg">
+{
+  "id": "waves", "api": "Waves", "selector": "[data-element-waves]",
+  "files": ["element-waves.css", "element-waves.js"], "indent": 9,
+  "controls": [
+    { "attr": "data-waves-level", "label": "Nivel", "type": "range", "min": 0, "max": 100, "step": 1, "value": 45, "def": 50, "unit": " %" },
+    { "attr": "data-waves-curve", "label": "Forma", "type": "select", "options": [["soft", "Suave"], ["medium", "Media"], ["strong", "Marcada"]], "value": "medium", "def": "medium" },
+    { "attr": "data-waves-speed", "label": "Velocidad", "type": "range", "min": 0.2, "max": 3, "step": 0.1, "value": 1, "def": 1, "unit": "×" },
+    { "attr": "data-waves-tide", "label": "Marea", "type": "toggle", "value": true, "def": false },
+    { "attr": "data-waves-direction", "label": "Dirección", "type": "select", "options": [["up", "Desde abajo"], ["down", "Desde arriba"]], "value": "up", "def": "up" },
+    { "style": "--eui-waves-water", "label": "Color del agua", "type": "color", "value": "#dd6330" }
+  ]
+}
+</script>
+<script type="text/plain" id="pg-markup">
+<section class="eui-waves" data-element-waves{{attrs}}>
+  <h2>Tu contenido</h2>
+</section>
+</script>
+<script type="text/plain" id="pg-js">
+const waves = ElementUI.Waves.get(document.querySelector('[data-element-waves]'));
+waves.setLevel(80);
+waves.update({ curve: 'soft', tide: true });
+</script>
+</body>
+</html>

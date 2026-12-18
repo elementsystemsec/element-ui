@@ -1,0 +1,86 @@
+/* ELEMENT AVATARS · estética de la app de Bismuto para los ejemplos (chat y reproductor).
+   Es la del chat del panel de Element Systems: papel claro, tinta casi negra, el nombre en Caslon, el avatar sobre el
+   fondo con un halo suave, la conversación en una columna, tu mensaje en burbuja y el campo de escritura en tarjeta.
+   Claro u oscuro: data-theme en <html> (lo pone el script del ejemplo). */
+:root{
+  --paper:#fcfcfa;--paper-2:#f2f2ef;--surface:#fff;--ink:#17181a;--graphite:#5c5f66;--faint:#8d9097;
+  --rule:rgba(23,24,26,.13);--rule-strong:rgba(23,24,26,.32);--accent:#dd6330;--rec:#e5484d;--shadow:rgba(23,24,26,.35);
+  --display:"Libre Caslon Text","Big Caslon",Georgia,serif;--body:"Hanken Grotesk",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --paper:#0f0e14;--paper-2:#1b1a22;--surface:#17161d;--ink:#eceef2;--graphite:#9ca0a9;--faint:#70747d;
+  --rule:rgba(236,238,242,.1);--rule-strong:rgba(236,238,242,.26);--accent:#f29a6b;--shadow:rgba(0,0,0,.7);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--body);-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+
+/* ---------- Pantalla: cabecera arriba y el contenido debajo ---------- */
+.app{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+.app-head{position:relative;display:flex;align-items:center;gap:12px;padding:12px clamp(14px,3vw,28px)}
+.app-id{display:grid;gap:1px;min-width:0}
+.app-name{font:400 1.05rem/1.2 var(--display);letter-spacing:-.01em}
+.app-where{font-size:.8rem;color:var(--graphite);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-tools{margin-left:auto;display:flex;align-items:center;gap:2px}
+.icon-b{width:40px;height:40px;display:inline-grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--ink);cursor:pointer;padding:0;transition:background .2s}
+.icon-b:hover{background:var(--paper-2)}
+.icon-b svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.icon-b[aria-pressed="false"] .on,.icon-b[aria-pressed="true"] .off{display:none}
+:root[data-theme="dark"] .icon-b .moon,:root:not([data-theme="dark"]) .icon-b .sun{display:none}
+
+/* Pestañas en píldora, arriba al centro */
+.tabs{position:absolute;top:12px;left:50%;translate:-50% 0;display:flex;gap:4px;width:240px;padding:3px;border-radius:999px;background:var(--paper-2)}
+.tabs a,.tabs button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:7px 10px;border:0;border-radius:999px;background:transparent;color:var(--graphite);font:500 .82rem/1 var(--body);text-decoration:none;cursor:pointer}
+.tabs [aria-current="page"],.tabs [aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(20,16,40,.14)}
+.tab-eq{display:none;align-items:flex-end;gap:2px;height:11px}
+.tab-eq i{width:2px;height:100%;background:currentColor;border-radius:1px;transform-origin:bottom;animation:tab-eq 1s ease-in-out infinite}
+.tab-eq i:nth-child(2){animation-delay:-.35s}.tab-eq i:nth-child(3){animation-delay:-.7s}
+.is-dancing .tab-eq{display:inline-flex}
+@keyframes tab-eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+
+/* ---------- El avatar sobre el fondo, con un halo suave ---------- */
+.stage-av{position:relative;aspect-ratio:1;flex:none;transition:transform .5s cubic-bezier(.2,.7,.2,1),filter .6s}
+.stage-av::before{content:"";position:absolute;inset:-6%;border-radius:50%;background:radial-gradient(closest-side,var(--paper-2) 0%,transparent 100%);z-index:-1}
+.stage-av [data-element-bismuto]{width:100%;height:100%}
+.is-dancing .stage-av{filter:drop-shadow(0 30px 60px rgba(120,100,255,.32))}
+.stage-cap{min-height:1.2em;margin-top:10px;font:600 .72rem/1.2 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--graphite)}
+
+/* ---------- Tarjeta de escritura ---------- */
+.composer{background:var(--surface);border:1px solid var(--rule-strong);border-radius:22px;padding:12px 14px 8px;box-shadow:0 1px 2px rgba(20,16,40,.06),0 14px 40px -18px rgba(20,16,40,.3)}
+.composer-row{display:flex;align-items:flex-end;gap:8px}
+.composer textarea{flex:1;min-width:0;min-height:58px;max-height:180px;resize:none;border:1.5px solid var(--ink);border-radius:6px;background:transparent;padding:10px 12px;font-size:1rem;line-height:1.45;outline:0}
+.composer textarea::placeholder{color:var(--faint)}
+.round{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--rule-strong);background:transparent;color:var(--ink);cursor:pointer;padding:0;margin-bottom:8px;transition:background .2s,border-color .2s,color .2s}
+.round svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.round:hover{background:var(--paper-2)}
+.round.send{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.round.send:hover{background:var(--graphite);border-color:var(--graphite)}
+.round.send:disabled{opacity:.35;cursor:default}
+.round.is-rec{border-color:var(--rec);color:var(--rec);animation:rec 1.2s ease-in-out infinite}
+@keyframes rec{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--rec) 18%,transparent)}}
+.credit{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:10px;padding-top:9px;border-top:1px solid var(--rule);font-size:.74rem;color:var(--graphite);text-decoration:none}
+.credit svg{width:17px;height:14px}
+.credit svg .c{fill:currentColor}.credit svg .b{fill:var(--accent)}
+.credit b{font:600 .66rem/1 "Montserrat",var(--body);letter-spacing:.42em;text-transform:uppercase;color:var(--ink)}
+
+/* ---------- Atajos y botones de texto ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--rule-strong);background:transparent;color:var(--ink);font-size:.86rem;cursor:pointer;transition:background .2s,border-color .2s}
+.chip:hover{background:var(--paper-2);border-color:var(--ink)}
+.btn{height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);font:500 .86rem/1 var(--body);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--rule-strong)}
+.btn:hover{opacity:.86}
+
+/* ---------- Volver a la documentación (como en los ejemplos de Element UI) ---------- */
+.ex-back{position:fixed;left:16px;bottom:16px;z-index:50;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 13px;border-radius:999px;background:var(--ink);color:var(--paper);text-decoration:none;font-size:13px;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
+.ex-back:hover{background:var(--accent)}
+.in-frame .ex-back{display:none}
+@media (max-width:760px),(max-height:560px){.ex-back{display:none}}
+
+*{scrollbar-width:thin;scrollbar-color:var(--rule-strong) transparent}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

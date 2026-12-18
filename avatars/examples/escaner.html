@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Escáner · Xenón · Element Avatars</title>
+<link rel="icon" href="../../assets/favicon.svg">
+<script>
+  (function () {
+    var d = document.documentElement, t;
+    try { t = localStorage.getItem('eui-theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    d.dataset.theme = t;
+    addEventListener('message', function (e) { if (e.data && (e.data.euiTheme === 'light' || e.data.euiTheme === 'dark')) d.dataset.theme = e.data.euiTheme; });
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&family=Libre+Caslon+Text&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../components/xenon/element-xenon.css">
+<link rel="stylesheet" href="xenon-app.css">
+<style>
+  /* Escáner: Xenón recorre lo que hay en pantalla o un documento con sus subagentes y marca lo que encuentra
+     donde está. Factura: saca los datos a un formulario. Pantalla: encuentra datos personales y, con tu
+     aprobación, los oculta antes de compartir. Foto: encuentra las líneas de texto leyendo los píxeles. */
+  .scan-work{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,330px);gap:16px;min-height:0}
+  .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .mode{display:grid;gap:3px;justify-items:start;text-align:left;padding:10px 11px;border:1px solid var(--rule);border-radius:12px;background:var(--surface-2);cursor:pointer;transition:border-color .2s,background .2s}
+  .mode b{font-size:.82rem;font-weight:600}
+  .mode small{font-size:.7rem;color:var(--graphite);line-height:1.3}
+  .mode[aria-pressed="true"]{border-color:var(--ink);background:var(--surface)}
+  .mode:disabled{opacity:.5;cursor:default}
+  .reply{margin:0;padding:10px 12px;border-radius:12px;background:var(--fill);font-size:.84rem;line-height:1.45;animation:xe-in .4s}
+  .reply:empty{display:none}
+  .side-res{flex:1}
+  .found{display:grid;gap:6px}
+  .found button{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;width:100%;text-align:left;padding:7px 10px;border:1px solid var(--rule);border-radius:10px;background:var(--surface-2);cursor:pointer;font-size:.8rem;animation:xe-in .3s}
+  .found button:hover{border-color:var(--rule-strong)}
+  .found .k{font-size:.68rem;padding:1px 7px;border-radius:999px;color:#fff;background:var(--c)}
+  .found .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono);font-size:.74rem}
+  .found .a{font-size:.7rem;color:var(--faint)}
+  .tally{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+  .tally span{padding:2px 8px;border-radius:999px;background:var(--fill-2);font-size:.72rem;color:var(--graphite)}
+  .tally span b{color:var(--ink);font-weight:600;margin-left:3px}
+
+  /* El documento: una hoja sobre la mesa */
+  .desk{display:grid;place-items:start center;padding:22px;overflow:auto;background:color-mix(in srgb,var(--fill) 60%,transparent)}
+  .sheet{width:min(100%,640px);padding:34px 38px;background:#fffefa;color:#22211d;border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 20px 50px -24px rgba(0,0,0,.35);font-size:13.5px;line-height:1.55}
+  .sheet header{display:flex;justify-content:space-between;gap:16px;padding-bottom:16px;border-bottom:1px solid #e4e1d8}
+  .sheet h2{margin:0;font:400 1.5rem/1.1 var(--display)}
+  .sheet small{color:#77756d}
+  .sheet .who{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px 0}
+  .sheet .who p{margin:0}
+  .sheet table{width:100%;border-collapse:collapse;margin:6px 0 12px}
+  .sheet th{font-weight:600;text-align:left;font-size:11.5px;color:#77756d;text-transform:uppercase;letter-spacing:.05em;padding:6px 0;border-bottom:1px solid #e4e1d8}
+  .sheet td{padding:8px 0;border-bottom:1px solid #f0ede5}
+  .sheet td:last-child,.sheet th:last-child{text-align:right}
+  .sheet .sum{display:grid;justify-content:end;gap:3px;text-align:right}
+  .sheet .sum b{font-size:1.05rem}
+  .sheet footer{margin-top:18px;padding-top:12px;border-top:1px solid #e4e1d8;font-size:12px;color:#5d5b54}
+
+  /* La pantalla: una bandeja de soporte con datos de clientes */
+  .inbox{width:min(100%,680px);display:grid;gap:10px}
+  .msg{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:12px 14px;border:1px solid var(--rule);border-radius:14px;background:var(--surface)}
+  .msg .av{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font-size:.74rem;font-weight:600;color:#fff;background:var(--c)}
+  .msg b{font-size:.82rem}.msg b span{font-weight:400;color:var(--faint);margin-left:6px;font-size:.74rem}
+  .msg p{margin:3px 0 0;font-size:.86rem;line-height:1.5}
+  .redacted{display:inline-block;padding:0 4px;border-radius:4px;background:var(--ink);color:var(--btn-ink);font-family:var(--mono);font-size:.8em;letter-spacing:.04em;animation:xe-in .3s}
+
+  /* La foto */
+  .photo{display:grid;gap:12px;justify-items:center;width:min(100%,520px)}
+  .photo img{width:100%;border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 20px 50px -24px rgba(0,0,0,.4)}
+  .photo .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .crops{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .crops canvas{height:24px;width:auto;max-width:100%;border-radius:4px;border:1px solid var(--rule);background:#fff}
+
+  /* Datos extraídos */
+  .fields{display:grid;gap:8px}
+  .fields label{display:grid;gap:3px;font-size:.72rem;color:var(--graphite)}
+  .fields input{padding:7px 10px;border:1px solid var(--rule);border-radius:9px;background:var(--surface-2);font-size:.84rem;transition:border-color .4s,background .4s}
+  .fields input.filled{border-color:color-mix(in srgb,var(--ok) 55%,transparent);background:color-mix(in srgb,var(--ok) 8%,var(--surface-2))}
+  .status{display:inline-flex;padding:3px 10px;border-radius:999px;font-size:.72rem;background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+  .note{margin:0;font-size:.76rem;color:var(--graphite);line-height:1.45}
+  @media (max-width:1250px){ .scan-work{grid-template-columns:1fr} }
+  @media (max-width:560px){ .sheet{padding:22px 18px} .sheet .who{grid-template-columns:1fr} .modes{grid-template-columns:1fr} }
+</style>
+<script defer src="../components/xenon/element-xenon.js?v=1.5.1"></script>
+<script defer src="xenon-app.js"></script>
+</head>
+<body>
+<div class="xe-mesh" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="xe-app">
+  <header class="xe-head">
+    <div class="xe-id"><span class="xe-mark" aria-hidden="true">Xe</span><div><span class="xe-name">Xenón</span><span class="xe-where">Estudio Norte · escáner</span></div></div>
+    <nav class="xe-tabs" aria-label="Secciones">
+      <a href="orquestador.html">Orquestador</a>
+      <a href="codigo.html">Código</a>
+      <a href="investigacion.html">Investigación</a>
+      <a href="reuniones.html">Reuniones</a>
+      <a href="escaner.html" aria-current="page">Escáner</a>
+    </nav>
+    <div class="xe-tools">
+      <div class="xe-credits" id="credits"><span>Créditos</span><b>100</b><i><u></u></i><button type="button">Recargar</button></div>
+      <button class="xe-icon" type="button" id="theme" aria-label="Cambiar tema" title="Cambiar tema">
+        <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="xe-work">
+    <aside class="xe-side">
+      <section class="xe-card xe-who" aria-label="Xenón">
+        <div id="xenon" data-element-xenon data-xenon-face="true" data-xenon-label="Xenón" data-xenon-task-cost="1" data-xenon-sleep="60"></div>
+        <div class="xe-state" id="state" aria-hidden="true">En reposo</div>
+        <div class="xe-restrict" id="restrict"><strong>Sin créditos</strong><span>Los agentes quedan en pausa hasta recargar por completo.</span><button class="btn primary sm" type="button" id="refill">Recargar</button></div>
+      </section>
+      <section class="xe-card xe-pane">
+        <div class="xe-pane-b" style="display:grid;gap:10px">
+          <div class="modes" role="group" aria-label="Qué escanear">
+            <button class="mode" type="button" data-mode="factura" aria-pressed="true"><b>Factura</b><small>Saca sus datos</small></button>
+            <button class="mode" type="button" data-mode="pantalla" aria-pressed="false"><b>Pantalla</b><small>Datos personales</small></button>
+            <button class="mode" type="button" data-mode="foto" aria-pressed="false"><b>Foto</b><small>Un documento escaneado</small></button>
+          </div>
+          <p class="reply" id="reply" aria-live="polite"></p>
+          <div class="chips"><button class="btn primary sm" type="button" id="go"><svg viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M4 12h16"/></svg>Escanear</button>
+            <button class="btn sm" type="button" id="clear">Quitar marcas</button></div>
+        </div>
+      </section>
+      <section class="xe-card xe-pane side-res">
+        <div class="xe-pane-h"><strong>Hallazgos</strong><span class="sp" id="count">—</span></div>
+        <div class="xe-pane-b"><div class="tally" id="tally"></div><div class="found" id="found"><p class="empty">Toca Escanear.</p></div></div>
+      </section>
+    </aside>
+
+    <div class="scan-work">
+      <section class="xe-card xe-pane">
+        <div class="xe-pane-h"><strong id="docName">factura-2041.html</strong><span class="sp" id="docInfo">documento digital</span></div>
+        <div class="xe-pane-b desk" id="desk"></div>
+      </section>
+      <section class="xe-card xe-pane" id="outPane">
+        <div class="xe-pane-h"><strong id="outTitle">Datos extraídos</strong><span class="sp" id="outState"></span></div>
+        <div class="xe-pane-b" id="out"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="xe-approve" id="approve" role="dialog" aria-label="Aprobación">
+  <span class="sw"></span><p><span></span><small></small></p>
+  <div class="acts"><button class="btn sm" type="button" data-no>Ahora no</button><button class="btn sm primary" type="button" data-yes>Aprobar</button></div>
+</div>
+<input type="file" id="file" accept="image/*" hidden>
+
+<script>
+addEventListener('DOMContentLoaded', () => {
+  const { $, wait, rgb } = IrApp;
+  const avatar = ElementUI.Xenon.get($('#xenon'));
+  const ask = IrApp.approval($('#approve'));
+  IrApp.stateLine(avatar, $('#state'));
+  IrApp.themeButton($('#theme')); IrApp.credits(avatar, $('#credits'));
+  avatar.on('restricted', () => $('#restrict').classList.add('show'));
+  avatar.on('restored', () => $('#restrict').classList.remove('show'));
+  $('#refill').onclick = () => avatar.animateCredits(100, 1.6);
+  const reply = t => { $('#reply').textContent = t; };
+  const COLORS = { correo: '#5b8fd6', telefono: '#3f9c7e', monto: '#c98a2b', fecha: '#8a6fd1', enlace: '#2f8fa3', documento: '#c4607e', tarjeta: '#d4524f', imagen: '#7b7f88', linea: '#5aa9b8', texto: '#5aa9b8' };
+
+  /* ---------- tres cosas que escanear ---------- */
+  const DOCS = {
+    factura: { name: 'factura-2041.html', info: 'documento digital', html: `
+      <article class="sheet" id="target">
+        <header><div><h2>Aldea Coworking</h2><small>Aldea Coworking SAS · NIT 900.123.456-7</small></div><div style="text-align:right"><b>Factura FAC-2041</b><br><small>Emitida el 12/11/2026</small></div></header>
+        <div class="who"><p><small>Cliente</small><br>Camila Ríos Duque<br>CC 1.036.654.321<br>camila.rios@correo.co<br>+57 300 555 0142</p>
+          <p><small>Aldea</small><br>Calle 33 #76-12, Laureles, Medellín<br>facturas@aldea.co<br>(604) 444 1234</p></div>
+        <table><thead><tr><th>Concepto</th><th>Valor</th></tr></thead><tbody>
+          <tr><td>Plan nocturno · noviembre</td><td>$ 320.000</td></tr><tr><td>Café de origen × 4</td><td>$ 24.000</td></tr><tr><td>Sala por hora × 2</td><td>$ 60.000</td></tr></tbody></table>
+        <div class="sum"><span>Subtotal $ 404.000</span><span>IVA 19 % $ 76.760</span><b>Total $ 480.760 COP</b></div>
+        <footer>Paga antes del 30 de noviembre de 2026 en https://aldea.co/pagar/2041 o por transferencia.</footer>
+      </article>` },
+    pantalla: { name: 'soporte · caso 8812', info: 'lo que hay en tu pantalla', html: `
+      <div class="inbox" id="target">
+        <div class="msg" style="--c:#c46a8a"><span class="av">C</span><div><b>Camila Ríos<span>9:12 a. m.</span></b><p>Hola, me cobraron dos veces el plan. Mi correo es camila.rios@correo.co y mi celular +57 300 555 0142.</p></div></div>
+        <div class="msg" style="--c:#4f7fc4"><span class="av">A</span><div><b>Andrés · soporte<span>9:15 a. m.</span></b><p>Lo reviso. ¿Me confirmas los últimos datos de la tarjeta con la que pagaste?</p></div></div>
+        <div class="msg" style="--c:#c46a8a"><span class="av">C</span><div><b>Camila Ríos<span>9:16 a. m.</span></b><p>Es la 4111 1111 1111 1111. La factura sale a nombre de CC 1.036.654.321.</p></div></div>
+        <div class="msg" style="--c:#4f7fc4"><span class="av">A</span><div><b>Andrés · soporte<span>9:20 a. m.</span></b><p>Listo: devolvimos $ 320.000 el 12/11/2026. Puedes ver el comprobante en https://aldea.co/pagos/8812.</p></div></div>
+      </div>` },
+    foto: { name: 'recibo-0041.png', info: 'imagen escaneada', html: `
+      <div class="photo"><img id="target" alt="Foto de un recibo de Aldea Coworking"><div class="row"><button class="btn sm" type="button" id="upload">Usar mi propia foto</button></div></div>` },
+  };
+  // El recibo de prueba es una imagen de verdad: se dibuja en un canvas y se exporta como PNG
+  function receipt() {
+    const c = document.createElement('canvas'); c.width = 760; c.height = 1000; const g = c.getContext('2d');
+    g.fillStyle = '#f7f4ec'; g.fillRect(0, 0, 760, 1000);
+    for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(0,0,0,${Math.random() * .035})`; g.fillRect(Math.random() * 760, Math.random() * 1000, 1, 1); }
+    g.fillStyle = '#26241f'; g.font = 'bold 34px Georgia'; g.fillText('ALDEA COWORKING', 60, 92);
+    g.font = '20px "Courier New", monospace';
+    ['NIT 900.123.456-7', 'Calle 33 #76-12 Medellin', '', 'RECIBO 0041        12/11/2026', '................................', 'Plan nocturno x1       $320.000', 'Cafe de origen x4       $24.000', 'Sala por hora x2        $60.000', '................................',
+     'SUBTOTAL               $404.000', 'IVA 19%                 $76.760', 'TOTAL                  $480.760', '', 'Pago con tarjeta ****1111', 'Gracias por trabajar con nosotros'].forEach((t, i) => g.fillText(t, 60, 160 + i * 50));
+    return c.toDataURL('image/png');
+  }
+
+  let mode = 'factura', busy = false, last = null;
+  function show(m) {
+    mode = m; avatar.clearScan(); last = null;
+    document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
+    const d = DOCS[m]; $('#docName').textContent = d.name; $('#docInfo').textContent = d.info; $('#desk').innerHTML = d.html;
+    if (m === 'foto') { $('#target').src = receipt(); $('#upload').onclick = () => $('#file').click(); }
+    $('#tally').innerHTML = ''; $('#found').innerHTML = '<p class="empty">Toca Escanear.</p>'; $('#count').textContent = '—';
+    $('#outTitle').textContent = m === 'factura' ? 'Datos extraídos' : m === 'pantalla' ? 'Antes de compartir' : 'Recortes de texto';
+    $('#outState').textContent = '';
+    $('#out').innerHTML = m === 'factura' ? fieldsHTML() : m === 'pantalla'
+      ? '<p class="note">Xenón busca datos personales en lo que se ve: correos, teléfonos, tarjetas y documentos. Con tu aprobación los oculta en la página antes de que compartas pantalla.</p>'
+      : '<p class="note">Sin OCR, Xenón encuentra las líneas de texto leyendo los píxeles de la imagen y las recorta para que se las pases a tu OCR o a tu modelo de visión. Si tu navegador tiene <code>TextDetector</code>, además lee el texto.</p><div class="crops" id="crops"></div>';
+    reply(m === 'factura' ? 'Escaneo la factura y paso sus datos al formulario.' : m === 'pantalla' ? 'Reviso la conversación antes de que la compartas.' : 'Busco el texto en la foto del recibo.');
+    $('.desk').scrollTop = 0;
+  }
+  const FIELDS = [['nit', 'NIT del proveedor'], ['emitida', 'Emitida'], ['vence', 'Vence'], ['cliente', 'Documento del cliente'], ['correo', 'Correo'], ['telefono', 'Teléfono'], ['subtotal', 'Subtotal'], ['iva', 'IVA'], ['total', 'Total'], ['pago', 'Enlace de pago']];
+  const fieldsHTML = () => `<div class="fields">${FIELDS.map(([k, l]) => `<label>${l}<input id="f-${k}" readonly placeholder="—"></label>`).join('')}</div>`;
+
+  /* ---------- resultados ---------- */
+  function listItem(it) {
+    $('#found .empty')?.remove();
+    const b = document.createElement('button'); b.type = 'button'; b.style.setProperty('--c', COLORS[it.type] || '#777');
+    b.innerHTML = `<span class="k"></span><span class="t"></span><span class="a"></span>`;
+    b.querySelector('.k').textContent = it.label; b.querySelector('.t').textContent = it.text || (it.box ? `${Math.round(it.box.w)}×${Math.round(it.box.h)} px` : '—'); b.querySelector('.a').textContent = it.agent || '';
+    b.onclick = () => (it.range ? it.range.startContainer.parentElement : it.element).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('#found').appendChild(b);
+  }
+  function tally(counts) { $('#tally').innerHTML = Object.entries(counts).map(([k, n]) => `<span>${k}<b>${n}</b></span>`).join(''); }
+  const setField = (k, v) => { const f = $('#f-' + k); if (f && v && !f.value) { f.value = v; f.classList.add('filled'); } };
+  const num = t => +t.replace(/[^\d]/g, '');
+
+  /* ---------- escanear ---------- */
+  async function run() {
+    if (busy) return; if (avatar.restricted) return reply('No tengo créditos: recarga para seguir.');
+    busy = true; $('#go').disabled = true; document.querySelectorAll('[data-mode]').forEach(b => b.disabled = true);
+    $('#found').innerHTML = ''; $('#tally').innerHTML = '';
+    if (mode === 'factura') $('#out').innerHTML = fieldsHTML();
+    const target = $('#target');
+    // Pantalla: solo datos personales; factura: todo; foto: la imagen entera
+    const opts = { workers: mode === 'foto' ? 1 : 3, color: mode === 'pantalla' ? 'coral' : 'turquesa', label: mode === 'pantalla' ? 'Privacidad' : 'Escáner',
+      find: mode === 'pantalla' ? ['tarjeta', 'correo', 'documento', 'telefono'] : undefined, images: false, onItem: listItem,
+      colors: mode === 'foto' ? undefined : COLORS };   // cada tipo con su color: la lista de la izquierda es la leyenda
+    if (mode === 'factura') opts.blocks = 'header, .who p, tr, .sum span, .sum b, footer';
+    avatar.setState('thinking'); await wait(700); avatar.setState('idle');
+    last = await avatar.scan(target, opts);
+    tally(last.counts); $('#count').textContent = `${last.items.length} en ${(last.ms / 1000).toFixed(1)} s`;
+    if (mode === 'factura') afterInvoice(last.items);
+    if (mode === 'pantalla') await afterScreen(last.items);
+    if (mode === 'foto') afterPhoto(last.items);
+    busy = false; $('#go').disabled = false; document.querySelectorAll('[data-mode]').forEach(b => b.disabled = false);
+  }
+
+  // Factura: cada hallazgo va a su campo según su tipo y su orden en el documento
+  async function afterInvoice(items) {
+    const by = t => items.filter(i => i.type === t).sort((a, b) => a.range.compareBoundaryPoints(Range.START_TO_START, b.range));
+    const docs = by('documento'), fechas = by('fecha'), montos = by('monto');
+    setField('nit', docs.find(d => /NIT/i.test(d.text))?.text.replace(/NIT\s*/i, ''));
+    setField('cliente', docs.find(d => !/NIT/i.test(d.text))?.text);
+    setField('emitida', fechas[0]?.text); setField('vence', fechas[1]?.text);
+    setField('correo', by('correo')[0]?.text); setField('telefono', by('telefono')[0]?.text); setField('pago', by('enlace')[0]?.text);
+    // el total es el mayor; subtotal e IVA salen de la suma (no de su posición)
+    const vals = montos.map(m => ({ t: m.text, v: num(m.text) })).sort((a, b) => b.v - a.v);
+    const total = vals[0], sub = vals.find(v => vals.some(w => w !== v && w !== total && v.v + w.v === total.v) && v !== total);
+    const iva = sub && vals.find(v => v !== sub && v !== total && v.v + sub.v === total.v);
+    setField('total', total?.t); setField('subtotal', sub?.t); setField('iva', iva?.t);
+    const filled = document.querySelectorAll('.fields input.filled').length;
+    reply(`Saqué ${filled} de ${FIELDS.length} datos. Subtotal más IVA da el total, así que los montos cuadran.`);
+    const ag = avatar.spawnAgent({ label: 'Contabilidad', color: 'verde' }); if (!ag) return;
+    const ok = await ask(ag, { text: 'Registrar la factura FAC-2041 en contabilidad', detail: `${filled} campos · total ${total?.t || '—'} · vence ${fechas[1]?.text || '—'}`, yesText: 'Registrar', noText: 'Revisar antes' });
+    ag.release();
+    $('#outState').innerHTML = ok ? '<span class="status">Registrada</span>' : 'pendiente';
+    avatar.setState('speaking'); reply(ok ? 'Registrada. La recuerdo antes del vencimiento.' : 'La dejo pendiente para que la revises.'); await wait(1800); avatar.setState('idle');
+  }
+
+  // Pantalla: ocultar datos personales en la página misma, dejando los últimos 4 dígitos donde sirve
+  async function afterScreen(items) {
+    if (!items.length) { $('#out').insertAdjacentHTML('beforeend', '<p class="note" style="margin-top:10px"><span class="status">Nada sensible a la vista</span></p>'); return reply('No veo datos personales: puedes compartir.'); }
+    reply(`Encontré ${items.length} datos personales en la conversación.`);
+    const ag = avatar.spawnAgent({ label: 'Privacidad', color: 'coral' }); if (!ag) return;
+    const ok = await ask(ag, { text: `Ocultar ${items.length} datos personales antes de compartir la pantalla`, detail: Object.entries(last.counts).map(([k, n]) => `${n} ${k}`).join(' · '), yesText: 'Ocultar', noText: 'Dejarlos' });
+    if (!ok) { ag.release(); return reply('Los dejo visibles.'); }
+    avatar.clearScan();
+    // un subagente pasa por cada dato y lo reemplaza en el DOM
+    const spots = items.slice().reverse().map(it => { const s = document.createElement('span'); s.className = 'redacted'; s.dataset.t = it.type; s.dataset.v = it.text;
+      const keep = it.type === 'tarjeta' || it.type === 'telefono' ? it.text.replace(/\D/g, '').slice(-4) : '';
+      s.textContent = it.type === 'correo' ? '•••@' + it.text.split('@')[1] : '•••• ' + keep; s.hidden = true; it.range.deleteContents(); it.range.insertNode(s); return s; }).reverse();
+    spots.forEach(s => { s.hidden = false; s.style.opacity = .25; });
+    await ag.spawnSubagent({ label: 'oculta', targets: spots, work: async ({ target }) => { await wait(250); target.style.opacity = ''; } });
+    ag.release();
+    $('#out').insertAdjacentHTML('beforeend', '<p class="note" style="margin-top:10px"><span class="status">Lista para compartir</span></p>');
+    reply(`Oculté ${spots.length} datos. Vuelve a escanear: ya no queda ninguno.`);
+  }
+
+  // Foto: cada región que encontró se recorta de la imagen real, lista para tu OCR
+  function afterPhoto(items) {
+    const img = $('#target'), crops = $('#crops'); crops.innerHTML = '';
+    items.filter(i => i.box).slice(0, 40).forEach(it => {
+      const c = document.createElement('canvas'), pad = 4;
+      c.width = Math.round(it.box.w + pad * 2); c.height = Math.round(it.box.h + pad * 2);
+      try { c.getContext('2d').drawImage(img, it.box.x - pad, it.box.y - pad, c.width, c.height, 0, 0, c.width, c.height); } catch (e) {}
+      c.title = it.label; crops.appendChild(c);
+    });
+    const how = items[0]?.source;
+    reply(how === 'ocr' ? `Leí ${items.length} textos con el lector del navegador.` : how === 'sin-pixeles' ? 'No pude leer los píxeles de esa imagen (viene de otro dominio sin permiso).' : `Encontré ${items.length} fragmentos de texto en ${new Set(items.map(i => i.label)).size} líneas. Los recortes están listos para tu OCR.`);
+    $('#outState').textContent = how === 'ocr' ? 'con texto' : 'para OCR';
+  }
+
+  $('#file').addEventListener('change', e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    avatar.clearScan(); $('#target').src = URL.createObjectURL(f); $('#docName').textContent = f.name; $('#crops').innerHTML = '';
+    reply('Listo. Toca Escanear.');
+  });
+  document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { if (!busy) show(b.dataset.mode); }));
+  $('#go').onclick = run;
+  $('#clear').onclick = () => avatar.clearScan();
+  show('factura');
+});
+</script>
+</body>
+</html>

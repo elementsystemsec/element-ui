@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cubos isométricos · Element UI</title>
+<meta name="description" content="Retícula de cubos 3D cuyas caras y bordes se despliegan con el cursor. Modos interactivo, ambiente, carga y estático.">
+<meta name="theme-color" content="#f4f3f6">
+<link rel="icon" href="../assets/favicon.svg">
+<script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem('eui-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('motion');setTimeout(function(){if(!window.EUImotion)d.classList.remove('motion')},2600)}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@200;300;400;500&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../components/cubes/element-cubes.css">
+<link rel="stylesheet" href="../site/site.css?v=20261218b">
+<script defer src="../site/registry.js"></script>
+<script defer src="../components/cubes/element-cubes.js"></script>
+<script defer src="../site/site.js?v=20261218b"></script>
+<script defer src="../site/smooth.js"></script>
+<script defer src="../site/docs.js"></script>
+<!-- GSAP solo anima el sitio. Los componentes siguen sin dependencias. -->
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrambleTextPlugin.min.js"></script>
+<script defer src="../site/motion.js"></script>
+</head>
+<body data-base="../" data-page="cubes">
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="logo" href="../index.html" aria-label="Element UI, inicio"><svg aria-hidden="true" focusable="false" viewBox="132.92 87 120.84 96"><path class="c" d="M136.32,87h6.42v2.83h3.39v15.49h-3.39v2.83h-6.42v-2.83h-3.4V89.87h3.4Zm107.62,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V89.87h3.4Zm-107.62,23h6.42v2.83h3.39v15.48h-3.39v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm21.52,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm43,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm21.53,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83H219V112.91h3.4Zm21.52,0h6.42v2.83h3.4v15.48h-3.4v2.83h-6.42v-2.83h-3.4V112.91h3.4Zm-107.62,23h6.42v2.83h3.39v15.49h-3.39v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm21.53,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83H176V135.94h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm43.05,0h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83h-3.4V135.94h3.4Zm-64.57,28.7h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83H176V164.64h3.4Zm21.52,0h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83h-3.4V164.64h3.4Zm21.53,0h6.42v2.83h3.4v15.49h-3.4V183h-6.42v-2.83H219V164.64h3.4Z"></path><path class="b" d="M222.42,133.11h6.42v2.83h3.4v15.49h-3.4v2.83h-6.42v-2.83H219V135.94h3.4Z"></path></svg><span class="wordmark">Element UI</span></a>
+    <span class="ver" data-version>v2</span>
+    <nav class="top-nav" aria-label="Principal">
+      <a href="../index.html#componentes">Componentes</a>
+      <a href="../index.html#uso">Instalación</a>
+      <a href="../avatars/index.html">Avatares</a>
+      <a href="grid.html">Docs</a>
+    </nav>
+    <div class="top-tools">
+      <a class="gh-btn" data-gh href="https://github.com/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg><span>GitHub</span></a>
+      <button class="search-btn" type="button" data-open-search><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Buscar</span><kbd class="k-mod">⌘K</kbd></button>
+      <button class="icon-btn" id="theme" type="button" aria-label="Cambiar entre tema claro y oscuro"><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap docs">
+  <aside class="side" id="side" aria-label="Documentación"></aside>
+
+  <main class="doc">
+    <header class="doc-head">
+      <h1>Cubos isométricos</h1>
+      <p>Una retícula de cubos en 3D con filas alternadas. Al acercar el cursor, sus caras y bordes se despliegan. También sirve como fondo animado o como indicador de carga.</p>
+      <div class="meta" id="doc-meta"></div>
+    </header>
+
+    <div class="play">
+      <div class="stage-wrap">
+        <div class="stage" id="stage"></div>
+        <div class="stage-bar">
+          <button type="button" id="pg-full">Pantalla completa</button>
+        </div>
+      </div>
+      <div class="controls" id="controls"></div>
+    </div>
+    <div class="code play-code">
+      <div class="code-bar" role="tablist">
+        <button class="code-tab" role="tab" data-tab="html" aria-selected="true">HTML</button>
+        <button class="code-tab" role="tab" data-tab="cdn" aria-selected="false">HTML con CDN</button>
+        <button class="code-tab" role="tab" data-tab="js" aria-selected="false">JavaScript</button>
+        <button class="copy" type="button" data-copy="#pg-code">Copiar</button>
+      </div>
+      <pre id="pg-code"></pre>
+    </div>
+
+    <h2 id="altura">Antes de empezar</h2>
+    <p>El contenedor <code>.exhibit</code> necesita una altura definida en tu CSS (<code>height</code> o <code>min-height</code>). Si omites filas o columnas, se calculan según el espacio disponible.</p>
+
+    <h2 id="modos">Modos</h2>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Modo</th><th>Cuándo usarlo</th></tr></thead>
+      <tbody>
+        <tr><td><code>interactive</code></td><td>Los cubos reaccionan al cursor. Para portadas y zonas de exploración.</td></tr>
+        <tr><td><code>ambient</code></td><td>Se abren solos, de forma aleatoria y lenta. Para fondos y pies de página.</td></tr>
+        <tr><td><code>loading</code></td><td>Una ola continua. Para pantallas de espera.</td></tr>
+        <tr><td><code>static</code></td><td>Sin movimiento.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="atributos">Atributos</h2>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Atributo</th><th>Qué hace</th></tr></thead>
+      <tbody>
+        <tr><td><code>data-eui-rows</code> · <code>data-eui-columns</code></td><td>Filas y columnas</td></tr>
+        <tr><td><code>data-eui-size</code> · <code>data-eui-gap</code></td><td>Tamaño de cada cubo y separación, en px</td></tr>
+        <tr><td><code>data-eui-face</code> · <code>data-eui-border</code></td><td>Color de las caras y de los bordes</td></tr>
+        <tr><td><code>data-eui-mode</code></td><td><code>interactive</code>, <code>ambient</code>, <code>loading</code> o <code>static</code></td></tr>
+        <tr><td><code>data-eui-speed</code></td><td>Multiplicador de velocidad, de 0.4 a 2.2</td></tr>
+        <tr><td><code>data-eui-radius</code></td><td>Distancia de reacción al cursor, en px</td></tr>
+        <tr><td><code>data-eui-intro</code></td><td><code>true</code> para una animación de entrada</td></tr>
+        <tr><td><code>data-eui-visuals</code></td><td>Iconos en la cara superior: <code>none</code>, <code>icons</code>, <code>images</code>, <code>mixed</code></td></tr>
+        <tr><td><code>data-eui-artwork</code></td><td>Tus propias imágenes cuadradas, separadas por comas (hasta 12). Las fotografías cubren toda la cara superior</td></tr>
+        <tr><td><code>data-eui-max</code></td><td>Máximo de cubos con filas o columnas automáticas (150). En pantallas grandes los cubos crecen en vez de multiplicarse; con filas y columnas fijas, la matriz se escala entera para caber</td></tr>
+        <tr><td><code>data-eui-rest</code></td><td>Apertura mínima en reposo, de 0 a 0.6. Con pocos cubos grandes, <code>0.5</code> hace que se lean como cubos</td></tr>
+        <tr><td><code>data-eui-repeat</code></td><td><code>true</code> reparte las imágenes por toda la pared</td></tr>
+        <tr><td><code>data-eui-assets</code></td><td>Carpeta de esas imágenes (también de las de <code>data-eui-artwork</code> con ruta relativa). Por defecto, <code>assets/</code> junto al script</td></tr>
+        <tr><td><code>data-icon-visibility</code></td><td><code>reveal</code>: aparecen al abrirse el cubo. <code>always</code>: siempre visibles</td></tr>
+        <tr><td><code>data-eui-idle</code></td><td><code>false</code> desactiva el movimiento en reposo</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="logotipos">Logotipos y enlaces</h2>
+    <p>Para redes sociales, habilidades, servicios o clientes, añade un <code>&lt;template data-eui-items&gt;</code> dentro del componente. Cada elemento ocupa un cubo: al abrirse, la tapa toma el color de <code>data-top</code>, las aristas el de <code>data-edge</code> y el logotipo aparece encima. Si el elemento es un <code>&lt;a&gt;</code>, el cubo se puede pulsar; para el teclado se añade una lista de enlaces oculta que abre el cubo al enfocarla.</p>
+    <div class="code code-solo"><pre id="items-code" data-hl>&lt;template data-eui-items&gt;
+  &lt;a href="https://wa.me/593000000000" target="_blank" aria-label="WhatsApp" data-top="#ffffff" data-edge="#25D366"&gt;&lt;img src="img/whatsapp.svg" alt=""&gt;&lt;/a&gt;
+  &lt;span aria-label="JavaScript" data-top="#ffffff" data-edge="#E2C000"&gt;&lt;img src="img/javascript.svg" alt="JavaScript"&gt;&lt;/span&gt;
+&lt;/template&gt;</pre><button class="copy" type="button" data-copy="#items-code">Copiar</button></div>
+    <p>Hay iconos de marca listos en <code>assets/icons/</code> (Simple Icons, CC0).</p>
+
+    <h2 id="api">JavaScript</h2>
+    <div class="code code-solo"><pre id="api-code" data-hl="js">const cubes = ElementUI.Cubes.get(document.querySelector('[data-element-cubes]'));
+
+cubes.pause();    // congela la animación (por ejemplo, al terminar una carga)
+cubes.resume();
+cubes.destroy();
+
+cubes.openItem(2); // abre la tercera pieza de &lt;template data-eui-items&gt;
+el.addEventListener('eui-cubes:item', e =&gt; console.log(e.detail?.label)); // pieza abierta
+
+ElementUI.Cubes.mount(el);   // para cubos añadidos después de cargar la página</pre><button class="copy" type="button" data-copy="#api-code">Copiar</button></div>
+
+    <h2 id="accesibilidad">Accesibilidad</h2>
+    <p>Añade <code>tabindex="0"</code> al contenedor si quieres que se pueda recorrer con el teclado. Con <code>prefers-reduced-motion</code> la animación se reduce al mínimo.</p>
+
+    <h2 id="ejemplos">Ejemplos</h2>
+    <div class="examples">
+      <a href="../examples/login.html"><b>Inicio de sesión</b><span>Formulario a un lado, cubos al otro.</span></a>
+      <a href="../examples/footer.html"><b>Pie de página con redes</b><span>Cada red social es un cubo que enlaza.</span></a>
+      <a href="../examples/portafolio.html"><b>Portafolio</b><span>Habilidades, servicios y empresas como logotipos.</span></a>
+      <a href="../examples/integraciones.html"><b>Integraciones</b><span>Cinco cubos grandes que se abren como carrusel.</span></a>
+      <a href="../examples/loading.html"><b>Pantalla de carga</b><span>Modo carga con pausa.</span></a>
+    </div>
+  </main>
+</div>
+
+<script type="application/json" id="pg">
+{
+  "id": "cubes", "api": "Cubes", "selector": "[data-element-cubes]",
+  "files": ["element-cubes.css", "element-cubes.js"], "stageBg": "data-eui-face", "indent": 5,
+  "controls": [
+    { "attr": "data-eui-mode", "label": "Modo", "type": "select", "options": [["interactive", "Cursor"], ["ambient", "Ambiente"], ["loading", "Carga"], ["static", "Quieto"]], "value": "interactive" },
+    { "attr": "data-eui-rows", "label": "Filas", "type": "range", "min": 3, "max": 10, "step": 1, "value": 6 },
+    { "attr": "data-eui-columns", "label": "Columnas", "type": "range", "min": 4, "max": 14, "step": 1, "value": 9 },
+    { "attr": "data-eui-size", "label": "Tamaño", "type": "range", "min": 36, "max": 90, "step": 2, "value": 56, "unit": " px" },
+    { "attr": "data-eui-gap", "label": "Separación", "type": "range", "min": 2, "max": 20, "step": 1, "value": 8, "unit": " px" },
+    { "attr": "data-eui-speed", "label": "Velocidad", "type": "range", "min": 0.4, "max": 2.2, "step": 0.1, "value": 1, "def": 1, "unit": "×" },
+    { "attr": "data-eui-visuals", "label": "Iconos", "type": "select", "options": [["none", "No"], ["icons", "Iconos"], ["images", "Imágenes"]], "value": "icons", "def": "none" },
+    { "attr": "data-eui-face", "label": "Color de caras", "type": "color", "value": "#f7f3ef" },
+    { "attr": "data-eui-border", "label": "Color de bordes", "type": "color", "value": "#dd6330" }
+  ]
+}
+</script>
+<script type="text/plain" id="pg-markup">
+<div class="exhibit" data-element-cubes{{attrs}}
+     tabindex="0" style="height:460px">
+  <div class="exhibit-scene"><div class="co-cube-wall"></div></div>
+</div>
+</script>
+<script type="text/plain" id="pg-js">
+const cubes = ElementUI.Cubes.get(document.querySelector('[data-element-cubes]'));
+cubes.pause();
+cubes.resume();
+</script>
+</body>
+</html>

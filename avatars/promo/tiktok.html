@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Element Avatars · anuncio vertical</title>
+<!-- Anuncio vertical (9:16) de Element Avatars para grabar en pantalla, con los componentes reales de la librería.
+     Montado con cortes, como un comercial de producto, en tema claro.
+     El audio lo pones tú: un archivo o el audio compartido de una pestaña o del escritorio.
+     Atajos: espacio (pausa), R (reiniciar), H (ocultar controles), F (pantalla completa). -->
+<link rel="stylesheet" href="../components/bismuto/element-bismuto.css">
+<link rel="stylesheet" href="../components/xenon/element-xenon.css">
+<link rel="stylesheet" href="../components/mercurio/element-mercurio.css">
+<style>
+  /* Schibsted Grotesk: una sans editorial, minimalista y con aire clásico de periódico (OFL) */
+  @font-face{font-family:"Schibsted Grotesk";font-style:normal;font-weight:400;font-display:block;src:url(fonts/schibsted-grotesk-latin-400-normal.woff2) format("woff2")}
+  @font-face{font-family:"Schibsted Grotesk";font-style:normal;font-weight:500;font-display:block;src:url(fonts/schibsted-grotesk-latin-500-normal.woff2) format("woff2")}
+  @font-face{font-family:"Schibsted Grotesk";font-style:italic;font-weight:400;font-display:block;src:url(fonts/schibsted-grotesk-latin-400-italic.woff2) format("woff2")}
+  :root{--u:.5px;--serif:"Schibsted Grotesk",-apple-system,"Helvetica Neue",Arial,sans-serif;
+    --sans:"Schibsted Grotesk",-apple-system,"Helvetica Neue",Arial,sans-serif}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-font-smoothing:antialiased}
+  body.rec,body.rec *{cursor:none!important}
+
+  /* ---------- Escenario 9:16 (1080 × 1920; --u = 1 px del video) ---------- */
+  #stage{--bg:#f4ede6;--ink:#16161c;--muted:rgba(22,22,28,.5);
+    position:absolute;left:50%;top:50%;width:calc(var(--u)*1080);height:calc(var(--u)*1920);transform:translate(-50%,-50%);
+    overflow:hidden;background:var(--bg);color:var(--ink);perspective:calc(var(--u)*1400);perspective-origin:50% 50%;isolation:isolate;font-family:var(--sans)}
+  #stage.light{--ink:#16161c;--muted:rgba(22,22,28,.55)}
+
+
+  /* el mundo 3D: un punto en el centro del escenario; la cámara lo mueve, lo gira y lo acerca */
+  #world{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;z-index:2;will-change:transform}
+  .host{position:absolute;left:0;top:0}
+  .host .av{position:absolute;inset:0}
+  /* sombra de contacto: se aprieta y se oscurece cuando el avatar toca el piso */
+  .sh{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(closest-side,rgba(30,28,40,.34),rgba(30,28,40,.12) 55%,rgba(30,28,40,0));pointer-events:none}
+
+  /* textos: pocos, chicos, secundarios */
+  .hud{position:absolute;z-index:5;pointer-events:none;color:var(--ink)}
+  .name{font-family:var(--serif);font-weight:500;font-size:calc(var(--u)*76);line-height:.95;letter-spacing:-.035em;white-space:nowrap}
+  .name em{font-style:italic}
+  .tag{font-family:var(--sans);font-size:calc(var(--u)*20);font-weight:500;letter-spacing:.26em;text-transform:uppercase;color:var(--muted);margin-bottom:calc(var(--u)*18)}
+  .note{font-family:var(--serif);font-style:italic;font-weight:400;font-size:calc(var(--u)*46);line-height:1;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+  .note small{display:block;margin-top:calc(var(--u)*12);font-family:var(--sans);font-style:normal;font-size:calc(var(--u)*20);letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+  .ch{display:inline-block}
+  .fade{position:absolute;inset:0;z-index:7;background:var(--bg);opacity:0;pointer-events:none}
+
+  /* ---------- Controles (fuera del cuadro) ---------- */
+  .ui{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-family:var(--sans);color:#fff}
+  .ui[hidden]{display:none}
+  .panel{width:min(420px,92vw);padding:28px;border-radius:24px;background:#111219;border:1px solid rgba(255,255,255,.12);display:grid;gap:14px}
+  .panel h1{margin:0;font-family:var(--serif);font-weight:500;font-size:28px;letter-spacing:-.03em}
+  .panel p{margin:0;font-size:14px;line-height:1.45;color:rgba(255,255,255,.6)}
+  .panel .src{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .panel button{height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font:500 14px/1 var(--sans);cursor:pointer}
+  .panel button[aria-pressed="true"]{background:#fff;color:#0a0a10}
+  .panel .go{height:54px;background:#fff;color:#0a0a10;font-weight:600;font-size:16px}
+  .panel .go:disabled{opacity:.35;cursor:default}
+  .panel small{font-size:12.5px;color:rgba(255,255,255,.45);line-height:1.45}
+  .msg{min-height:1.2em}
+  .bar{position:fixed;left:50%;bottom:18px;z-index:90;transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:16px;background:rgba(16,18,26,.86);border:1px solid rgba(255,255,255,.12);
+    opacity:0;transition:opacity .3s;pointer-events:none;font-family:var(--sans)}
+  .bar.on{opacity:1;pointer-events:auto}
+  .bar button{height:38px;padding:0 14px;border-radius:11px;border:0;background:rgba(255,255,255,.08);color:#fff;font:500 13px/1 var(--sans);cursor:pointer}
+  .bar output{align-self:center;font:500 12px/1 ui-monospace,monospace;color:rgba(255,255,255,.6);padding:0 8px;min-width:64px;text-align:center}
+</style>
+<script defer src="vendor/gsap.min.js"></script>
+<script defer src="../examples/pista-demo.js"></script>
+<script defer src="../components/bismuto/element-bismuto.js?v=1.5.7"></script>
+<script defer src="../components/xenon/element-xenon.js"></script>
+<script defer src="../components/mercurio/element-mercurio.js"></script>
+<script defer src="tiktok.js"></script>
+</head>
+<body>
+<div id="stage" aria-label="Anuncio de Element Avatars">
+  <div id="world"></div>
+  <div class="hud" id="hud-a"><div class="tag" id="tag"></div><div class="name" id="name"></div></div>
+  <div class="hud" id="hud-b"><div class="note" id="note"></div></div>
+  <div class="fade" id="fade"></div>
+</div>
+
+<div class="ui" id="ui">
+  <div class="panel">
+    <h1>Element Avatars</h1>
+    <p>Elige qué audio lo acompaña: los avatares, la cámara y el fondo se mueven con él. Graba el escenario en 9:16 (1080 × 1920).</p>
+    <div class="src">
+      <button type="button" data-src="file" aria-pressed="false">Tu archivo</button>
+      <button type="button" data-src="share" aria-pressed="false">Compartir audio</button>
+      <button type="button" data-src="demo" aria-pressed="false">Pista de prueba</button>
+      <button type="button" data-src="none" aria-pressed="false">Sin audio</button>
+    </div>
+    <input type="file" id="file" accept="audio/*,video/*" hidden>
+    <p class="msg" id="msg"></p>
+    <button class="go" id="go" type="button" disabled>Reproducir</button>
+    <small>Espacio: pausa · R: reiniciar · H: ocultar controles · F: pantalla completa. Al compartir, elige la pestaña o la pantalla y activa «Compartir audio».</small>
+  </div>
+</div>
+<div class="bar" id="bar">
+  <button type="button" id="b-pp">Pausa</button>
+  <button type="button" id="b-re">Reiniciar</button>
+  <output id="b-t">0:00</output>
+  <button type="button" id="b-src">Audio</button>
+  <button type="button" id="b-fs">Pantalla completa</button>
+</div>
+</body>
+</html>
