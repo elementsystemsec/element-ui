@@ -113,7 +113,7 @@
   }));
 
   /* ---------- Lo que eliges en la portada se guarda en este navegador (color, estilo, cristal y tamaño) ---------- */
-  const SAVE_KEY = 'eui-bismuto-portada';
+  const SAVE_KEY = 'eui-bismuto-portada-2';
   const saved = (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch (e) { return {}; } })();
   const save = (k, v) => { saved[k] = v; try { localStorage.setItem(SAVE_KEY, JSON.stringify(saved)); } catch (e) {} };
 

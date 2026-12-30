@@ -146,7 +146,7 @@ def noche(w, h, seed):
         slope = np.gradient(blur(prof.reshape(1, -1), 2.0)[0])
         side = np.clip(0.5 + slope * 60, 0.15, 1.0)[None, :]
         snow = (1 - depth) ** 3.0 * side
-        body = np.array([0.03, 0.045, 0.09]) * (1.0 - 0.5 * depth[..., None]) if False else np.array([0.03, 0.045, 0.09]) + np.array([0.55, 0.72, 0.90]) * snow[..., None] * lit
+        body = np.array([0.03, 0.045, 0.09]) + np.array([0.55, 0.72, 0.90]) * snow[..., None] * lit
         body += curt[..., None] * aur * 0.08 * (1 - depth)[..., None]
         img = img * (1 - mask[..., None]) + body * mask[..., None]
     return img

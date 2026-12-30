@@ -2,11 +2,12 @@
 
 ## Element Avatars 1.5.0 · tag `v2.4.0` · diciembre de 2026
 
-### Bismuto: por defecto, solo líneas
+### Bismuto: por defecto, multicolor y solo líneas
+- La portada arranca en multicolor (sin tinte) y con el teseracto de solo líneas. Los ajustes guardados con la versión anterior se descartan una vez para que todos vean los nuevos valores.
 - El teseracto de Bismuto se dibuja ahora con solo líneas por defecto (`tesseractStyle: 'lines'`). Los paneles de color siguen disponibles con `data-bismuto-tesseract-style="panels"`.
 
 ### Música para probar
-- Nueva lista centrada en Labrinth, con diez canciones suyas en versiones oficiales, junto a My Love, Flashing Lights, Latch y Fade Into Darkness.
+- Nueva lista: My Love, I'm Tired (Labrinth y Zendaya), Keep You Forever (Hans Zimmer), Flashing Lights, Latch y Fade Into Darkness.
 
 ### Imágenes
 - Las tres fotografías de Magnific (`orbita`, `canon`, `noche`) se sustituyen por originales creados por código (`assets/photos/generar-originales.py`). Ya no hay material de Magnific en el repositorio ni hace falta su atribución.
@@ -69,3 +70,24 @@ Demos de producto rehechas. Las portadas, la navegación, los configuradores, lo
 - `LICENSE` (MIT), `THIRD-PARTY.md`, `avatars/INTEGRACION.md` y `avatars/examples/README.md`.
 - Versiones unificadas: Element Avatars 1.5.0 y CDN `@v2.4.0` en los dos catálogos.
 - Se quitaron las referencias a Iridio (ahora Xenón) y las instrucciones de `npm run build`, que no existe.
+
+---
+
+## Historial de Element UI (anterior)
+
+
+## [2.0.0] - 2026-10-26
+
+Primera versión pública.
+
+### Componentes
+- **Grilla viva** (`grid`): retícula en canvas donde una celda crece, sus vecinas la acompañan y dentro aparece una imagen o un texto, sin tapar lo marcado con `data-grid-avoid`. Desvanecidos (`radial`, `bottom`, `edges`), reacción al cursor (también con el componente transformado en 3D) y API `next()`, `pause()`, `resume()`, `update()`, `set({ gap, radius })` y `destroy()`.
+- **Cubos isométricos** (`cubes`): cubos 3D que se despliegan con el cursor, en modos interactivo, ambiente, carga y estático. `<template data-eui-items>` pone logotipos, fotos y enlaces en cubos concretos, con color de tapa y de aristas por cubo y lista accesible para el teclado. Fotografías propias con `data-eui-artwork` y `data-eui-repeat`, apertura mínima con `data-eui-rest`, límite de cubos con `data-eui-max`, proporción conservada en pantallas pequeñas, `openItem(i)` y evento `eui-cubes:item`.
+- **Olas** (`waves`): agua animada con tres olas que giran a distinto ritmo, marea opcional y nivel animable con `setLevel()`. El aire queda transparente, así que funciona sobre fotos y colores. Transiciones entre escenas con `await cover({ from })` y `await uncover({ exit })`.
+
+### Ejemplos
+- Páginas completas en `examples/`, agrupadas por uso y con variantes por componente: hero, inicio de sesión, pantalla de carga, banner de perfil, banners en cuatro formatos, pie de página, transición entre escenas, portafolio e integraciones. Índice en `examples/index.html`.
+
+### Herramientas
+- `npm run new` crea un componente desde `templates/component/` y lo registra en `components.json`; `npm run build` genera `dist/`; `npm run check` valida estructura y enlaces; `npm run serve` sirve el proyecto en local. Sin dependencias.
+- `scripts/photos.py` regenera los recortes de las fotografías de los ejemplos a partir de un original (ver `assets/photos/PROMPTS.md`).
