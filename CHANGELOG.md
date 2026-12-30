@@ -5,6 +5,9 @@
 ### Bismuto: por defecto, solo líneas
 - El teseracto de Bismuto se dibuja ahora con solo líneas por defecto (`tesseractStyle: 'lines'`). Los paneles de color siguen disponibles con `data-bismuto-tesseract-style="panels"`.
 
+### Música para probar
+- Nueva lista centrada en Labrinth, con diez canciones suyas en versiones oficiales, junto a My Love, Flashing Lights, Latch y Fade Into Darkness.
+
 ### Imágenes
 - Las tres fotografías de Magnific (`orbita`, `canon`, `noche`) se sustituyen por originales creados por código (`assets/photos/generar-originales.py`). Ya no hay material de Magnific en el repositorio ni hace falta su atribución.
 
