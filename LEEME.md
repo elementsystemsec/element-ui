@@ -21,8 +21,7 @@ Ver `CHANGELOG.md`. En resumen:
 ## Pendiente antes de publicar
 
 1. Crear el tag `v2.4.0` en GitHub para que funcionen las rutas CDN.
-2. Decidir qué hacer con las tres fotografías de Magnific (ver `THIRD-PARTY.md`).
-3. Confirmar que la licencia MIT de `LICENSE` es la que quieres, con «ELEMENT SYSTEMS» como titular.
+2. Confirmar que la licencia MIT de `LICENSE` es la que quieres, con «ELEMENT SYSTEMS» como titular.
 
 ## Probar
 

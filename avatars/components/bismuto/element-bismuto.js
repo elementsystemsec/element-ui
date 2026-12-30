@@ -270,7 +270,7 @@
     pointer: 'window', pixelRatio: 0, reducedMotion: 'auto',
     // Cómo se dibuja el teseracto exterior: 'panels' (paneles de color translúcidos), 'lines' (solo aristas finas,
     // sin color, como la primera versión) o 'color-lines' (solo aristas, con el color de los paneles)
-    tesseractStyle: 'panels',
+    tesseractStyle: 'lines',
     // Con 'lines' o 'color-lines': 'front' (las aristas de adelante pasan por encima del núcleo) o 'behind' (todas
     // detrás del núcleo, como la primera versión)
     tesseractLines: 'front',
@@ -340,7 +340,7 @@
     if (d.bismutoTemperature) o.temperature = num(d.bismutoTemperature, -40, 60);
     if (d.bismutoTint) o.tint = d.bismutoTint === 'none' ? null : d.bismutoTint;
     if (d.bismutoTesseractLines) o.tesseractLines = d.bismutoTesseractLines === 'behind' ? 'behind' : 'front';
-    if (d.bismutoTesseractStyle) o.tesseractStyle = /^(lines|color-lines|panels)$/.test(d.bismutoTesseractStyle) ? d.bismutoTesseractStyle : 'panels';
+    if (d.bismutoTesseractStyle) o.tesseractStyle = /^(lines|color-lines|panels)$/.test(d.bismutoTesseractStyle) ? d.bismutoTesseractStyle : 'lines';
     if (d.bismutoFace != null) o.face = !/^(false|none|off|no)$/i.test(d.bismutoFace);
     { const fo = num(d.bismutoFaceOpacity, 0, 1); if (fo != null) o.faceOpacity = fo; }
     { const fc = num(d.bismutoFaceCoreSize, 0.3, 3), ft = num(d.bismutoFaceTesseractSize, 0.3, 3);
@@ -828,7 +828,7 @@
       const fOn = this._face ? this._face.on : 0, sz0 = o.size || {}, fz = o.faceSize || {};
       const sz = fOn > 0.001 ? { core: faceMix(sz0.core ?? 1, fz.core ?? sz0.core ?? 1, fOn), tesseract: faceMix(sz0.tesseract ?? 1, fz.tesseract ?? sz0.tesseract ?? 1, fOn) } : sz0;
       const sCore = proj * (sz.core ?? 1), sT = proj * this._pulse * (sz.tesseract ?? 1);
-      const tStyle = o.tesseractStyle || 'panels';
+      const tStyle = o.tesseractStyle || 'lines';
       if (tStyle !== 'panels') {
         // Solo aristas: entran en el mismo orden de profundidad que las caras, así las de adelante pasan por encima
         // del núcleo (como los paneles) y las de atrás quedan detrás

@@ -113,7 +113,7 @@
   }));
 
   /* ---------- Lo que eliges en la portada se guarda en este navegador (color, estilo, cristal y tamaño) ---------- */
-  const SAVE_KEY = 'eui-bismuto-portada';
+  const SAVE_KEY = 'eui-bismuto-portada-2';
   const saved = (() => { try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch (e) { return {}; } })();
   const save = (k, v) => { saved[k] = v; try { localStorage.setItem(SAVE_KEY, JSON.stringify(saved)); } catch (e) {} };
 
@@ -131,7 +131,7 @@
   /* Estilo: teseracto con paneles, solo líneas o líneas de color (de la primera versión) */
   const tsBtns = $$('#av-tstyle [data-ts]', scene), styleCode = $('#av-style-code');
   const tlBox = $('#av-tlines', scene), tlBtns = $$('#av-tlines [data-tl]', scene);
-  let tStyle = 'panels', tLines = 'front';
+  let tStyle = 'lines', tLines = 'front';
   const paintStyle = () => {
     tsBtns.forEach(x => x.setAttribute('aria-pressed', String(x.dataset.ts === tStyle)));
     tlBtns.forEach(x => x.setAttribute('aria-pressed', String(x.dataset.tl === tLines)));
@@ -145,7 +145,8 @@
   pick?.addEventListener('input', () => setTint(pick.value));
   if (saved.tint) { if (pick && !swatches.some(b => b.dataset.tint === saved.tint)) pick.value = saved.tint; setTint(saved.tint); }
   if (saved.tesseractLines === 'behind') setLines('behind');
-  if (saved.tesseractStyle && saved.tesseractStyle !== 'panels') setStyle(saved.tesseractStyle);
+  if (saved.tesseractStyle && saved.tesseractStyle !== 'lines') setStyle(saved.tesseractStyle);
+  paintStyle();
 
   /* ---------- Música sin sonido: un ritmo de muestra a 112 bpm mientras no haya audio real ---------- */
   let t0 = 0, raf = 0;

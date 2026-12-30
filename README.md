@@ -106,8 +106,7 @@ tests/bismuto/                prueba de fidelidad píxel a píxel de Bismuto (no
 ## Licencia / License
 
 Código bajo licencia **MIT** (`LICENSE`). Las fotografías, fuentes, bibliotecas de CDN y la música enlazada desde las
-demos tienen sus propias condiciones: `THIRD-PARTY.md`. **Antes de hacer público el repositorio, revisa las tres
-fotografías de Magnific** (ver `THIRD-PARTY.md`).
+demos tienen sus propias condiciones: `THIRD-PARTY.md`.
 
 ## Notas
 

@@ -20,10 +20,10 @@
 <link rel="stylesheet" href="avatars.css?v=20261218b">
 <!-- Esta sección usa su propio catálogo (registry.js) con el mismo sitio de Element UI -->
 <script defer src="registry.js"></script>
-<script defer src="components/bismuto/element-bismuto.js?v=1.5.7"></script>
+<script defer src="components/bismuto/element-bismuto.js?v=1.5.8"></script>
 <script defer src="examples/pista-demo.js"></script>
 <script defer src="../site/site.js?v=20261218b"></script>
-<script defer src="avatars.js?v=20261218"></script>
+<script defer src="avatars.js?v=20261230"></script>
 <script defer src="face-demo.js?v=3"></script>
 <script defer src="../site/smooth.js"></script>
 <!-- GSAP anima el sitio y mueve a Bismuto con el scroll. El componente sigue sin dependencias. -->
@@ -170,7 +170,7 @@
           <h2 id="t-color">Tu color</h2>
           <p>Elige el color de tu marca y Bismuto lo toma en todas sus caras. Sin tinte, vuelve a los colores de la app.</p>
           <div class="av-swatches" role="radiogroup" aria-label="Color de Bismuto">
-            <button type="button" role="radio" class="av-sw av-sw-rainbow" data-tint="" aria-checked="true" aria-label="Colores de la app"></button>
+            <button type="button" role="radio" class="av-sw av-sw-rainbow" data-tint="" aria-checked="true" aria-label="Multicolor" title="Multicolor"></button>
             <button type="button" role="radio" class="av-sw" data-tint="#dd6330" style="--c:#dd6330" aria-checked="false" aria-label="Arcilla"></button>
             <button type="button" role="radio" class="av-sw" data-tint="#2f6bff" style="--c:#2f6bff" aria-checked="false" aria-label="Azul"></button>
             <button type="button" role="radio" class="av-sw" data-tint="#14b87f" style="--c:#14b87f" aria-checked="false" aria-label="Verde"></button>
@@ -187,15 +187,15 @@
           <h2 id="t-estilo">Estilo <small class="av-beta">nuevo</small></h2>
           <p>Una idea de la primera versión de Bismuto: el teseracto puede quedarse solo con sus aristas, sin paneles de color, o con aristas de color. Las líneas pueden pasar por delante del núcleo o quedar detrás.</p>
           <div class="av-chips" role="group" aria-label="Teseracto" id="av-tstyle">
-            <button class="av-chip" type="button" data-ts="panels" aria-pressed="true">Paneles de color</button>
-            <button class="av-chip" type="button" data-ts="lines" aria-pressed="false">Solo líneas</button>
+            <button class="av-chip" type="button" data-ts="panels" aria-pressed="false">Paneles de color</button>
+            <button class="av-chip" type="button" data-ts="lines" aria-pressed="true">Solo líneas</button>
             <button class="av-chip" type="button" data-ts="color-lines" aria-pressed="false">Líneas de color</button>
           </div>
-          <div class="av-chips" role="group" aria-label="Líneas respecto al núcleo" id="av-tlines" hidden>
+          <div class="av-chips" role="group" aria-label="Líneas respecto al núcleo" id="av-tlines">
             <button class="av-chip" type="button" data-tl="front" aria-pressed="true">Líneas delante del núcleo</button>
             <button class="av-chip" type="button" data-tl="behind" aria-pressed="false">Líneas detrás del núcleo</button>
           </div>
-          <code id="av-style-code">data-bismuto-tesseract-style="<b>panels</b>"</code>
+          <code id="av-style-code">data-bismuto-tesseract-style="<b>lines</b>"</code>
         </div></div>
       </section>
 
@@ -323,7 +323,7 @@ avatar.connect(document.querySelector('audio'));</pre><button class="copy" type=
     </div>
   </div>
 </footer>
-<script defer src="extras/bismuto-eq.js?v=5"></script><script defer src="music-sources.js?v=7"></script><script defer src="music-panel.js?v=10"></script><script defer src="music-cover.js?v=8"></script>
+<script defer src="extras/bismuto-eq.js?v=5"></script><script defer src="music-sources.js?v=10"></script><script defer src="music-panel.js?v=10"></script><script defer src="music-cover.js?v=8"></script>
 <script src="step-index.js?v=2" defer></script>
 </body>
 </html>
